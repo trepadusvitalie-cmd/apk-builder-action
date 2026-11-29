@@ -2744,7 +2744,8 @@ function renderPanel() {
       const gm = new Map(); for (const u of sel) { const k = designName(u.d); if (!gm.has(k)) gm.set(k, []); gm.get(k).push(u); }
       unitGroups = [...gm.entries()];
       h += `<div class="ucards">${unitGroups.map(([k, us], i) => { const d = us[0].d, rk = Math.max(...us.map(u => u.rank || 0));
-        return `<button data-act="selg" data-v="${i}" title="${k}">${unitIcon(d)}<b>×${us.length}</b>${rk ? `<span class="urk">${'★'.repeat(rk)}</span>` : ''}<span class="ubar"><i id="ug${i}"></i></span></button>`; }).join('')}</div>`; }
+        const one = f => us.every(u => (u[f] || 0) === (us[0][f] || 0)) ? (us[0][f] || 0) : -1, fi = one('fire'), mv = one('mvo'), rt = one('ret');
+        return `<button data-act="selg" data-v="${i}" title="${k}"><span class="uo ul">${['🔥', '↩', '✋'][fi] || '·'}</span><span class="uo ur">${['🏃', '🛡', '📌'][mv] || '·'}${rt > 0 ? '❤' : ''}</span>${unitIcon(d)}<b>×${us.length}</b>${rk ? `<span class="urk">${'★'.repeat(rk)}</span>` : ''}<span class="ubar"><i id="ug${i}"></i></span></button>`; }).join('')}</div>`; }
     if (trucks.length) h += buildMenu(T);
     if (army.length) { h += `<div class="row"><button data-act="amove" class="${amoveNext ? 'on' : ''}">${UIC.amove}Atac-deplasare</button><button data-act="stop">${UIC.stop}Stop</button><button data-act="ordt" class="${ordOpen ? 'on' : ''}">📋 Ordine</button></div>`;
       if (ordOpen) h += ordersBox(army); }

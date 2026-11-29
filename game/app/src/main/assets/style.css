@@ -461,6 +461,9 @@ img.ui { width: 18px; height: 18px; flex: none; vertical-align: -4px; object-fit
 .ucards button { position: relative; display: flex; flex-direction: column; align-items: center; padding: 3px 2px 5px; min-height: 0; border-radius: 8px; background: #1e2a3a; border: 1px solid #3c5a7a; }
 .ucards button svg.ui, .ucards button img.ui, .ucards button img, .ucards button svg { width: 36px !important; height: 30px !important; max-width: 36px; object-fit: contain; margin: 0 !important; }
 .ucards button b { font-size: 11px; color: #fff; }
-.ucards .urk { position: absolute; top: 1px; right: 3px; font-size: 9px; color: #ffd23a; }
+.ucards .urk { position: absolute; bottom: 6px; left: 3px; font-size: 9px; color: #ffd23a; }
+.ucards .uo { position: absolute; top: 1px; font-size: 10px; line-height: 1; opacity: .9; }
+.ucards .ul { left: 3px; } .ucards .ur { right: 3px; }
+.ucards button { padding-top: 12px; }
 .ucards .ubar { position: absolute; left: 4px; right: 4px; bottom: 2px; height: 3px; background: #0008; border-radius: 2px; overflow: hidden; }
 .ucards .ubar i { display: block; height: 100%; width: 100%; background: #7fb84a; }

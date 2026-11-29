@@ -233,7 +233,6 @@ const G = {
       P(x0, -w); P(1.9, -w); P(2.8, 0); P(1.9, w); P(x0, w);
       for (let k = 1; k < 6; k++) { const t = a + a0 + (TAU / 3 - 2 * a0) * k / 6; pts.push([Math.cos(t), Math.sin(t)]); } }
     return pts; })()),
-  get pylon() { const g = prismY([[-0.65, -0.65], [0.65, -0.65], [0.65, 0.65], [-0.65, 0.65]]).clone(), a = g.attributes.position; for (let i = 0; i < a.count; i++) if (a.getY(i) > 0.5) { a.setX(i, a.getX(i) * 0.7 - 0.35); a.setZ(i, a.getZ(i) * 0.7); } g.computeVertexNormals(); Object.defineProperty(this, 'pylon', { value: g }); return g; },   // tapered column leaning toward -x
   get trefoilB() { const g = this.trefoil.clone(), a = g.attributes.position; for (let i = 0; i < a.count; i++) if (a.getY(i) > 0.5) { a.setX(i, a.getX(i) * 0.6); a.setZ(i, a.getZ(i) * 0.6); } g.computeVertexNormals(); Object.defineProperty(this, 'trefoilB', { value: g }); return g; },   // trefoil with sloped sides (top 60 % of the base)
   wedge: prismY([[-0.5, -0.5], [0.5, -0.5], [0.5, 0.18], [0.24, 0.5], [-0.24, 0.5], [-0.5, 0.18]]),
 };
@@ -1488,17 +1487,11 @@ function bldGeo(type, team) {
       B.box(0.9, 1.0, 0.3, 0, 0.6, -2.0, 0x2a2a28); B.box(1.1, 0.12, 0.35, 0, 1.15, -2.0, conc2);   // rear door
       for (let k = 0; k < 6; k++) { const a = k * 1.05 + 0.3; B.box(0.5, 0.35, 0.05, Math.sin(a) * 2.01, 0.35 + (k % 2) * 0.3, Math.cos(a) * 2.01, 0x7a756b, 0, a, 0); } // weathered patches
       break;
-    case 'cls_hard': {   // three tapered concrete pylons leaning together, armoured caps in the team colour, slatted steel collar carrying the gun
-      const R = 1.15, H = 3.0;
-      B.box(3.8, 0.6, 3.8, 0, -0.5, 0, conc2); B.add(G.cyl16, 0.6, H, 0.6, 0, H / 2, 0, 0x2e3033);
-      for (let i = 0; i < 3; i++) { const a = i * TAU / 3 + Math.PI / 2, ca = Math.cos(a), sa = -Math.sin(a), Rt = R - 0.35;
-        B.add(G.pylon, 1, H, 1, ca * R, 0, sa * R, conc, 0, a, 0);
-        for (const y of [0.9, 1.9]) { const t = y / H, w = 1.3 * (1 - 0.3 * t) + 0.04, rr = R - 0.35 * t; B.box(w, 0.07, w, ca * rr, y, sa * rr, conc2, 0, a, 0); }   // stone course joints
-        B.box(1.05, 0.55, 1.05, ca * Rt, H + 0.12, sa * Rt, T.body, 0, a, 0); B.box(1.07, 0.1, 1.07, ca * Rt, H + 0.3, sa * Rt, T.acc, 0, a, 0);   // armoured cap
-        B.box(0.5, 0.45, 1.0, ca * (Rt + 0.55), H - 0.05, sa * (Rt + 0.55), T.dark, 0, a, -0.6); }   // sloped armour lip over the outer face
-      B.add(G.cyl16, 0.85, 0.45, 0.85, 0, H + 0.2, 0, 0x2e3033); for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; B.box(0.08, 0.4, 0.06, Math.sin(a) * 0.86, H + 0.2, Math.cos(a) * 0.86, 0x16171a, 0, a, 0); }
-      B.add(G.cyl16, 0.9, 0.05, 0.9, 0, H + 0.45, 0, T.acc);
-      break; }
+    case 'cls_hard':
+      B.box(3.6, 3.3, 3.6, 0, 1.0, 0, conc); B.box(3.8, 0.6, 3.8, 0, -0.5, 0, conc2); B.box(3.7, 0.12, 3.7, 0, 2.7, 0, conc2); B.box(3.9, 0.45, 3.9, 0, 3.1, 0, 0x7a756b);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.box(0.7, 3.6, 0.7, sx * 1.6, 1.2, sz * 1.6, 0x6f6a61);
+      for (let k = -1; k <= 1; k++) for (const sz of [-1, 1]) B.box(0.9, 0.12, 0.08, k * 1.1, 1.6, sz * 1.82, 0x5a564f);
+      break;
     case 'cls_fort': { const y = sqFort(B, T, conc, conc2, 0.85, 3.6, 0); B.box(3.2, 5.6 - y, 3.2, 0, (5.6 + y) / 2, 0, conc2); B.box(3.4, 0.2, 3.4, 0, 5.55, 0, 0x7a756b); break; }
     case 'cls_pit': stepBase(B, T); for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + Math.PI / 3, x = Math.cos(a) * 1.3, z = -Math.sin(a) * 1.3; B.box(0.5, 0.22, 0.32, x, 0.11, z, 0x5a5a3a, 0, a + Math.PI / 2, 0); B.box(0.42, 0.18, 0.28, x, 0.31, z, 0x6a5a3a, 0, a + Math.PI / 2, 0); } break;   // ammunition crates, one in each gap between the arms
     case 'tower':

@@ -1118,14 +1118,14 @@ function unitGeo(d, team) {
         { const [x, y, z] = P(0, -0.08 * s, 0); tb.box(2 * W + 0.12 * s, 0.05 * s, RL, x, y, z, 0x4f5a3c, -a, 0, 0); }
         for (const zz of [-0.7, 0.2, 1.0]) { const [x, y, z] = P(0, 0.46 * s, zz * s); tb.box(2 * W + 0.2 * s, 0.03 * s, 0.05 * s, x, y, z, 0x3a3a30, -a, 0, 0); } // tie-down straps
       }
-    } else if (d.wp === 'hhowitzer') { // three long barrels on a big armoured cradle, splinter camouflage
-      const ang = 0.5, Lb = 3.1 * s, rr = 0.12 * s, CAMO = [0x8fa284, 0xcdbf92, 0x5e7058, 0x9ab6b8];
+    } else if (d.wp === 'hhowitzer') { // one long heavy barrel on a big armoured cradle, splinter camouflage
+      const ang = 0.5, Lb = 3.1 * s, rr = 0.18 * s, CAMO = [0x8fa284, 0xcdbf92, 0x5e7058, 0x9ab6b8];
       const along = (k, ox) => [ox, 0.62 * s + Math.sin(ang) * Lb * k, 0.05 * s + Math.cos(ang) * Lb * k];
       tb.add(G.cyl16, 0.7 * s, 0.16 * s, 0.7 * s, 0, 0.08 * s, 0, 0x4a4a46); tb.add(G.cyl16, 0.72 * s, 0.05 * s, 0.72 * s, 0, 0.17 * s, 0, T.acc);
       tb.box(1.25 * s, 0.75 * s, 1.1 * s, 0, 0.55 * s, -0.05 * s, CAMO[0], -0.18, 0, 0);
       for (const sx of [-1, 1]) { tb.box(0.1 * s, 0.85 * s, 1.2 * s, sx * 0.66 * s, 0.6 * s, 0, CAMO[2], -0.18, 0, 0); tb.add(G.cyl16, 0.2 * s, 0.14 * s, 0.2 * s, sx * 0.72 * s, 0.62 * s, 0.05 * s, 0x3a3a36, 0, 0, Math.PI / 2); }
       for (let i = 0; i < 9; i++) { const c = CAMO[i % 4]; tb.add(G.sph, 0.22 * s, 0.05 * s, 0.18 * s, (i % 3 - 1) * 0.42 * s, 0.4 * s + (i % 2) * 0.32 * s, (i / 9 - 0.5) * 0.9 * s, c, 0, i, 0); }
-      for (const ox of [-0.3, 0, 0.3]) {
+      for (const ox of [0]) {
         const [x0, y0, z0] = along(0.5, ox * s); tb.add(G.cyl16, rr, Lb, rr, x0, y0, z0, 0x3a4436, Math.PI / 2 - ang, 0, 0);
         const [x1, y1, z1] = along(0.18, ox * s); tb.add(G.cyl16, rr * 1.65, Lb * 0.3, rr * 1.65, x1, y1, z1, T.acc, Math.PI / 2 - ang, 0, 0);
         for (const k of [0.45, 0.68]) { const [xc, yc, zc] = along(k, ox * s); tb.add(G.cyl16, rr * 1.2, 0.12 * s, rr * 1.2, xc, yc, zc, CAMO[(k * 10 | 0) % 4], Math.PI / 2 - ang, 0, 0); }
@@ -1931,12 +1931,7 @@ function fireWeapon(src, t, w, mx, my, mz, mul) {
   if (w.kind === 'mg') { const ty = t.y + (t.kind === 'bld' ? 1.5 : 0.7); tracer(mx, my, mz, t.x + rand(-0.4, 0.4), ty, t.z + rand(-0.4, 0.4)); if (Math.random() < 0.3) { fx('spark', t.x, ty, t.z, 1); if (Math.random() < 0.5) sfx('ric', t.x, t.z); } damage(t, dmg, src); sfx('mg', mx, mz); }
   else if (w.kind === 'shell') { spawnProj('shell', src, t, dmg, 0, mx, my, mz); const hx = mx - src.x, hz = mz - src.z, hl = Math.hypot(hx, hz) || 1; for (let i = 0; i < 6; i++) { const d = i * 1.6; fx('smoke', mx + hx / hl * d + rand(-0.8, 0.8), my + rand(-0.3, 0.6), mz + hz / hl * d + rand(-0.8, 0.8), 1.4 + i * 0.25); } fx('trail', mx, my, mz, 2.2); fx('dust', src.x, src.y + 0.3, src.z, 2.2); sfx('shell', mx, mz); }
   else if (w.kind === 'mortar') {
-    if (w.id === 'hhowitzer') {   // three barrels: three shells, one from each muzzle, fired one after another
-      const hx0 = mx - src.x, hz0 = mz - src.z, hl0 = Math.hypot(hx0, hz0) || 1, sz = (src.kind === 'unit' ? CH[src.d.ch].size : CH.heavy.size * (src.def.ts || 1)) * 0.3;
-      for (let i = 0; i < 3; i++) { const o = (i - 1) * sz, bx = mx + hz0 / hl0 * o, bz = mz - hx0 / hl0 * o;
-        later(i * 0.18, () => { if (!src.alive) return; spawnProj('mortar', src, i === 1 || !t.alive ? t : { x: t.x + srand(-1.5, 1.5), z: t.z + srand(-1.5, 1.5), y: t.y, kind: t.kind, alive: false }, dmg / 3, w.splash, bx, my, bz, w, t);
-          if (i) { fx('steam', bx, my + 0.4, bz, 2.2); fx('flash', bx, my, bz, 1.4); sfx(ART_SND[w.id] || 'art_mortar', bx, bz); } }); } }
-    else spawnProj('mortar', src, t, dmg, w.splash, mx, my, mz, w);
+    spawnProj('mortar', src, t, dmg, w.splash, mx, my, mz, w);
     { const hx = mx - src.x, hz = mz - src.z, hl = Math.hypot(hx, hz) || 1, k = w.big ? 1.5 : w.art === 'how' ? 1.2 : 1;   // muzzle blast: flash, smoke cloud drifting forward, dust kicked up round the gun
       if (Math.abs(mx - cam.x) < 140 && Math.abs(mz - cam.z) < 140) fireball3D(mx + hx / hl * 0.4, my + 0.2, mz + hz / hl * 0.4, 0.5 * k, null, 0, 0.5);
       for (let i = 0; i < 6; i++) { const d = i * 1.1; fx(i % 2 ? 'smoke' : 'steam', mx + hx / hl * d + rand(-0.3, 0.3), my + 0.15 + d * (w.art === 'mortar' || w.id === 'mortar' ? 1.1 : 0.5), mz + hz / hl * d + rand(-0.3, 0.3), (1.4 + i * 0.4) * k); } fx('steam', mx, my + 0.6, mz, 2.6 * k); fx('flash', mx, my, mz, 1.2 * k);

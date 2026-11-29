@@ -578,7 +578,7 @@ const BD = {
 const DCLASS = {
   tower: { name: 'Turn', hp: 750, cost: 90, size: 3.5, time: 18, h: 1.5, ty: 0.58, ts: 1, rb: 2, dm: 1.3, req: null, wps: ['mg', 'cannon', 'flame', 'rockets', 'laser'] },
   bunker: { name: 'Buncăr', hp: 1300, cost: 110, size: 3.4, time: 22, h: 2, ty: 0.72, ts: 1.15, rb: -1, dm: 1.25, req: 'bunker', wps: ['mg', 'cannon', 'flame', 'laser'] },
-  hard: { name: 'Fortificație', hp: 1700, cost: 170, size: 3.8, time: 28, h: 3.8, ty: 3.5, ts: 1.15, rb: 3, dm: 1.6, req: 'hardpoint', wps: ['mg', 'cannon', 'flame', 'rockets', 'laser'] },
+  hard: { name: 'Fortificație', hp: 1700, cost: 170, size: 3.8, time: 28, h: 1.6, ty: 0.58, ts: 1.15, rb: 3, dm: 1.6, req: 'hardpoint', wps: ['mg', 'cannon', 'flame', 'rockets', 'laser'] },
   fort: { name: 'Fortăreață', hp: 5200, cost: 560, size: 8, time: 70, h: 6, ty: 5.6, ts: 1.9, rb: 6, dm: 3.6, req: 'fortress', wps: ['cannon', 'rockets', 'laser'] },
   aa: { name: 'Antiaeriană (PVO)', hp: 900, cost: 100, size: 4.6, time: 20, h: 1.5, ty: 0.58, ts: 1.2, rb: 2, dm: 1.3, req: null, wps: ['aamg', 'aacannon', 'sam', 'aalaser'] },
   pit: { name: 'Amplasament', hp: 700, cost: 80, size: 4.6, time: 18, h: 1.5, ty: 0.58, ts: 1.1, rb: 0, dm: 1.4, req: null, wps: ['mortar', 'imortar', 'empmortar', 'salvo', 'howitzer', 'ihowitzer', 'rhowitzer', 'hhowitzer', 'plasma', 'ballistic', 'rbattery', 'smissile', 'omissile'] },
@@ -1487,10 +1487,9 @@ function bldGeo(type, team) {
       B.box(0.9, 1.0, 0.3, 0, 0.6, -2.0, 0x2a2a28); B.box(1.1, 0.12, 0.35, 0, 1.15, -2.0, conc2);   // rear door
       for (let k = 0; k < 6; k++) { const a = k * 1.05 + 0.3; B.box(0.5, 0.35, 0.05, Math.sin(a) * 2.01, 0.35 + (k % 2) * 0.3, Math.cos(a) * 2.01, 0x7a756b, 0, a, 0); } // weathered patches
       break;
-    case 'cls_hard':
-      B.box(3.6, 3.3, 3.6, 0, 1.0, 0, conc); B.box(3.8, 0.6, 3.8, 0, -0.5, 0, conc2); B.box(3.7, 0.12, 3.7, 0, 2.7, 0, conc2); B.box(3.9, 0.45, 3.9, 0, 3.1, 0, 0x7a756b);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.box(0.7, 3.6, 0.7, sx * 1.6, 1.2, sz * 1.6, 0x6f6a61);
-      for (let k = -1; k <= 1; k++) for (const sz of [-1, 1]) B.box(0.9, 0.12, 0.08, k * 1.1, 1.6, sz * 1.82, 0x5a564f);
+    case 'cls_hard':   // low: the dark armoured base with three arms, plus steel armour plates round the gun
+      stepBase(B, T);
+      for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + Math.PI / 6; B.box(0.62, 0.32, 0.12, Math.sin(a) * 0.95, 0.66, Math.cos(a) * 0.95, 0x3a3d41, -0.35, a, 0); }
       break;
     case 'cls_fort': { const y = sqFort(B, T, conc, conc2, 0.85, 3.6, 0); B.box(3.2, 5.6 - y, 3.2, 0, (5.6 + y) / 2, 0, conc2); B.box(3.4, 0.2, 3.4, 0, 5.55, 0, 0x7a756b); break; }
     case 'cls_pit': stepBase(B, T); for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + Math.PI / 3, x = Math.cos(a) * 1.3, z = -Math.sin(a) * 1.3; B.box(0.5, 0.22, 0.32, x, 0.11, z, 0x5a5a3a, 0, a + Math.PI / 2, 0); B.box(0.42, 0.18, 0.28, x, 0.31, z, 0x6a5a3a, 0, a + Math.PI / 2, 0); } break;   // ammunition crates, one in each gap between the arms
@@ -1513,7 +1512,7 @@ function bldGeo(type, team) {
       break; }
   }
   // foundation skirt reaching down into the ground, so nothing floats on a slope
-  if (type === 'cls_pit' || type === 'cls_aa' || type === 'tower') B.add(G.trefoil, 1.0, 0.9, 1.0, 0, -0.9, 0, 0x3c3f42);   // short footing below ground for slopes
+  if (type === 'cls_pit' || type === 'cls_aa' || type === 'tower' || type === 'cls_hard') B.add(G.trefoil, 1.0, 0.9, 1.0, 0, -0.9, 0, 0x3c3f42);   // short footing below ground for slopes
   else if (type === 'cls_bunker') { const r = 2.2; B.add(G.cyl16, r, 3.0, r, 0, -1.55, 0, conc2); }
     else if (type === 'cls_hard' || type === 'cls_fort') { const sz = BD[type] ? BD[type].size : (DCLASS[type.slice(4)] || { size: 3.6 }).size; B.box(sz * 1.05, 3.0, sz * 1.05, 0, -1.7, 0, conc2); }
   const res = { geo: B.build(), anim }; bldCache[key] = res; return res;

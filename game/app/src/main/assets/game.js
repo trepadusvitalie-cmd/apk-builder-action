@@ -1332,34 +1332,21 @@ function bldGeo(type, team) {
       for (const sx of [-1, 1]) for (const sz of [-1, 0, 1]) { B.box(0.9, 0.7, 0.9, sx * 2.95, 1.25, sz * 1.15, 0x55584f); B.add(G.cyl10, 0.32, 0.05, 0.32, sx * 2.95, 1.62, sz * 1.15, 0x1c1c1c); }
       { const d = new Builder(); d.add(G.dome, 1.1, 0.42, 1.1, 0, 0, 0, 0xd8d4c8, Math.PI * 0.75, 0, 0); d.add(G.cyl6, 0.06, 0.9, 0.06, 0, 0.3, 0.3, 0x333333, 0.6, 0, 0); anim.dish = d.build(); }
       break; }
-    case 'factory': {
+    case 'factory': {   // three arched hangar bays side by side on a concrete pad, domed storage tanks at the corners
+      const metal = 0x868b90, rib = 0x5f6469;
       B.box(8.6, 2, 7.8, 0, -0.5, 0, conc); B.box(8.4, 0.12, 7.6, 0, 0.52, 0, 0x7a746a);
-      B.box(7, 3.2, 5.6, 0, 2, 0, T.body);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.box(0.35, 3.4, 0.35, sx * 3.45, 2.1, sz * 2.75, T.dark);
-      for (let i = 0; i < 4; i++) B.box(0.18, 3.1, 0.12, -2.6 + i * 1.75, 2, 2.82, T.dark);
-      // sawtooth roof with skylights
-      for (let i = 0; i < 3; i++) { B.box(2.5, 0.22, 5.8, -2.3 + i * 2.33, 3.95, 0, T.dark, 0, 0, 0.35); B.box(0.1, 0.9, 5.5, -1.15 + i * 2.33, 4.05, 0, 0x9fd3e6); }
-      // window band on the sides
-      for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) B.box(0.08, 0.55, 0.9, sx * 3.52, 2.9, -2 + k * 1.33, 0x9fd3e6);
-      // big door with hazard stripes
-      B.box(3.2, 2.4, 0.15, 0, 1.6, 2.86, 0x2c2a26); for (let k = 0; k < 6; k++) B.box(0.18, 2.3, 0.05, -1.25 + k * 0.5, 1.6, 2.95, 0x3a3833);
-      for (let k = 0; k < 8; k++) B.box(0.45, 0.28, 0.2, -1.6 + k * 0.45 + 0.22, 2.98, 2.9, k % 2 ? 0x1c1c1c : 0xe8c02a, 0, 0, 0.5);
-      B.box(7.05, 0.3, 5.65, 0, 1, 0, T.acc); B.box(0.5, 0.2, 0.2, -1.9, 3.05, 2.95, 0xfff2c0); B.box(0.5, 0.2, 0.2, 1.9, 3.05, 2.95, 0xfff2c0);
-      // ramp in front
-      B.box(3.4, 0.3, 1.6, 0, 0.45, 3.6, 0x55524b, 0.18, 0, 0);
-      // chimneys with rings
-      for (const [cx, h] of [[-2.6, 3.5], [-1.5, 3]]) { B.cyl(0.45, h, cx, 3.4 + h / 2, -1.9, conc2); B.cyl(0.52, 0.2, cx, 3.6 + h * 0.6, -1.9, T.acc); B.cyl(0.55, 0.25, cx, 3.35 + h, -1.9, 0x3a3631); }
-      // storage tanks with bands + pipes
-      for (const tz of [-1.6, 0.5]) { B.cyl(0.85, 2.4, 3.95, 1.2, tz, 0x7d786e); B.cyl(0.9, 0.15, 3.95, 0.8, tz, T.dark); B.cyl(0.9, 0.15, 3.95, 1.7, tz, T.dark); B.add(G.dome, 0.85, 0.3, 0.85, 3.95, 2.4, tz, 0x7d786e); }
-      B.add(G.cyl6, 0.12, 2.6, 0.12, 3.95, 2.7, -0.55, 0x4a4a46, Math.PI / 2, 0, 0); B.add(G.cyl6, 0.12, 0.9, 0.12, 3.6, 2.7, -0.55, 0x4a4a46, 0, 0, Math.PI / 2);
-      // side annex + vents
-      B.box(1.8, 2, 3.2, -4.3, 1.1, -0.8, T.dark); B.box(1.9, 0.15, 3.3, -4.3, 2.15, -0.8, T.acc);
-      for (let k = 0; k < 3; k++) B.box(0.1, 0.5, 0.7, -5.22, 1.2, -1.9 + k * 0.9, 0x22201d);
-      // roof catwalk, railing and crane
-      B.box(5.5, 0.08, 0.7, 0.4, 4.45, -2.5, 0x4a4a46); for (let k = 0; k < 8; k++) B.box(0.05, 0.6, 0.05, -2.2 + k * 0.75, 4.75, -2.85, 0xd9b23a); B.box(5.5, 0.05, 0.05, 0.4, 5.05, -2.85, 0xd9b23a);
-      B.box(0.3, 2.2, 0.3, 2.9, 5.4, -2.1, 0xd9b23a); B.box(3.2, 0.25, 0.25, 1.6, 6.5, -2.1, 0xd9b23a); B.box(0.08, 1, 0.08, 0.3, 5.9, -2.1, 0x333333);
-      // ladder
-      for (let k = 0; k < 7; k++) B.box(0.5, 0.05, 0.05, 3.62, 0.6 + k * 0.5, 2.0, 0x8a8a84); B.box(0.05, 3.6, 0.05, 3.4, 2.3, 2.0, 0x8a8a84); B.box(0.05, 3.6, 0.05, 3.84, 2.3, 2.0, 0x8a8a84);
+      B.hazard(8.6, 0.2, 0, 0.3, 3.91, 'z', 1);                                                                                           // hazard band on the front of the pad
+      for (let b = 0; b < 3; b++) { const x = -2 + b * 2;
+        B.box(2.0, 1.3, 5.4, x, 1.2, -0.4, T.body); B.box(2.02, 0.12, 5.42, x, 1.85, -0.4, T.acc);                                   // low walls
+        B.add(G.cyl16, 0.98, 5.4, 0.98, x, 1.85, -0.4, metal, Math.PI / 2, 0, 0);                                                     // arched roof
+        for (let k = 0; k < 7; k++) B.add(G.cyl16, 1.02, 0.08, 1.02, x, 1.85, -2.9 + k * 0.83, rib, Math.PI / 2, 0, 0);           // roof ribs
+        B.add(G.cyl16, 0.86, 0.1, 0.86, x, 1.85, 2.32, 0x2a2b2d, Math.PI / 2, 0, 0); B.box(1.72, 1.4, 0.12, x, 1.3, 2.34, 0x2a2b2d);  // dark doorway
+        B.hazard(1.72, 0.16, x, 0.66, 2.41, 'z', 1);                                                                                  // hazard stripe on the threshold
+        B.box(0.5, 0.3, 0.05, x, 2.55, 2.38, T.acc); B.box(0.2, 0.12, 0.06, x, 2.55, 2.41, 0xffffff); }                               // bay number plate
+      for (const [tx, tz] of [[-3.75, -2.6], [3.75, -2.6], [-3.75, 1.9]]) { B.cyl(0.72, 2.6, tx, 1.9, tz, 0x9a9ea2); B.add(G.dome, 0.72, 0.45, 0.72, tx, 3.2, tz, 0xb4b8bc);
+        for (const y of [1.2, 2.2]) B.cyl(0.75, 0.1, tx, y, tz, rib); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; B.box(0.05, 2.5, 0.05, tx + Math.sin(a) * 0.74, 1.9, tz + Math.cos(a) * 0.74, rib); } }
+      B.add(G.cyl6, 0.1, 1.4, 0.1, 3.75, 1.4, -1.6, 0x4a4a46, Math.PI / 2, 0, 0); B.add(G.cyl6, 0.1, 1.4, 0.1, -3.75, 1.4, -0.6, 0x4a4a46, Math.PI / 2, 0, 0);   // pipes to the bays
+      B.box(6.2, 0.3, 1.6, 0, 0.45, 3.4, 0x55524b, 0.12, 0, 0);                                                                          // apron in front of the doors
       break; }
     case 'lab': { // modern research facility: concrete + glass blocks, glowing reactor, rooftop gear
       const GL = 0x5fb8d8, GLD = 0x2d6a86;

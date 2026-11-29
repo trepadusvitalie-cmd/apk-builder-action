@@ -455,3 +455,12 @@ img.ui { width: 18px; height: 18px; flex: none; vertical-align: -4px; object-fit
 #camp .cm[disabled] { opacity: .45; }
 #brief .bmap { color: #cfc6ae; font-size: 13px; } #brief .bobj { margin: 4px 0; font-size: 14px; } #brief .bobj b { color: #f0b43c; }
 .rcard.mlock .rm { color: #9aa0a6; }
+
+/* selected units: one card per unit type */
+.ucards { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 4px; margin: 4px 0; max-height: 24vh; overflow-y: auto; }
+.ucards button { position: relative; display: flex; flex-direction: column; align-items: center; padding: 3px 2px 5px; min-height: 0; border-radius: 8px; background: #1e2a3a; border: 1px solid #3c5a7a; }
+.ucards button svg.ui, .ucards button img.ui, .ucards button img, .ucards button svg { width: 36px !important; height: 30px !important; max-width: 36px; object-fit: contain; margin: 0 !important; }
+.ucards button b { font-size: 11px; color: #fff; }
+.ucards .urk { position: absolute; top: 1px; right: 3px; font-size: 9px; color: #ffd23a; }
+.ucards .ubar { position: absolute; left: 4px; right: 4px; bottom: 2px; height: 3px; background: #0008; border-radius: 2px; overflow: hidden; }
+.ucards .ubar i { display: block; height: 100%; width: 100%; background: #7fb84a; }

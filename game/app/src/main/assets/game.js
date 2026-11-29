@@ -2596,6 +2596,8 @@ function pickEntity(sx, sy) {
   return best;
 }
 
+let unitGroups = [];
+const unitIcon = d => d.wp === 'truck' ? UIC.truck : d.pr === 'legs' && RICON.cyborg ? RICON.cyborg.replace('class="ric"', 'class="ui"') : d.pr === 'rotor' && RICON.drone ? RICON.drone.replace('class="ric"', 'class="ui"') : RICON[d.wp] ? RICON[d.wp].replace('class="ric"', 'class="ui"') : UIC.tank;
 let sel = [], panelSig = '', placing = null, boxMode = false, amoveNext = false, patrolNext = false, ordOpen = false;
 function setSel(arr) { for (const e of sel) e.selected = false; sel = arr.filter(e => e && e.alive); for (const e of sel) e.selected = true; amoveNext = false; patrolNext = false; panelSig = ''; }
 
@@ -2738,6 +2740,11 @@ function renderPanel() {
     const trucks = sel.filter(u => u.isTruck), army = sel.filter(u => !u.isTruck);
     h = `<div class="ph"><span>${army.length ? UIC.tank + army.length + ' unități ' : ''}${trucks.length ? UIC.truck + trucks.length + ' constructori' : ''}</span></div>`;
     if (sel.length === 1) h += `<div class="hint">${designName(sel[0].d)}</div><div class="bar"><i id="pHp"></i></div>`;
+    if (sel.length > 1) {   // one card per unit type: picture, how many, their health; tap a card to keep only those selected
+      const gm = new Map(); for (const u of sel) { const k = designName(u.d); if (!gm.has(k)) gm.set(k, []); gm.get(k).push(u); }
+      unitGroups = [...gm.entries()];
+      h += `<div class="ucards">${unitGroups.map(([k, us], i) => { const d = us[0].d, rk = Math.max(...us.map(u => u.rank || 0));
+        return `<button data-act="selg" data-v="${i}" title="${k}">${unitIcon(d)}<b>×${us.length}</b>${rk ? `<span class="urk">${'★'.repeat(rk)}</span>` : ''}<span class="ubar"><i id="ug${i}"></i></span></button>`; }).join('')}</div>`; }
     if (trucks.length) h += buildMenu(T);
     if (army.length) { h += `<div class="row"><button data-act="amove" class="${amoveNext ? 'on' : ''}">${UIC.amove}Atac-deplasare</button><button data-act="stop">${UIC.stop}Stop</button><button data-act="ordt" class="${ordOpen ? 'on' : ''}">📋 Ordine</button></div>`;
       if (ordOpen) h += ordersBox(army); }
@@ -2746,7 +2753,7 @@ function renderPanel() {
     h = `<div class="ph"><span>${BIC(b.type)}${b.def.name}</span><span id="pHpT"></span></div><div class="bar"><i id="pHp"></i></div>`;
     if (!b.complete) h += `<div class="hint">În construcție…</div><div class="bar b"><i id="pBuild"></i></div><div class="hint">Selectează constructori și atinge clădirea ca să ajute.</div>`;
     else if (FACT_TYPES.has(b.type)) {
-      h += `<div class="lbl">Producție</div><div class="queue">${b.queue.map((d, i) => `<button data-act="unq" data-v="${i}">${d.wp === 'truck' ? UIC.truck : UIC.tank}${i === 0 ? '<span id="pProdT"></span>' : ''} ✖</button>`).join('') || '<span class="hint">Coada e goală</span>'}</div><div class="bar o"><i id="pProd"></i></div>`;
+      h += `<div class="lbl">Producție</div><div class="queue">${b.queue.map((d, i) => `<button data-act="unq" data-v="${i}">${unitIcon(d)}${i === 0 ? '<span id="pProdT"></span>' : ''} ✖</button>`).join('') || '<span class="hint">Coada e goală</span>'}</div><div class="bar o"><i id="pProd"></i></div>`;
       const truck = { ch: 'light', pr: 'wheels', wp: 'truck' };
       h += `<div class="grid">` + (b.type === 'factory' ? `<button data-act="produce" data-v='${JSON.stringify(truck)}' ${T.energy < unitStats(truck, 0).cost || b.queue.length >= QMAX ? 'disabled' : ''}>${UIC.truck}<span class="bn">Constructor</span><small>${unitStats(truck, 0).cost}<i class="eu">⚡</i></small></button>` : '');
       const mine = lastDesigns.filter(d => facFor(d) === b.type); const quick = mine.length ? mine : [defDesign(b.type)];
@@ -2791,6 +2798,7 @@ function renderPanel() {
 function updDyn() {
   labColPos();
   const e = sel[0]; if (!e) return;
+  if (sel.length > 1) unitGroups.forEach(([k, us], i) => { const b = $('ug' + i); if (!b) return; let h = 0, m = 0; for (const u of us) if (u.alive) { h += u.hp; m += u.maxHp; } const r = m ? h / m : 0; b.style.width = (r * 100) + '%'; b.style.background = r > 0.5 ? '#7fb84a' : r > 0.25 ? '#e0b030' : '#d04020'; });
   const hp = $('pHp'); if (hp) { const r = clamp(e.hp / e.maxHp, 0, 1); hp.style.width = (r * 100) + '%'; hp.style.background = r > 0.5 ? '#7fb84a' : r > 0.25 ? '#e0b030' : '#d04020'; }
   const ht = $('pHpT'); if (ht) ht.textContent = Math.ceil(e.hp) + '/' + e.maxHp;
   const pb = $('pBuild'); if (pb) pb.style.width = (e.built * 100) + '%';
@@ -2850,6 +2858,7 @@ panel.addEventListener('click', ev => {
   else if (act === 'recyc') { doCmd(['rc', sel.filter(u => u.kind === 'unit').map(u => u.id)]); sfx('ack'); }
   else if (act === 'produce') queueUnit(e, JSON.parse(v), 1);
   else if (act === 'unq') doCmd(['uq', e.id, +v]);
+  else if (act === 'selg') { const g = unitGroups[+v]; if (g) { setSel(g[1]); sfx('click'); } }
   else if (act === 'designer') openDesigner(e);
   else if (act === 'buy') { if (PACKS[v]) openBuy(v); }
   else if (act === 'research') { const r = RS.find(x => x.id === v); const l = !e.res && e.complete ? e : ents.find(x => x.alive && x.team === 0 && x.type === 'lab' && x.complete && !x.res);

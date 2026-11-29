@@ -1196,11 +1196,11 @@ function unitGeo(d, team) {
     tb.add(G.cyl16, 0.62 * s, 0.18 * s, 0.62 * s, 0, 0.09 * s, 0, T.dark); tb.add(G.cyl16, 0.64 * s, 0.05 * s, 0.64 * s, 0, 0.2 * s, 0, T.acc);
     for (const sx of [-1, 1]) tb.box(0.12 * s, 0.6 * s, 0.5 * s, sx * 0.42 * s, 0.45 * s, 0, T.body);                          // trunnion cheeks
     if (d.wp === 'aamg') { tb.box(0.5 * s, 0.32 * s, 0.5 * s, 0, 0.5 * s, 0, T.dark, -e, 0, 0);
-      for (const ox of [-0.13, 0.13]) for (const oy of [-0.1, 0.1]) { const [x, y, z] = up(1.4 * s, ox * s, 0.5 * s + oy * s, 0.1 * s); tb.add(G.cyl10, 0.035 * s, 1.4 * s, 0.035 * s, x, y, z, 0x2a2a28, Math.PI / 2 - e, 0, 0); }
+      for (const ox of [-0.13, 0.13]) for (const oy of [-0.1, 0.1]) { const [x, y, z] = up(1.4 * s, ox * s, 0.5 * s + oy * s, 0.1 * s); tb.add(G.cyl10, 0.05 * s, 1.4 * s, 0.05 * s, x, y, z, 0x2a2a28, Math.PI / 2 - e, 0, 0); }
       tb.box(0.08 * s, 0.4 * s, 0.4 * s, 0.32 * s, 0.4 * s, -0.25 * s, 0x6a5a3a); }                                               // ammo box
     else if (d.wp === 'aacannon') { tb.box(0.62 * s, 0.4 * s, 0.7 * s, 0, 0.55 * s, -0.05 * s, T.body, -e, 0, 0);
-      for (const ox of [-0.16, 0.16]) { const [x, y, z] = up(2.1 * s, ox * s, 0.6 * s, 0.15 * s); tb.add(G.cyl16, 0.06 * s, 2.1 * s, 0.06 * s, x, y, z, 0x2e3128, Math.PI / 2 - e, 0, 0);
-        const [x2, y2, z2] = up(4.0 * s, ox * s, 0.6 * s, 0.15 * s); tb.add(G.cyl16, 0.085 * s, 0.22 * s, 0.085 * s, x2, y2 - se * 0.95 * s, z2 - ce * 0.95 * s, 0x1a1a1a, Math.PI / 2 - e, 0, 0); } }
+      for (const ox of [-0.16, 0.16]) for (const oy of [-0.12, 0.12]) { const [x, y, z] = up(2.1 * s, ox * s, 0.6 * s + oy * s, 0.15 * s); tb.add(G.cyl16, 0.055 * s, 2.1 * s, 0.055 * s, x, y, z, 0x2e3128, Math.PI / 2 - e, 0, 0);   // four barrels
+        const [x2, y2, z2] = up(4.0 * s, ox * s, 0.6 * s + oy * s, 0.15 * s); tb.add(G.cyl16, 0.08 * s, 0.22 * s, 0.08 * s, x2, y2 - se * 0.95 * s, z2 - ce * 0.95 * s, 0x1a1a1a, Math.PI / 2 - e, 0, 0); } }
     else if (d.wp === 'sam') { const [x, y, z] = up(1.5 * s, 0, 0.65 * s, -0.3 * s); tb.box(0.9 * s, 0.7 * s, 1.5 * s, x, y, z, T.body, -e, 0, 0); tb.camo(0.92 * s, 0.72 * s, 1.5 * s, x, y, z, -e, 6);
       { const [a, b2, c] = up(3.02 * s, 0, 0.65 * s, -0.3 * s); tb.box(0.9 * s, 0.7 * s, 0.05 * s, a, b2, c, 0x5f6a48, -e, 0, 0); tb.camo(0.92 * s, 0.72 * s, 0.07 * s, a, b2, c, -e, 3); } }   // closed camouflage front cover
     else { const [x, y, z] = up(1.8 * s, 0, 0.6 * s, 0.05 * s); tb.add(G.cyl16, 0.09 * s, 1.8 * s, 0.09 * s, x, y, z, 0x34343a, Math.PI / 2 - e, 0, 0);

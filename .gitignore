@@ -1,1 +1,5 @@
 play-keys-NU-PUBLICA/
+game/.gradle/
+game/build/
+game/app/build/
+game/local.properties

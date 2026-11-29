@@ -25,8 +25,8 @@ După asta, fiecare build produce `Ironfall2200.aab` semnat. Îl găsești în p
 
 ## 2. Politica de confidențialitate
 
-1. Urcă fișierul `server/ironfall/privacy.html` pe server, lângă `api.php`.
-2. Adresa paginii va fi: `https://easofty.com/ironfall/privacy.html`
+1. Fișierul `server/ironfall/privacy.html` e urcat în dosarul principal al site-ului (httpdocs) — făcut.
+2. Adresa paginii: `https://easofty.com/privacy.html`
 3. Pune această adresă în Play Console: **Policy → App content → Privacy policy**.
 
 ## 3. Play Console – aplicație nouă

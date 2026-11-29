@@ -67,7 +67,8 @@ public class Billing {
                 List<QueryProductDetailsParams.Product> list = new ArrayList<>();
                 for (String id : PRODUCTS) list.add(QueryProductDetailsParams.Product.newBuilder()
                         .setProductId(id).setProductType(BillingClient.ProductType.INAPP).build());
-                client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(list).build(), (res, pds) -> {
+                client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(list).build(), (res, result) -> {
+                    List<ProductDetails> pds = result != null ? result.getProductDetailsList() : null;
                     if (pds != null) synchronized (details) { for (ProductDetails pd : pds) details.put(pd.getProductId(), pd); }
                     report("");
                 });

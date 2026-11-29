@@ -1,5 +1,7 @@
 # Ironfall 2200 – ghid de publicare pe Google Play
 
+> **Stare (noiembrie 2026):** codul e gata pentru Play: targetSdk 36, Play Billing Library 8, pachetele plătite sunt pornite, versiunea crește singură la fiecare build. **Singurul lucru blocant:** secretele de semnare nu sunt încă puse în GitHub (pasul 1), deci `Ironfall2200.aab` iese nesemnat și Play îl refuză.
+
 ## 1. Cheia de semnare (o singură dată)
 
 Cheia de semnare a fost creată în dosarul `play-keys-NU-PUBLICA/`. Dosarul nu este urcat pe GitHub.
@@ -43,6 +45,7 @@ După asta, fiecare build produce `Ironfall2200.aab` semnat. Îl găsești în p
 
 Ironfall 2200 este un joc de strategie în timp real, într-un viitor pustiit.
 
+- Campanie cu 5 misiuni, de la primele avanposturi până la Cetatea din centrul continentului, cu salvarea jocului.
 - Construiești generatoare pe sondele de petrol, fabrici și laboratoare.
 - În laboratoare cercetezi 100 de tehnologii: tunuri, rachete, lasere, artilerie și apărare antiaeriană.
 - În atelierul de proiectare îți faci propriile tancuri: alegi șasiul, propulsia și arma.
@@ -56,6 +59,7 @@ Ironfall 2200 este un joc de strategie în timp real, într-un viitor pustiit.
 
 Ironfall 2200 is a real-time strategy game set in a ruined future.
 
+- A 5-mission campaign, from the first outposts to the Citadel at the heart of the continent, with saved games.
 - Build generators on oil wells, factories and research labs.
 - Research 100 technologies: cannons, rockets, lasers, artillery and anti-air defences.
 - Design your own vehicles in the designer: chassis, propulsion and weapon.
@@ -65,11 +69,26 @@ Ironfall 2200 is a real-time strategy game set in a ruined future.
 - Play co-op with up to 4 friends using a room code.
 - No ads, no account. Optional advanced technology packs.
 
+### Описание (RU)
+
+Ironfall 2200 — стратегия в реальном времени в разрушенном будущем.
+
+- Кампания из 5 миссий: от первых аванпостов до Цитадели в центре континента, с сохранением игры.
+- Стройте генераторы на нефтяных скважинах, заводы и лаборатории.
+- Исследуйте 100 технологий: пушки, ракеты, лазеры, артиллерию и ПВО.
+- Создавайте свою технику в конструкторе: шасси, ход и оружие.
+- Отдавайте приказы: патрулирование, отход на ремонт, свободный огонь или удержание позиции.
+- 4 размера карты и генератор новых карт.
+- Кооператив до 4 друзей по коду комнаты.
+- Без рекламы и без аккаунта. Дополнительные пакеты технологий.
+
+Краткое описание: Стратегия в реальном времени: стройте базу, создавайте танки, штурмуйте цитадель.
+
 ### Grafică (în dosarul `play-store/`)
 
 - Pictogramă 512×512: `icon-512.png`
 - Imagine prezentare 1024×500: `feature-graphic-1024x500.png`
-- Capturi de ecran pentru telefon: `screenshot-1-menu.png` … `screenshot-4-citadel.png` (1920×1080)
+- Capturi de ecran pentru telefon: `screenshot-1-menu.png` … `screenshot-5-campaign.png` (1920×1080), refăcute cu grafica actuală
 
 ## 4. Formulare din App content
 

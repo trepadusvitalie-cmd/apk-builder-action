@@ -2914,10 +2914,12 @@ function drawRadar(cur, base) {
   if (base) poly(base, 'rgba(160,160,170,.18)', 'rgba(200,200,210,.7)'); poly(cur, 'rgba(110,210,70,.35)', '#8be05a');
 }
 const DICON = { ...RICON, rotor: RICON.drone, legs: RICON.cyborg };
+const SPIN = {}; let spinCss = '';
+const dIcon = k => { const id = k === 'rotor' ? 'drone' : k === 'legs' ? 'cyborg' : k; return SPIN[id] !== undefined ? `<i class="ric spin sp${SPIN[id]}"></i>` : DICON[k] || ''; };
 function renderDesigner() {
   const T = TEAMS[0];
   const card = (obj, field, k, sub) => { const ok = T.tech.has(k); const o = obj[k];
-    return `<button data-f="${field}" data-k="${k}" class="dcard ${dsg[field] === k ? 'on' : ''}" ${ok ? '' : 'disabled'}>${DICON[k] || ''}<span class="rn">${o.name}</span><span class="rm">${ok ? sub(o) : '🔒 cercetează'}</span></button>`; };
+    return `<button data-f="${field}" data-k="${k}" class="dcard ${dsg[field] === k ? 'on' : ''}" ${ok ? '' : 'disabled'}>${dIcon(k)}<span class="rn">${o.name}</span><span class="rm">${ok ? sub(o) : '🔒 cercetează'}</span></button>`; };
   const ft = dsgFactory ? dsgFactory.type : 'factory', LS = dsgLists(ft);
   $('dPr').innerHTML = LS.pr.map(k => card(PR, 'pr', k, o => `${o.cost}⚡ · viteză ×${o.spd}`)).join('');
   $('dCh').innerHTML = LS.ch.map(k => card(CH, 'ch', k, o => `${o.cost}⚡ · ${o.hp} viață`)).join('');
@@ -2982,10 +2984,15 @@ function make3DIcons() {
         box.setFromObject(grp); box.getCenter(c); box.getSize(sz); const rad = sz.length() * 0.5;
         cam.position.copy(c).addScaledVector(dir, rad / Math.sin(cam.fov * Math.PI / 360) * 0.92); cam.lookAt(c);
         r.render(sc, cam); const url = cv.toDataURL('image/png'); D[id] = url; if (!id.endsWith('#r') && id[0] !== '_') RICON[id] = `<img class="ric r3d${adv ? ' adv' : ''}" alt="" src="${url}">`;
+        // turntable strip for the designer cards: the same model from 16 angles, played as a CSS sprite
+        if (!id.endsWith('#r') && id[0] !== '_') { const F = 16, st = document.createElement('canvas'); st.width = S * F; st.height = S; const sg = st.getContext('2d');
+          for (let f = 0; f < F; f++) { grp.rotation.y = -0.35 + f * TAU / F; grp.updateMatrixWorld(true); r.render(sc, cam); sg.drawImage(cv, f * S, 0); }
+          const n = Object.keys(SPIN).length; SPIN[id] = n; spinCss += `.sp${n}{background-image:url(${st.toDataURL('image/png')})}`; grp.rotation.y = -0.35; }
         sc.remove(grp);
       } catch (e) { }
     }
   } catch (e) { }
+  if (spinCss) { const el = document.createElement('style'); el.textContent = spinCss; document.head.appendChild(el); spinCss = ''; }
   // every building (base and defences) gets a 3D picture for the construction menus
   try { if (r) for (const k in BD) { if (k === 'wall' || k === 'citadel') continue; const m = makeBldMesh(k, ICON_PAL); const grp = m.grp;
       if (m.parts.wl) { const wk = BD[k].tw || 'cannon'; for (const w of m.parts.wl) m.parts[w].visible = w === wk; }

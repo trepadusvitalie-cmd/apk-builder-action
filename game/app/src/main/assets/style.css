@@ -469,3 +469,5 @@ img.ui { width: 18px; height: 18px; flex: none; vertical-align: -4px; object-fit
 .ucards .ubar i { display: block; height: 100%; width: 100%; background: #7fb84a; }
 
 .st > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* long translated labels never run into the bar */
+.ric.spin { display: inline-block; background-size: 1600% 100%; background-repeat: no-repeat; filter: drop-shadow(0 1px 2px #000b); animation: icspin 3.2s steps(16) infinite; }
+@keyframes icspin { from { background-position-x: 0%; } to { background-position-x: 106.6667%; } }

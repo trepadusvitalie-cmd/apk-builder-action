@@ -4,9 +4,9 @@ contextBridge.exposeInMainWorld('IFDesktop', { quit: () => ipcRenderer.send('qui
 
 const RES = ['1280x720', '1366x768', '1600x900', '1920x1080', '2560x1440', '3840x2160'];
 const TXT = {
-  ro: { disp: '🖥 Ecran', full: 'Ecran complet', win: 'Fereastră', res: 'Rezoluție', ui: 'Mărime interfață', auto: 'Automată (ecranul tău)', close: 'Închide', quit: '⏻ Ieșire', hint: 'F11 sau Alt+Enter = ecran complet' },
-  en: { disp: '🖥 Display', full: 'Fullscreen', win: 'Windowed', res: 'Resolution', ui: 'Interface size', auto: 'Automatic (your screen)', close: 'Close', quit: '⏻ Quit', hint: 'F11 or Alt+Enter = fullscreen' },
-  ru: { disp: '🖥 Экран', full: 'Полный экран', win: 'В окне', res: 'Разрешение', ui: 'Размер интерфейса', auto: 'Авто (ваш экран)', close: 'Закрыть', quit: '⏻ Выход', hint: 'F11 или Alt+Enter = полный экран' }
+  ro: { disp: '🖥 Ecran', full: 'Ecran complet', win: 'Fereastră', res: 'Rezoluție', ui: 'Mărime interfață', auto: 'Automată (ecranul tău)', close: 'Închide', quit: '⏻ Ieșire', hint: 'F11 sau Alt+Enter = ecran complet · Click dreapta = deselectează · Click dreapta ținut = rotește camera · Rotița = zoom · WASD / click mijloc = deplasare' },
+  en: { disp: '🖥 Display', full: 'Fullscreen', win: 'Windowed', res: 'Resolution', ui: 'Interface size', auto: 'Automatic (your screen)', close: 'Close', quit: '⏻ Quit', hint: 'F11 or Alt+Enter = fullscreen · Right click = deselect · Hold right click = rotate camera · Wheel = zoom · WASD / middle click = move' },
+  ru: { disp: '🖥 Экран', full: 'Полный экран', win: 'В окне', res: 'Разрешение', ui: 'Размер интерфейса', auto: 'Авто (ваш экран)', close: 'Закрыть', quit: '⏻ Выход', hint: 'F11 или Alt+Enter = полный экран · Правая кнопка = снять выделение · Удерживать правую = поворот камеры · Колесо = зум · WASD / средняя кнопка = движение' }
 };
 const lang = () => { try { return TXT[localStorage.getItem('ironfall.lang')] ? localStorage.getItem('ironfall.lang') : 'ro'; } catch (e) { return 'ro'; } };
 const t = k => TXT[lang()][k];

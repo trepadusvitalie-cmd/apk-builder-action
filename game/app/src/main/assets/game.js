@@ -2566,10 +2566,10 @@ function setupEnemy() {
   }
 }
 // ================= CAMERA / INPUT =================
-const cam = { x: PLAYER.x, z: PLAYER.z - 8, dist: 46, yaw: 0, ty: 0 };
+const cam = { x: PLAYER.x, z: PLAYER.z - 8, dist: 46, yaw: 0, ty: 0, tilt: 0 };
 function updateCamera(dt) {
   cam.dist = clamp(cam.dist, 14, 120); cam.x = clamp(cam.x, -EDGE, EDGE); cam.z = clamp(cam.z, -EDGE, EDGE);
-  const pitch = lerp(0.55, 1.05, Math.pow((cam.dist - 14) / 106, 0.7));
+  const pitch = clamp(lerp(0.55, 1.05, Math.pow((cam.dist - 14) / 106, 0.7)) + cam.tilt, 0.22, 1.45);
   cam.ty = lerp(cam.ty, Math.max(0, heightAt(cam.x, cam.z)), Math.min(1, dt * 5));
   const cp = Math.cos(pitch) * cam.dist; let sx = 0, sy = 0; if (shake > 0) { sx = rand(-1, 1) * shake; sy = rand(-1, 1) * shake; shake = Math.max(0, shake - dt * 1.5); }
   camera.position.set(cam.x + Math.sin(cam.yaw) * cp + sx, cam.ty + Math.sin(pitch) * cam.dist + sy, cam.z + Math.cos(cam.yaw) * cp);
@@ -2614,7 +2614,7 @@ canvas.addEventListener('pointerdown', e => {
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (ptrs.size === 1) {
     gesture = { type: boxMode ? 'boxwait' : 'tap', sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY };
-    if (DESK && e.pointerType === 'mouse') { gesture.mouse = e.button === 0 ? 'L' : 'R'; return; }   // desktop: left drag = box select, right/middle drag = pan
+    if (DESK && e.pointerType === 'mouse') { gesture.mouse = e.button === 0 ? 'L' : e.button === 2 ? 'R' : 'M'; return; }   // desktop: left drag = box select, right drag = orbit, middle drag = pan
     clearTimeout(lpTimer); lpTimer = setTimeout(() => { if (gesture && gesture.type === 'tap') { gesture.type = 'box'; if (navigator.vibrate) navigator.vibrate(25); } }, 420);
   } else if (ptrs.size === 2) {
     clearTimeout(lpTimer); const [a, b] = [...ptrs.values()];
@@ -2630,15 +2630,20 @@ canvas.addEventListener('pointermove', e => {
   }
   gesture.x = e.clientX; gesture.y = e.clientY;
   const moved = Math.hypot(e.clientX - gesture.sx, e.clientY - gesture.sy);
-  if (gesture.type === 'tap' && moved > (gesture.mouse ? 6 : 10)) { gesture.type = gesture.mouse === 'L' ? 'box' : 'pan'; clearTimeout(lpTimer); }
+  if (gesture.type === 'tap' && moved > (gesture.mouse ? 6 : 10)) { gesture.type = gesture.mouse === 'L' ? 'box' : gesture.mouse === 'R' ? 'orbit' : 'pan'; clearTimeout(lpTimer); }
   if (gesture.type === 'boxwait' && moved > 10) gesture.type = 'box';
   if (gesture.type === 'pan') panBy(dx, dy);
+  // right mouse drag orbits the camera around the selection (or the view centre): sideways turns, up/down tilts
+  if (gesture.type === 'orbit') { const da = -dx * 0.006; cam.yaw += da; cam.tilt = clamp(cam.tilt + dy * 0.004, -0.6, 0.6);
+    const ss = sel.filter(e => e.alive); if (ss.length) { let px = 0, pz = 0; for (const e of ss) { px += e.x; pz += e.z; } px /= ss.length; pz /= ss.length;
+      const vx = cam.x - px, vz = cam.z - pz, c = Math.cos(da), sn = Math.sin(da); cam.x = px + vx * c + vz * sn; cam.z = pz - vx * sn + vz * c; } }
 });
 function endPtr(e) {
   if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); clearTimeout(lpTimer);
   if (!gesture) return;
   if (ptrs.size === 0) {
-    if (gesture.type === 'tap' || gesture.type === 'boxwait') handleTap(gesture.sx, gesture.sy);
+    if (gesture.type === 'tap' && gesture.mouse === 'R') { if (sel.length) { setSel([]); sfx('click'); } }   // desktop: a short right click deselects
+    else if (gesture.type === 'tap' || gesture.type === 'boxwait') handleTap(gesture.sx, gesture.sy);
     else if (gesture.type === 'box') boxSelect(gesture.sx, gesture.sy, gesture.x, gesture.y);
     gesture = null;
   } else gesture = { type: 'none' };

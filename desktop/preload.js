@@ -1,0 +1,50 @@
+// Desktop-only UI: "Display" menu (fullscreen + resolution) and "Quit", injected into the game's menus.
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('IFDesktop', { quit: () => ipcRenderer.send('quit') });
+
+const RES = ['1280x720', '1366x768', '1600x900', '1920x1080', '2560x1440', '3840x2160'];
+const TXT = {
+  ro: { disp: '🖥 Ecran', full: 'Ecran complet', win: 'Fereastră', res: 'Rezoluție', auto: 'Automată (ecranul tău)', close: 'Închide', quit: '⏻ Ieșire', hint: 'F11 sau Alt+Enter = ecran complet' },
+  en: { disp: '🖥 Display', full: 'Fullscreen', win: 'Windowed', res: 'Resolution', auto: 'Automatic (your screen)', close: 'Close', quit: '⏻ Quit', hint: 'F11 or Alt+Enter = fullscreen' },
+  ru: { disp: '🖥 Экран', full: 'Полный экран', win: 'В окне', res: 'Разрешение', auto: 'Авто (ваш экран)', close: 'Закрыть', quit: '⏻ Выход', hint: 'F11 или Alt+Enter = полный экран' }
+};
+const lang = () => { try { return TXT[localStorage.getItem('ironfall.lang')] ? localStorage.getItem('ironfall.lang') : 'ro'; } catch (e) { return 'ro'; } };
+const t = k => TXT[lang()][k];
+
+let state = { fullscreen: true, res: '' }, scr = { w: 1920, h: 1080 };
+function applyRes() {
+  try { if (state.res) localStorage.setItem('ironfall.res', state.res); else localStorage.removeItem('ironfall.res'); } catch (e) {}
+  setTimeout(() => { if (window.ifResize) window.ifResize(); }, 150);
+}
+async function setDisplay(c) { state = await ipcRenderer.invoke('setDisplay', c); applyRes(); render(); }
+
+let box;
+function render() {
+  if (!box) return;
+  const list = [''].concat(RES.filter(r => +r.split('x')[0] <= Math.max(scr.w, 1280)));
+  box.innerHTML = `<div class="mbox"><div class="mh">${t('disp')}</div><div class="col">
+    <div class="row"><button data-fs="1" class="${state.fullscreen ? 'on ok' : ''}">${t('full')}</button><button data-fs="0" class="${state.fullscreen ? '' : 'on ok'}">${t('win')}</button></div>
+    <div class="tiny">${t('res')}</div>
+    <select id="dRes" style="font-size:16px;padding:8px;border-radius:8px">${list.map(r => `<option value="${r}" ${r === state.res ? 'selected' : ''}>${r ? r.replace('x', ' × ') : t('auto')}</option>`).join('')}</select>
+    <div class="tiny">${t('hint')}</div>
+    <button data-x="1">${t('close')}</button></div></div>`;
+  box.querySelector('#dRes').addEventListener('change', e => setDisplay({ fullscreen: state.fullscreen, res: e.target.value }));
+}
+function openDisplay() {
+  if (!box) { box = document.createElement('div'); box.id = 'dispBox'; box.className = 'modal';
+    box.addEventListener('click', e => { const b = e.target.closest('button'); if (e.target === box || (b && b.dataset.x)) { box.classList.add('hidden'); return; }
+      if (b && b.dataset.fs) setDisplay({ fullscreen: b.dataset.fs === '1', res: state.res }); });
+    document.body.appendChild(box); }
+  box.classList.remove('hidden'); render();
+}
+function btn(id, txt, fn) { const b = document.createElement('button'); b.id = id; b.textContent = txt; b.addEventListener('click', fn); return b; }
+
+window.addEventListener('DOMContentLoaded', async () => {
+  try { const d = await ipcRenderer.invoke('getDisplay'); state = d.cfg; scr = d.screen; } catch (e) {}
+  applyRes();
+  const pc = document.querySelector('#pause .col'), restart = document.getElementById('pRestart');
+  if (pc) { pc.insertBefore(btn('pDisp', t('disp'), openDisplay), restart); pc.appendChild(btn('pQuit', t('quit'), () => ipcRenderer.send('quit'))); }
+  const help = document.getElementById('bHelp');
+  if (help && help.parentNode) { help.parentNode.insertBefore(btn('bDisp', t('disp'), openDisplay), help.nextSibling); help.parentNode.appendChild(btn('bQuit', t('quit'), () => ipcRenderer.send('quit'))); }
+});
+ipcRenderer.on('display', (e, c) => { state = c; applyRes(); render(); });

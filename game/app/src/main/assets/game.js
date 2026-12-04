@@ -685,7 +685,7 @@ const PACKS = {
   pack_missiles: { name: 'Rachete cu bătaie lungă', ids: ['smissile', 'omissile', 'icbm'] },
 };
 // paid packs are sold through Google Play (set to false to make every pack free, e.g. for a test build)
-const PAY_ENABLED = true;
+const PAY_ENABLED = !window.IFDesktop;   // Google Play packs; the desktop build has everything unlocked
 const PAID = {}; if (PAY_ENABLED) for (const [k, p] of Object.entries(PACKS)) for (const id of p.ids) PAID[id] = k;
 const OWNED = new Set(), PRICES = {}; let billSig = 0;
 try { for (const k of JSON.parse(localStorage.getItem('ironfall.owned') || '[]')) if (PACKS[k]) OWNED.add(k); } catch (e) {}
@@ -3667,11 +3667,13 @@ function loop(now) {
     if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('show'); }
   }
 }
-function resize() {
-  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+function resize() {   // desktop: 'ironfall.res' = "1920x1080" renders at that resolution, scaled to the window
+  const w = innerWidth, h = innerHeight; let rw = 0; try { rw = +((localStorage.getItem('ironfall.res') || '').split('x')[0]) || 0; } catch (e) {}
+  renderer.setPixelRatio(rw ? clamp(rw / w, 0.25, 4) : Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   ov.width = w; ov.height = h;
 }
-addEventListener('resize', resize);
+addEventListener('resize', resize); window.ifResize = resize;
 
 // buttons
 try { const d0 = localStorage.getItem('ironfall.diff'); if (d0 !== null) { S.diff = +d0; document.querySelectorAll('#diff button').forEach(x => x.classList.toggle('on', +x.dataset.v === S.diff)); } } catch (e) {}

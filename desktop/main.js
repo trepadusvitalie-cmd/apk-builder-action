@@ -18,9 +18,9 @@ function windowSize() {
   if (!w || !h) { w = Math.round(wa.width * 0.85); h = Math.round(wa.height * 0.85); }
   return { w: Math.min(w, wa.width), h: Math.min(h, wa.height) };
 }
-function uiZoom() {   // interface scale; capped so the page stays at least 640 CSS px wide
-  if (!win) return; const W = win.getContentSize()[0] || 1280;
-  win.webContents.setZoomFactor(Math.max(1, Math.min(cfg.ui || 3, W / 640)));
+function uiZoom() {   // interface scale
+  if (!win) return; const [W, H] = win.getContentSize();   // keep at least 960x540 CSS px so every panel fits on screen
+  win.webContents.setZoomFactor(Math.max(1, Math.min(cfg.ui || 3, (W || 1280) / 960, (H || 720) / 540)));
   setTimeout(() => win.webContents.executeJavaScript('window.ifResize && window.ifResize()').catch(() => {}), 100);
 }
 function applyDisplay() {

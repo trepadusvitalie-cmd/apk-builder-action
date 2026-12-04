@@ -235,7 +235,7 @@ i.eu { font-style: normal; color: var(--amber); font-size: .9em; margin-left: 1p
 .rnow { background: linear-gradient(90deg, #3f9fe022, #0004); }
 
 .mbox { background: linear-gradient(180deg, rgba(46,50,40,.97), rgba(22,24,19,.97)); border-color: var(--rim); }
-.grid button .bn { overflow-wrap: anywhere; max-width: 100%; } .grid button { overflow: hidden; }
+.grid button .bn { overflow-wrap: normal; word-break: normal; hyphens: none; max-width: 100%; font-size: min(1em, 15cqi); } .grid button { overflow: hidden; container-type: inline-size; }   /* words never split mid-letter; long words shrink to fit */
 
 /* designer module cards */
 .mbox.wide { width: min(760px, 96vw); }
@@ -467,3 +467,5 @@ img.ui { width: 18px; height: 18px; flex: none; vertical-align: -4px; object-fit
 .ucards button { padding-top: 12px; }
 .ucards .ubar { position: absolute; left: 4px; right: 4px; bottom: 2px; height: 3px; background: #0008; border-radius: 2px; overflow: hidden; }
 .ucards .ubar i { display: block; height: 100%; width: 100%; background: #7fb84a; }
+
+.st > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* long translated labels never run into the bar */

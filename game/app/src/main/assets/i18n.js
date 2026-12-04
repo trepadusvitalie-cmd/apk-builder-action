@@ -81,6 +81,7 @@
     ['🔁 Patrulare', '🔁 Patrol', '🔁 Патруль'], ['🏠 La bază', '🏠 To base', '🏠 На базу'], ['🔧 La reparații', '🔧 To repair', '🔧 На ремонт'], ['♻ Reciclează', '♻ Recycle', '♻ Переработать'],
     ['Atinge harta: unitățile atacă pe drum', 'Tap the map: units attack on the way', 'Коснитесь карты: войска атакуют по пути'], ['Atinge harta: unitățile patrulează între locul lor și punctul ales', 'Tap the map: units patrol between their spot and the chosen point', 'Коснитесь карты: войска патрулируют между своим местом и выбранной точкой'],
     // ---- designer ----
+    ['Cost', 'Cost', 'Цена'], ['Timp', 'Time', 'Время'],
     ['Viață', 'Health', 'Прочность'], ['Viteză', 'Speed', 'Скорость'], ['Atac', 'Attack', 'Атака'], ['Rază', 'Range', 'Дальность'], ['Ieftin', 'Cheap', 'Дёшево'], ['⚡ · viteză ×', '⚡ · speed ×', '⚡ · скорость ×'], ['viață', 'health', 'прочность'],
     ['⚡ · +25% rază aliați', '⚡ · +25% allied range', '⚡ · +25% дальности союзникам'], ['⚡ · repară', '⚡ · repairs', '⚡ · чинит'], ['⚡ · construiește', '⚡ · builds', '⚡ · строит'], ['⚡ · rază', '⚡ · range', '⚡ · дальность'],
     ['Reparare', 'Repair', 'Ремонт'], ['Construiește și repară clădiri.', 'Builds and repairs buildings.', 'Строит и чинит здания.'],

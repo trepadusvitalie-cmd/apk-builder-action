@@ -45,7 +45,7 @@ function btn(id, txt, fn) { const b = document.createElement('button'); b.id = i
 window.addEventListener('DOMContentLoaded', async () => {
   try { const d = await ipcRenderer.invoke('getDisplay'); state = d.cfg; scr = d.screen; } catch (e) {}
   applyRes();
-  const st = document.createElement('style'); st.textContent = '#bBox{display:none!important}'; document.head.appendChild(st);   // desktop: left drag selects, no button needed
+  const st = document.createElement('style'); st.textContent = '#bBox{display:none!important} #panel{width:min(560px,50vw)!important;max-height:calc(100vh - 110px)!important} #panel .chips{flex-wrap:wrap!important;overflow:visible!important} #designer .dmods{grid-template-columns:repeat(7,1fr)!important} #designer .dmods{gap:3px!important} #designer .dcard{padding:2px 2px 3px!important} #designer .dcard .ric{width:24px!important;height:24px!important} #designer .dcard .rm{font-size:9px!important} #designer .lbl{margin:2px 0!important} #designer .mh{font-size:14px!important;margin:0!important} #designer .mbox{padding:6px 10px!important} #designer .dcard{container-type:inline-size} #designer .dcard .rn{font-size:min(11.5px,14cqi)!important;text-overflow:clip!important} #designer .mbox{max-height:100vh!important;overflow:hidden!important} .st{grid-template-columns:84px 1fr 64px!important}'; document.head.appendChild(st);   // desktop: left drag selects, no button needed
   const pc = document.querySelector('#pause .col'), restart = document.getElementById('pRestart');
   if (pc) { pc.insertBefore(btn('pDisp', t('disp'), openDisplay), restart); pc.appendChild(btn('pQuit', t('quit'), () => ipcRenderer.send('quit'))); }
   const help = document.getElementById('bHelp');

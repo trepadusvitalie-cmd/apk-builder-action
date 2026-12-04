@@ -2606,11 +2606,15 @@ let sel = [], panelSig = '', placing = null, boxMode = false, amoveNext = false,
 function setSel(arr) { for (const e of sel) e.selected = false; sel = arr.filter(e => e && e.alive); for (const e of sel) e.selected = true; amoveNext = false; patrolNext = false; panelSig = ''; }
 
 const ptrs = new Map(); let gesture = null, lpTimer = null, lastTap = { t: 0, e: null };
+const DESK = !!window.IFDesktop;   // desktop: the ghost follows the mouse, left click builds at once, right click cancels
+canvas.addEventListener('pointermove', e => { if (DESK && placing && !gesture && e.pointerType === 'mouse' && S.running && !S.paused) { const g = screenToGround(e.clientX, e.clientY); if (g) movePlacing(g.x, g.z); } });
+canvas.addEventListener('contextmenu', e => { e.preventDefault(); if (DESK && placing) { cancelPlacing(); sfx('click'); } });
 canvas.addEventListener('pointerdown', e => {
-  if (!S.running || S.paused) return; canvas.setPointerCapture(e.pointerId);
+  if (!S.running || S.paused) return; if (DESK && placing && e.button === 2) return; canvas.setPointerCapture(e.pointerId);
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (ptrs.size === 1) {
     gesture = { type: boxMode ? 'boxwait' : 'tap', sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY };
+    if (DESK && e.pointerType === 'mouse') { gesture.mouse = e.button === 0 ? 'L' : 'R'; return; }   // desktop: left drag = box select, right/middle drag = pan
     clearTimeout(lpTimer); lpTimer = setTimeout(() => { if (gesture && gesture.type === 'tap') { gesture.type = 'box'; if (navigator.vibrate) navigator.vibrate(25); } }, 420);
   } else if (ptrs.size === 2) {
     clearTimeout(lpTimer); const [a, b] = [...ptrs.values()];
@@ -2626,7 +2630,7 @@ canvas.addEventListener('pointermove', e => {
   }
   gesture.x = e.clientX; gesture.y = e.clientY;
   const moved = Math.hypot(e.clientX - gesture.sx, e.clientY - gesture.sy);
-  if (gesture.type === 'tap' && moved > 10) { gesture.type = 'pan'; clearTimeout(lpTimer); }
+  if (gesture.type === 'tap' && moved > (gesture.mouse ? 6 : 10)) { gesture.type = gesture.mouse === 'L' ? 'box' : 'pan'; clearTimeout(lpTimer); }
   if (gesture.type === 'boxwait' && moved > 10) gesture.type = 'box';
   if (gesture.type === 'pan') panBy(dx, dy);
 });
@@ -2642,6 +2646,12 @@ function endPtr(e) {
 canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
 canvas.addEventListener('wheel', e => { e.preventDefault(); cam.dist *= e.deltaY > 0 ? 1.1 : 0.9; }, { passive: false });
 addEventListener('keydown', e => { if (e.key === 'q') cam.yaw += 0.1; if (e.key === 'e') cam.yaw -= 0.1; });
+const KEYS = new Set();   // desktop: WASD / arrows pan the camera
+addEventListener('keydown', e => { if (e.target && e.target.tagName === 'INPUT') return; KEYS.add(e.key.toLowerCase()); if (e.key === 'Escape' && DESK && placing) cancelPlacing(); });
+addEventListener('keyup', e => KEYS.delete(e.key.toLowerCase())); addEventListener('blur', () => KEYS.clear());
+function keyPan(dt) { if (!KEYS.size || !S.running || S.paused) return; let x = 0, y = 0;
+  if (KEYS.has('a') || KEYS.has('arrowleft')) x += 1; if (KEYS.has('d') || KEYS.has('arrowright')) x -= 1; if (KEYS.has('w') || KEYS.has('arrowup')) y += 1; if (KEYS.has('s') || KEYS.has('arrowdown')) y -= 1;
+  if (x || y) panBy(x * 900 * dt, y * 900 * dt); }
 function panBy(dx, dy) {
   const wpp = 2 * cam.dist * Math.tan(camera.fov * Math.PI / 360) / innerHeight * 1.15;
   const rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw), fwx = -Math.sin(cam.yaw), fwz = -Math.cos(cam.yaw);
@@ -2654,7 +2664,7 @@ function boxSelect(x1, y1, x2, y2) {
   if (boxMode) { boxMode = false; $('bBox').classList.remove('on'); }
 }
 function handleTap(sx, sy) {
-  if (placing) { const g = screenToGround(sx, sy); if (g) movePlacing(g.x, g.z); return; }
+  if (placing) { const g = screenToGround(sx, sy); if (g) { movePlacing(g.x, g.z); if (DESK) { if (placing.valid) confirmPlacing(); else sfx('click'); } } return; }
   const hit = pickEntity(sx, sy); const g = screenToGround(sx, sy);
   const units = sel.filter(e => e.kind === 'unit' && e.team === 0); const trucks = units.filter(u => u.isTruck);
   if (hit) {
@@ -2734,8 +2744,8 @@ function renderPanel() {
   const T = TEAMS[0]; let h = '';
   if (placing) {
     const d = BD[placing.type];
-    h = `<div class="ph"><span>${BIC(placing.type)}Plasează: ${d.name}</span><span class="pc">${d.cost}<i class="eu">⚡</i></span></div><div class="hint">${placing.type === 'pump' || placing.type === 'generator' ? 'Atinge o sondă de petrol liberă (pată neagră).' : 'Atinge harta pentru a muta clădirea. Verde = loc bun.'}</div>
-    <div class="row"><button data-act="place-ok" class="ok" ${placing.valid && T.energy >= d.cost ? '' : 'disabled'}>${UIC.ok}Construiește</button><button data-act="place-cancel" class="bad">${UIC.no}Anulează</button></div>`;
+    h = `<div class="ph"><span>${BIC(placing.type)}Plasează: ${d.name}</span><span class="pc">${d.cost}<i class="eu">⚡</i></span></div><div class="hint">${placing.type === 'pump' || placing.type === 'generator' ? (DESK ? 'Click stânga pe o sondă de petrol liberă. Click dreapta = anulează.' : 'Atinge o sondă de petrol liberă (pată neagră).') : (DESK ? 'Click stânga = construiește aici. Click dreapta = anulează. Verde = loc bun.' : 'Atinge harta pentru a muta clădirea. Verde = loc bun.')}</div>
+    <div class="row">${DESK ? '' : `<button data-act="place-ok" class="ok" ${placing.valid && T.energy >= d.cost ? '' : 'disabled'}>${UIC.ok}Construiește</button>`}<button data-act="place-cancel" class="bad">${UIC.no}Anulează</button></div>`;
   } else if (!sel.length) {
     h = '';
   } else if (sel[0].team === 1) {
@@ -3662,14 +3672,14 @@ function loop(now) {
   if (prevR && !$('designer').classList.contains('hidden') && prevGrp) { prevGrp.rotation.y += dt * 0.8; prevR.render(prevScene, prevCam); }
   renderer.render(scene, camera);
   if (S.running) {
-    drawOverlay(); drawMini(dt);
+    keyPan(dt); drawOverlay(); drawMini(dt);
     uiT -= dt; if (uiT <= 0) { uiT = 0.2; const T = TEAMS[0]; $('en').textContent = Math.floor(T.energy); $('inc').textContent = '+' + T.inc.toFixed(1) + '/s'; $('uc').textContent = T.units; $('clk').textContent = fmtTime(S.time); updatePanel(); }
     if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('show'); }
   }
 }
 function resize() {   // desktop: 'ironfall.res' = "1920x1080" renders at that resolution, scaled to the window
   const w = innerWidth, h = innerHeight; let rw = 0; try { rw = +((localStorage.getItem('ironfall.res') || '').split('x')[0]) || 0; } catch (e) {}
-  renderer.setPixelRatio(rw ? clamp(rw / w, 0.25, 4) : Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(rw ? clamp(rw / w, 0.25, 4) : window.IFDesktop ? Math.min(window.devicePixelRatio || 1, 1600 / w) : Math.min(window.devicePixelRatio || 1, 1.5));   // desktop 'auto': at most 1600 px wide (the UI zoom raises devicePixelRatio)
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   ov.width = w; ov.height = h;
 }

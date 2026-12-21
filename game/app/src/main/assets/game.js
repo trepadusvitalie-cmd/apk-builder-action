@@ -1787,6 +1787,9 @@ const FXT = {
   frost: { life: 0.9, s0: 0.55, s1: 0.12, a: 1, color: 0xbdf0ff, v: 1.1, vy: 1.4, g: 2.5 },
   iceshard: { life: 1.3, s0: 0.32, s1: 0.1, a: 1, color: 0xe4faff, v: 4.5, vy: 5.5, g: 11 },
   icemist: { life: 2.2, s0: 0.9, s1: 3, a: 0.45, color: 0xd8f2ff, v: 0.4, vy: 0.6, wind: 0.2 },
+  brass: { life: 0.9, s0: 0.2, s1: 0.16, a: 1, color: 0xd9a63a, v: 1.6, vy: 3.5, g: 13 },
+  bolt: { life: 0.35, s0: 0.9, s1: 0.2, a: 1, color: 0xa98bff, v: 2.5, vy: 1, g: 0 },
+  rspark: { life: 0.5, s0: 0.6, s1: 0.1, a: 1, color: 0x8fe8ff, v: 3, vy: 2, g: 6 },
   steam: { life: 3, s0: 1.2, s1: 4.5, a: 0.5, color: 0xf2f2ee, v: 0.3, vy: 2.2, wind: 0.5 },
   flame: { life: 0.5, s0: 1.4, s1: 0.4, a: 0.9, color: 0xff8a30, v: 0.3, vy: 3 },
   ember: { life: 1.4, s0: 0.22, s1: 0.05, a: 1, color: 0xff9a30, v: 3, vy: 6, g: 4 },
@@ -1955,7 +1958,14 @@ const beamGeo = new THREE.BoxGeometry(0.6, 0.6, 1), beamMat = new THREE.MeshBasi
 const beamCore = new THREE.MeshBasicMaterial({ color: 0x8dff7a }); const beamCoreGeo = new THREE.BoxGeometry(0.16, 0.16, 1);
 const beams = []; for (let i = 0; i < 24; i++) { const m = new THREE.Mesh(beamGeo, beamMat.clone()); m.add(new THREE.Mesh(beamCoreGeo, beamCore.clone())); m.visible = false; scene.add(m); beams.push({ m, life: 0 }); }
 let bmIdx = 0;
-function beam(x1, y1, z1, x2, y2, z2, c1, c2) { const t = beams[bmIdx = (bmIdx + 1) % beams.length]; t.m.material.color.setHex(c1 || 0x36ff4a); t.m.children[0].material.color.setHex(c2 || 0x8dff7a); const d = Math.hypot(x2 - x1, y2 - y1, z2 - z1); t.m.position.set((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2); t.m.lookAt(x2, y2, z2); t.m.scale.set(1, 1, d); t.m.visible = true; t.life = 0.2; }
+const waveGeo = new THREE.TorusGeometry(1, 0.09, 6, 28), waves = []; for (let i = 0; i < 18; i++) { const m = new THREE.Mesh(waveGeo, new THREE.MeshBasicMaterial({ color: 0xd8f0ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); m.visible = false; scene.add(m); waves.push({ m, life: 0 }); }
+let wvIdx = 0;
+function soundWave(x1, y1, z1, x2, y2, z2, delay) { const w = waves[wvIdx = (wvIdx + 1) % waves.length]; Object.assign(w, { x1, y1, z1, x2, y2, z2, life: 0.42 + delay, max: 0.42, delay }); w.m.visible = false; w.m.position.set(x1, y1, z1); w.m.lookAt(x2, y2, z2); }
+function updWaves(dt) { for (const w of waves) { if (w.life <= 0) continue; w.life -= dt; if (w.life <= 0) { w.m.visible = false; continue; } if (w.life > w.max) continue; const f = 1 - w.life / w.max; w.m.visible = true;
+  w.m.position.set(lerp(w.x1, w.x2, f), lerp(w.y1, w.y2, f), lerp(w.z1, w.z2, f)); w.m.scale.setScalar(0.35 + f * 1.5); w.m.material.opacity = 0.85 * (1 - f * 0.7); } }
+// zig-zag lightning made of short beams
+function bolt(x1, y1, z1, x2, y2, z2, c1, c2) { let px = x1, py = y1, pz = z1; const n = 5; for (let i = 1; i <= n; i++) { const f = i / n, j = i === n ? 0 : 0.9; const nx = lerp(x1, x2, f) + rand(-j, j), ny = lerp(y1, y2, f) + rand(-j * 0.6, j * 0.6), nz = lerp(z1, z2, f) + rand(-j, j); beam(px, py, pz, nx, ny, nz, c1, c2); const b = beams[bmIdx]; b.thin = 0.3; px = nx; py = ny; pz = nz; } }
+function beam(x1, y1, z1, x2, y2, z2, c1, c2) { const t = beams[bmIdx = (bmIdx + 1) % beams.length]; t.m.material.color.setHex(c1 || 0x36ff4a); t.m.children[0].material.color.setHex(c2 || 0x8dff7a); const d = Math.hypot(x2 - x1, y2 - y1, z2 - z1); t.m.position.set((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2); t.m.lookAt(x2, y2, z2); t.m.scale.set(1, 1, d); t.m.visible = true; t.life = 0.2; t.thin = 1; }
 function tracer(x1, y1, z1, x2, y2, z2) { const t = tracers[trIdx = (trIdx + 1) % tracers.length]; const d = Math.hypot(x2 - x1, y2 - y1, z2 - z1) || 0.01;
   Object.assign(t, { x: x1, y: y1, z: z1, dx: (x2 - x1) / d, dy: (y2 - y1) / d, dz: (z2 - z1) / d, d, p: 0, L: Math.min(3, 0.6 + d * 0.3) }); t.m.lookAt(x2, y2, z2); t.m.position.set(x1, y1, z1); t.m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(t.dx, t.dy, t.dz)); t.m.scale.set(1, 1, 0.01); t.m.visible = true; }
 function updTracers(dt) { for (const t of tracers) { if (!t.m.visible) continue; t.p += 150 * dt; const head = Math.min(t.p, t.d), tail = Math.max(0, t.p - t.L); if (tail >= t.d) { t.m.visible = false; continue; }
@@ -2012,7 +2022,8 @@ function updProjs(dt) {
     }
   }
   updTracers(dt);
-  for (const t of beams) if (t.m.visible) { t.life -= dt; t.m.scale.x = t.m.scale.y = Math.max(0.2, t.life / 0.14); if (t.life <= 0) t.m.visible = false; }
+  updWaves(dt);
+  for (const t of beams) if (t.m.visible) { t.life -= dt; t.m.scale.x = t.m.scale.y = Math.max(0.2, t.life / 0.14) * (t.thin || 1); if (t.life <= 0) t.m.visible = false; }
 }
 
 // wrecks
@@ -2117,6 +2128,29 @@ const artMuzzle = w => w.kind !== 'mortar' ? null : w.id === 'hhowitzer' ? [2.1,
 // rocket launchers: rockets and their flash leave from the front of the launch pods (middle height, front face of the turret model)
 const geoBox = geo => { if (!geo.boundingBox) geo.computeBoundingBox(); return geo.boundingBox; };
 const podMuzzle = (w, geo) => (w.kind === 'rocket' || (w.kind === 'salvo' && w.n > 1)) && geo ? (bb => [(bb.min.y + bb.max.y) / 2 + (bb.max.y - bb.min.y) * 0.15, bb.max.z * 0.95])(geoBox(geo)) : null;
+// firing animation and sound of each new weapon; returning true means the shot is fully handled here
+const tgtY = t => t.y + (t.kind === 'bld' ? 1.5 : 0.7);
+const NWFX = {
+  rail: (src, t, w, mx, my, mz, dmg) => { const ty = tgtY(t); for (let i = 0; i < 6; i++) fx('rspark', mx + rand(-0.4, 0.4), my + rand(-0.2, 0.3), mz + rand(-0.4, 0.4), 1);
+    later(0.12, () => { if (!t.alive) return; beam(mx, my, mz, t.x, ty, t.z, 0x1a8cff, 0xeaffff); beams[bmIdx].thin = 0.45; fx('flash', mx, my, mz, 1.6); fx('flash', t.x, ty, t.z, 1.6);
+      for (let i = 0; i < 8; i++) { const f = i / 8; fx('rspark', lerp(mx, t.x, f) + rand(-0.3, 0.3), lerp(my, ty, f), lerp(mz, t.z, f) + rand(-0.3, 0.3), 0.7); }
+      for (let i = 0; i < 10; i++) fx('spark', t.x, ty, t.z, 1.3); fx('smoke', t.x, ty, t.z, 1.4); damage(t, dmg, src); if (src.kind === 'unit') src.kv = (src.kv || 0) + 3; }); sfx('rail', mx, mz); return true; },
+  emp: (src, t, w, mx, my, mz, dmg) => { const ty = tgtY(t); bolt(mx, my, mz, t.x, ty, t.z, 0x7a4cff, 0xf0e8ff); later(0.07, () => { if (t.alive) bolt(mx, my, mz, t.x, ty, t.z, 0x5a7cff, 0xffffff); });
+    for (let i = 0; i < 12; i++) fx('bolt', t.x + rand(-1, 1), ty + rand(-0.4, 0.8), t.z + rand(-1, 1), 1); fx('flash', t.x, ty, t.z, 1.2); fx('bolt', mx, my, mz, 1.5); damage(t, dmg, src); sfx('emp', mx, mz); return true; },
+  sonic: (src, t, w, mx, my, mz, dmg) => { const ty = tgtY(t); for (let i = 0; i < 3; i++) soundWave(mx, my, mz, t.x, ty, t.z, i * 0.09);
+    later(0.42, () => { fx('dust', t.x, t.y + 0.3, t.z, 2.4); fx('dust', t.x, t.y + 0.3, t.z, 3.2); if (t.alive) damage(t, dmg, src); }); fx('dust', mx, my - 0.3, mz, 1); sfx('sonic', mx, mz); return true; },
+  cryo: (src, t, w, mx, my, mz, dmg) => { const ty = tgtY(t); beam(mx, my, mz, t.x, ty, t.z, 0x0a4cff, 0x7fd6ff); for (let i = 0; i < 3; i++) fx('icemist', mx + rand(-0.2, 0.2), my, mz + rand(-0.2, 0.2), 0.5);
+    for (let i = 0; i < 4; i++) fx('frost', t.x + rand(-0.7, 0.7), ty + rand(-0.3, 0.5), t.z + rand(-0.7, 0.7), 1); fx('icemist', t.x, ty, t.z, 0.8); damage(t, dmg, src); sfx('cryo', mx, mz); return true; },
+  gatling: (src, t, w, mx, my, mz, dmg) => { const ty = tgtY(t); for (let i = 0; i < 2; i++) tracer(mx, my, mz, t.x + rand(-0.5, 0.5), ty + rand(-0.2, 0.3), t.z + rand(-0.5, 0.5));
+    fx('gunflash', mx, my, mz, 0.45); if (Math.random() < 0.6) fx('brass', src.x, my, src.z, 1); if (Math.random() < 0.4) fx('spark', t.x, ty, t.z, 1); damage(t, dmg, src); sfx('gatling', mx, mz); return true; },
+  twinmg: (src, t, w, mx, my, mz, dmg) => { const ty = tgtY(t), a = Math.atan2(t.x - mx, t.z - mz), ox = Math.cos(a) * 0.35, oz = -Math.sin(a) * 0.35;
+    for (const sd of [-1, 1]) { tracer(mx + ox * sd, my, mz + oz * sd, t.x + rand(-0.4, 0.4), ty, t.z + rand(-0.4, 0.4)); fx('gunflash', mx + ox * sd, my, mz + oz * sd, 0.32); } if (Math.random() < 0.5) fx('brass', mx, my, mz, 1); if (Math.random() < 0.3) fx('spark', t.x, ty, t.z, 1); damage(t, dmg, src); sfx('twinmg', mx, mz); return true; },
+  sniper: (src, t, w, mx, my, mz, dmg) => { const ty = tgtY(t); tracer(mx, my, mz, t.x, ty, t.z); fx('gunflash', mx, my, mz, 0.6); fx('smoke', mx, my, mz, 0.6); fx('spark', t.x, ty, t.z, 1.2); fx('flash', t.x, ty, t.z, 0.5); damage(t, dmg, src); sfx('sniper', mx, mz); return true; },
+  siege: (src, t, w, mx, my, mz) => { for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; fx('dust', src.x + Math.sin(a) * 2.2, src.y + 0.3, src.z + Math.cos(a) * 2.2, 2.6); } fx('blacksmoke', mx, my, mz, 1.6); sfx('siege', mx, mz); return false; },
+  frag: (src, t, w, mx, my, mz) => { sfx('frag', mx, mz); return false; },
+  atgm: (src, t, w, mx, my, mz) => { const hx = mx - src.x, hz = mz - src.z, hl = Math.hypot(hx, hz) || 1; for (let i = 0; i < 4; i++) fx('smoke', src.x - hx / hl * (1 + i), my, src.z - hz / hl * (1 + i), 1.2 + i * 0.3); fx('flash', mx, my, mz, 0.8); sfx('atgm', mx, mz); return false; },
+  aamsl: (src, t, w, mx, my, mz) => { fx('smoke', mx, my - 0.4, mz, 1.6); fx('flash', mx, my, mz, 0.7); sfx('aamsl', mx, mz); return false; },
+};
 function fireWeapon(src, t, w, mx, my, mz, mul) {
   const dmg = w.dmg * (mul || 1) * (TEAMS[src.team].dmg[wfam(w)] || 1) * (1 + 0.1 * (src.rank || 0)) * (w.vsb && t.kind === 'bld' ? w.vsb : 1);
   if (w.kind === 'kami') { if (src.kind !== 'unit' || !src.alive) return; explosion(src.x, src.y + 1, src.z, 2.4); sfx('imp_shell', src.x, src.z);
@@ -2125,12 +2159,13 @@ function fireWeapon(src, t, w, mx, my, mz, mul) {
   if (t.kind === 'unit' && !flying(t)) { if (w.slow) { t.slowT = w.slow; if (!(t.iced > 0)) { t.frost = Math.min(1, (t.frost || 0) + 0.12); if (t.frost >= 1) { t.iced = 2.2; t.stun = 2.2; fx('icemist', t.x, t.y + 0.6, t.z, 2.2); for (let i = 0; i < 10; i++) fx('frost', t.x + rand(-1, 1), t.y + rand(0.2, 1.4), t.z + rand(-1, 1), 1.2); } } } if (w.stun) { t.stun = w.stun; fx('spark', t.x, t.y + 1, t.z, 1.2); } }
   if (w.wave) for (const e of ents) if (e.alive && e !== t && e.team !== src.team && !flying(e) && Math.hypot(e.x - t.x, e.z - t.z) < w.wave) { damage(e, dmg * 0.5, src); fx('dust', e.x, e.y + 0.3, e.z, 1.2); }
   if (src.kind === 'unit') src.kv = (src.kv || 0) + (w.kind === 'shell' ? 3.2 : w.kind === 'mortar' ? (w.art === 'how' ? 4 : 2.2) : w.kind === 'rocket' || w.kind === 'missile' ? 1 : 0.35) / Math.max(0.8, CH[src.d.ch].size);
+  if (NWFX[w.id] && NWFX[w.id](src, t, w, mx, my, mz, dmg)) return;
   if (w.kind === 'shell') { const hx = (mx - src.x), hz = (mz - src.z), hl = Math.hypot(hx, hz) || 1; const big = (src.kind === 'bld' ? 1.25 : 1) * 3;
     if (Math.abs(mx - cam.x) < 140 && Math.abs(mz - cam.z) < 140) fireball3D(mx + hx / hl * 0.5 * big, my - big * 0.15, mz + hz / hl * 0.5 * big, 0.55 * big, null, 0, 0.55); fx('gunflash', mx, my, mz, 0.5 * big); fx('fire', mx + hx / hl * 0.6, my, mz + hz / hl * 0.6, 0.6); fx('muzzle', mx, my, mz, 1.6); }
   else if (w.kind === 'mg') fx('gunflash', mx, my, mz, 0.35);
   else fx('muzzle', mx, my, mz, 1.4);
   if (w.kind === 'mg') { const ty = t.y + (t.kind === 'bld' ? 1.5 : 0.7); tracer(mx, my, mz, t.x + rand(-0.4, 0.4), ty, t.z + rand(-0.4, 0.4)); if (Math.random() < 0.3) { fx('spark', t.x, ty, t.z, 1); if (Math.random() < 0.5) sfx('ric', t.x, t.z); } damage(t, dmg, src); sfx('mg', mx, mz); }
-  else if (w.kind === 'shell') { spawnProj('shell', src, t, dmg, w.splash || 0, mx, my, mz, w.splash ? w : undefined); const hx = mx - src.x, hz = mz - src.z, hl = Math.hypot(hx, hz) || 1; for (let i = 0; i < 6; i++) { const d = i * 1.6; fx('smoke', mx + hx / hl * d + rand(-0.8, 0.8), my + rand(-0.3, 0.6), mz + hz / hl * d + rand(-0.8, 0.8), 1.4 + i * 0.25); } fx('trail', mx, my, mz, 2.2); fx('dust', src.x, src.y + 0.3, src.z, 2.2); sfx('shell', mx, mz); }
+  else if (w.kind === 'shell') { spawnProj('shell', src, t, dmg, w.splash || 0, mx, my, mz, w.splash ? w : undefined); const hx = mx - src.x, hz = mz - src.z, hl = Math.hypot(hx, hz) || 1; for (let i = 0; i < 6; i++) { const d = i * 1.6; fx('smoke', mx + hx / hl * d + rand(-0.8, 0.8), my + rand(-0.3, 0.6), mz + hz / hl * d + rand(-0.8, 0.8), 1.4 + i * 0.25); } fx('trail', mx, my, mz, 2.2); fx('dust', src.x, src.y + 0.3, src.z, 2.2); if (!NWFX[w.id]) sfx('shell', mx, mz); }
   else if (w.kind === 'mortar') {
     spawnProj('mortar', src, t, dmg, w.splash, mx, my, mz, w);
     { const hx = mx - src.x, hz = mz - src.z, hl = Math.hypot(hx, hz) || 1, k = w.big ? 1.5 : w.art === 'how' ? 1.2 : 1;   // muzzle blast: flash, smoke cloud drifting forward, dust kicked up round the gun
@@ -2149,7 +2184,7 @@ function fireWeapon(src, t, w, mx, my, mz, mul) {
     sfx('flame', mx, mz); }
   else if (w.kind === 'laser') { const ty = t.y + (t.kind === 'bld' ? 1.5 : 0.7); if (w.slow) { beam(mx, my, mz, t.x, ty, t.z, 0x0a4cff, 0x7fd6ff); for (let i = 0; i < 4; i++) fx('frost', t.x + rand(-0.7, 0.7), ty + rand(-0.3, 0.5), t.z + rand(-0.7, 0.7), 1); fx('icemist', t.x, ty, t.z, 0.8); } else beam(mx, my, mz, t.x, ty, t.z); fx('spark', t.x, ty, t.z, 1.4); fx('flash', t.x, ty, t.z, 0.8); damage(t, dmg, src); sfx('laser', mx, mz); }
   else if (w.kind === 'bomb') { const n = w.big ? 1 : 3, sp = w.big ? 0.3 : 2; for (let i = 0; i < n; i++) later(i * 0.14, () => { if (src.alive) spawnProj('mortar', src, { x: t.x + srand(-sp, sp), z: t.z + srand(-sp, sp), y: heightAt(t.x, t.z) - 0.8, kind: 'unit', alive: false }, dmg, w.splash, src.x, src.y - 0.4, src.z, w, t); }); sfx('whistle', t.x, t.z); }
-  else if (w.kind === 'rocket') { for (let i = 0; i < 2; i++) later(i * 0.15, () => { if (src.alive && t.alive) { spawnProj('rocket', src, t, dmg, w.splash, mx, my, mz, w); if (w.heavy) { fx('fire', mx, my, mz, 0.7); fx('smoke', mx, my, mz, 1); } } }); sfx('rocket', mx, mz); }
+  else if (w.kind === 'rocket') { for (let i = 0; i < 2; i++) later(i * 0.15, () => { if (src.alive && t.alive) { spawnProj('rocket', src, t, dmg, w.splash, mx, my, mz, w); if (w.heavy) { fx('fire', mx, my, mz, 0.7); fx('smoke', mx, my, mz, 1); } } }); if (!NWFX[w.id]) sfx('rocket', mx, mz); }
 }
 
 // ================= PATHFINDING =================
@@ -3500,6 +3535,20 @@ function buildSfx() {
       const f0 = 100 + k * 3; let buzz = 0; for (let h = 1; h <= 7; h += 2) buzz += Math.sin(TAU2 * f0 * h * t) / h; buzz = Math.tanh(buzz * 2.2) * 0.35;
       const hiss = (W() - l(W(), 2200)) * 0.55; const sizzle = l2((Math.random() < 0.004 ? W() * 3 : 0), 6000) * 0.8;
       const fade = Math.min(1, t / 0.12) * Math.min(1, (0.9 - t) / 0.2); return (buzz + hiss * env + sizzle) * fade * 0.8; }, 1)); }
+  // new weapons
+  { let ph = 0; const l = LP(); SB.rail = mk(1.1, t => { if (t < 0.12) { ph += TAU2 * (300 + 2600 * (t / 0.12) ** 2) / SR; return Math.sin(ph) * (t / 0.12) * 0.55 + l(W(), 6000) * 0.1; } const u = t - 0.12;
+    return W() * Math.exp(-u * 260) * 1.5 + Math.sin(TAU2 * 1830 * u) * Math.exp(-u * 6) * 0.22 + Math.sin(TAU2 * 2710 * u) * Math.exp(-u * 8) * 0.15 + Math.sin(TAU2 * 58 * u) * Math.exp(-u * 9) * 0.9 + l(W(), 900) * Math.exp(-u * 4) * 0.5; }, 1.6); }
+  { const l = LP(), l2 = LP(); let ph = 0; SB.emp = mk(0.55, t => { ph += TAU2 * (200 + 2800 * Math.exp(-t * 9)) / SR; const buzz = Math.sign(Math.sin(TAU2 * 118 * t)) * 0.35 + Math.sign(Math.sin(TAU2 * 237 * t)) * 0.15;
+    const crackle = l2(Math.random() < 0.02 ? W() * 4 : 0, 7000); return (buzz + Math.sin(ph) * 0.45 + crackle + l(W(), 4000) * 0.3) * Math.min(1, t * 400) * Math.exp(-t * 6); }, 1.4); }
+  { const l = LP(); let ph = 0; SB.sonic = mk(0.8, t => { ph += TAU2 * (62 + 46 * Math.exp(-t * 5)) / SR; const am = 0.6 + 0.4 * Math.sin(TAU2 * 13 * t); return (Math.sin(ph) * 1.1 + Math.sin(ph * 2) * 0.3 + l(W(), 380) * 0.5) * am * Math.min(1, t * 60) * Math.exp(-t * 3.6); }, 1.8); }
+  { const l = LP(), l2 = LP(); SB.cryo = mk(0.6, t => { const hiss = (W() - l(W(), 2600)) * 0.9; const ice = l2(Math.random() < 0.012 ? W() * 3 : 0, 9000); return (hiss + ice) * Math.min(1, t * 40) * Math.exp(-t * 4.5); }, 1.2); }
+  SB.gatling = [0, 1].map(k => { const l = LP(); return mk(0.1, t => W() * Math.exp(-t * (650 + k * 60)) + l(W(), 2800 - k * 300) * Math.exp(-t * 60) * 1.3 + Math.sin(TAU2 * (190 + k * 20) * t) * Math.exp(-t * 70) * 0.5, 1.8); });
+  { const l = LP(), l2 = LP(); SB.twinmg = mk(0.26, t => { const sh = u => u < 0 ? 0 : W() * Math.exp(-u * 420) + l(W(), 1900) * Math.exp(-u * 36) * 1.3 + Math.sin(TAU2 * 110 * u) * Math.exp(-u * 40) * 0.7; return sh(t) + sh(t - 0.045) * 0.9 + l2(W(), 600) * Math.exp(-t * 12) * 0.3; }, 1.8); }
+  { const l = LP(), l2 = LP(); SB.sniper = mk(1.4, t => { const crack = W() * Math.exp(-t * 520) * 1.6 + Math.sin(TAU2 * 150 * t) * Math.exp(-t * 28) * 0.8; const echo = t > 0.22 ? l(W(), 1300) * Math.exp(-(t - 0.22) * 4.5) * 0.4 : 0; const echo2 = t > 0.55 ? l2(W(), 700) * Math.exp(-(t - 0.55) * 4) * 0.25 : 0; return crack + echo + echo2; }, 1.7); }
+  SB.siege = [gun(2.8, 150, 2400, 100, 3.6, 52, 22, 1.6, 1.5)];
+  SB.frag = [gun(1.4, 320, 4200, 220, 7.5, 95, 42, 0.9, 0.6)];
+  { const l = LP(), l2 = LP(), br = BR(); SB.atgm = mk(1.8, t => { const thump = Math.sin(TAU2 * 52 * t) * Math.exp(-t * 14) * 1.1 + W() * Math.exp(-t * 90) * 0.8; const att = Math.min(1, t / 0.06); const whoosh = (l2(W(), 500 + 2200 * Math.exp(-t * 1.6)) - l(W(), 200) * 0.4) * att * Math.exp(-t * 1.7) * 1.3; return thump + whoosh + br() * att * Math.exp(-t * 2) * 0.5; }); }
+  { const l = LP(), l2 = LP(); SB.aamsl = mk(1.1, t => { const att = Math.min(1, t / 0.03); return W() * Math.exp(-t * 140) * 0.6 + (l2(W(), 1500 + 4500 * Math.exp(-t * 3)) - l(W(), 400) * 0.5) * att * Math.exp(-t * 3) * 1.4; }); }
   { const l = LP(); SB.click = mk(0.04, t => l(W(), 2500) * 0.7 * Math.exp(-t * 160), 1); }
   { const l = LP(), l2 = LP(); SB.ack = mk(0.32, t => { const radio = (l(W(), 3200) - l2(W(), 900)) * (t < 0.06 || t > 0.24 ? 0.9 : 0.12); return radio; }, 1); }
   { const l = LP(); let ph = 0; SB.laser = mk(0.45, t => { const f = 600 + 2600 * Math.exp(-t * 9); ph += TAU2 * (f + 180 * Math.sin(TAU2 * 55 * t)) / SR; return (Math.sin(ph) * 0.8 + Math.sin(ph * 1.5) * 0.3 + l(W(), 5000) * 0.25) * Math.min(1, t * 300) * Math.exp(-t * 7); }, 1.3); }
@@ -3571,14 +3620,14 @@ function sfx(type, x, z) {
   // keep the mixer light on phones: at most 12 battle sounds at once (UI clicks always play)
   const ui = ['click', 'ack', 'done', 'done2', 'alert'].includes(type); if (!ui && (AU.voices || 0) >= 8) return;
   const t = ctx.currentTime;
-  const thr = { weld: 0.55, flame: 0.12, laser: 0.06, mg: 0.07, shell: 0.05, rocket: 0.08, boom: 0.06, bigboom: 0.2, hit: 0.05, imp_shell: 0.05, imp_rocket: 0.06, imp_mortar: 0.07, imp_how: 0.12, imp_hhow: 0.2, imp_inc: 0.15, imp_plasma: 0.12, imp_salvo: 0.09, whistle: 0.15, ric: 0.12, debris: 0.1, collapse: 0.4, cookoff: 0.3, click: 0.03, ack: 0.25 }[type] || 0; if (lastS[type] && t - lastS[type] < thr) return; lastS[type] = t;
+  const thr = { rail: 0.08, emp: 0.08, sonic: 0.1, cryo: 0.12, gatling: 0.035, twinmg: 0.06, sniper: 0.05, siege: 0.15, frag: 0.05, atgm: 0.1, aamsl: 0.1, weld: 0.55, flame: 0.12, laser: 0.06, mg: 0.07, shell: 0.05, rocket: 0.08, boom: 0.06, bigboom: 0.2, hit: 0.05, imp_shell: 0.05, imp_rocket: 0.06, imp_mortar: 0.07, imp_how: 0.12, imp_hhow: 0.2, imp_inc: 0.15, imp_plasma: 0.12, imp_salvo: 0.09, whistle: 0.15, ric: 0.12, debris: 0.1, collapse: 0.4, cookoff: 0.3, click: 0.03, ack: 0.25 }[type] || 0; if (lastS[type] && t - lastS[type] < thr) return; lastS[type] = t;
   let vol = 1, pan = 0;
   if (x !== undefined) { const dx = x - cam.x, dz = z - cam.z, d = Math.hypot(dx, dz); vol = clamp(1 - d / (60 + cam.dist), 0, 1) * clamp(70 / (cam.dist + 20), 0.4, 1); if (vol < 0.03) return; pan = clamp((dx * Math.cos(cam.yaw) - dz * Math.sin(cam.yaw)) / 40, -0.7, 0.7); }
   const key = type === 'shell' ? 'cannon' : type; let buf = SB[key]; if (!buf) return; if (Array.isArray(buf)) buf = pick(buf);
-  const VOL = { art_mortar: 0.7, art_rmortar: 0.6, art_how: 0.85, art_rhow: 0.75, art_hhow: 1, art_inc: 0.75, art_emp: 0.5, art_plasma: 0.55, art_salvo: 0.6, art_ball: 0.9, weld: 0.14, flame: 0.3, laser: 0.35, cannon: 0.75, mg: 0.32, rocket: 0.5, boom: 0.85, bigboom: 1, hit: 0.35, imp_shell: 0.7, imp_rocket: 0.75, imp_mortar: 0.85, imp_how: 0.95, imp_hhow: 1, imp_inc: 0.8, imp_plasma: 0.75, imp_salvo: 0.6, whistle: 0.3, ric: 0.22, debris: 0.45, collapse: 0.8, cookoff: 0.4, click: 0.25, ack: 0.22, done: 0.3, done2: 0.3, alert: 0.25 }[key] || 0.4;
+  const VOL = { rail: 0.8, emp: 0.4, sonic: 0.7, cryo: 0.3, gatling: 0.3, twinmg: 0.34, sniper: 0.55, siege: 0.95, frag: 0.7, atgm: 0.6, aamsl: 0.5, art_mortar: 0.7, art_rmortar: 0.6, art_how: 0.85, art_rhow: 0.75, art_hhow: 1, art_inc: 0.75, art_emp: 0.5, art_plasma: 0.55, art_salvo: 0.6, art_ball: 0.9, weld: 0.14, flame: 0.3, laser: 0.35, cannon: 0.75, mg: 0.32, rocket: 0.5, boom: 0.85, bigboom: 1, hit: 0.35, imp_shell: 0.7, imp_rocket: 0.75, imp_mortar: 0.85, imp_how: 0.95, imp_hhow: 1, imp_inc: 0.8, imp_plasma: 0.75, imp_salvo: 0.6, whistle: 0.3, ric: 0.22, debris: 0.45, collapse: 0.8, cookoff: 0.4, click: 0.25, ack: 0.22, done: 0.3, done2: 0.3, alert: 0.25 }[key] || 0.4;
   const s = ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = ['click', 'ack', 'done', 'done2', 'alert'].includes(key) ? 1 : rand(0.9, 1.1);
   const g = ctx.createGain(); g.gain.value = VOL * vol; const p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-  const loud = key.startsWith('imp_') || key.startsWith('art_') || ['boom', 'bigboom', 'cannon', 'rocket', 'collapse', 'debris', 'cookoff'].includes(key);
+  const loud = key.startsWith('imp_') || key.startsWith('art_') || ['boom', 'bigboom', 'cannon', 'rocket', 'collapse', 'debris', 'cookoff', 'rail', 'siege', 'frag', 'atgm', 'sonic', 'sniper'].includes(key);
   if (loud && x !== undefined) { const d = Math.hypot(x - cam.x, z - cam.z); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = clamp(16000 / (1 + Math.pow(d / 22, 1.7)), 500, 16000); s.connect(lp); lp.connect(g); } else s.connect(g);
   if (p) { p.pan.value = pan; g.connect(p); p.connect(AU.sfxG); if (['bigboom', 'collapse'].includes(key) || key.startsWith('art_') || key === 'imp_how' || key === 'imp_hhow') p.connect(AU.srev); } else g.connect(AU.sfxG);
   if (!ui) { AU.voices = (AU.voices || 0) + 1; s.onended = () => { AU.voices--; }; }

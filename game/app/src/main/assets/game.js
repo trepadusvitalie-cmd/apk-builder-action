@@ -1784,6 +1784,9 @@ const FXT = {
   gunflash: { life: 0.22, s0: 3.4, s1: 1.6, a: 1, color: 0xffffff, v: 0, vy: 0.4, tex: 'ball' },
   muzzle: { life: 0.06, s0: 0.7, s1: 1.1, a: 1, color: 0xfff3c0, v: 0, vy: 0 },
   snow: { life: 5, s0: 0.35, s1: 0.3, a: 0.9, color: 0xffffff, v: 0.6, vy: -5, wind: 0.8 },
+  frost: { life: 0.9, s0: 0.55, s1: 0.12, a: 1, color: 0xbdf0ff, v: 1.1, vy: 1.4, g: 2.5 },
+  iceshard: { life: 1.3, s0: 0.32, s1: 0.1, a: 1, color: 0xe4faff, v: 4.5, vy: 5.5, g: 11 },
+  icemist: { life: 2.2, s0: 0.9, s1: 3, a: 0.45, color: 0xd8f2ff, v: 0.4, vy: 0.6, wind: 0.2 },
   steam: { life: 3, s0: 1.2, s1: 4.5, a: 0.5, color: 0xf2f2ee, v: 0.3, vy: 2.2, wind: 0.5 },
   flame: { life: 0.5, s0: 1.4, s1: 0.4, a: 0.9, color: 0xff8a30, v: 0.3, vy: 3 },
   ember: { life: 1.4, s0: 0.22, s1: 0.05, a: 1, color: 0xff9a30, v: 3, vy: 6, g: 4 },
@@ -1791,7 +1794,7 @@ const FXT = {
   blacksmoke: { life: 5, s0: 1.4, s1: 6.5, a: 0.62, color: 0x24211e, v: 0.35, vy: 2.4, wind: 0.7 },
 };
 function fx(type, x, y, z, size = 1) {
-  const P = FXT[type]; const normal = type === 'smoke' || type === 'trail' || type === 'mtrail' || type === 'dust' || type === 'snow' || type === 'steam';
+  const P = FXT[type]; const normal = type === 'smoke' || type === 'trail' || type === 'mtrail' || type === 'dust' || type === 'snow' || type === 'steam' || type === 'icemist';
   const p = (normal || type === 'blacksmoke' || P.tex === 'ball') ? normPool[normIdx = (normIdx + 1) % normPool.length] : addPool[addIdx = (addIdx + 1) % addPool.length];
   p.life = p.max = P.life * rand(0.8, 1.2); p.s0 = P.s0 * size; p.s1 = P.s1 * size; p.a0 = P.a; p.smoke = normal || type === 'blacksmoke'; p.fast = type === 'trail' || type === 'mtrail'; p.ball = P.tex === 'ball';
   p.vx = rand(-P.v, P.v) + (P.wind || 0); p.vy = P.vy * rand(0.6, 1.2); p.vz = rand(-P.v, P.v); p.g = P.g || 0;
@@ -1950,9 +1953,9 @@ const tracers = []; for (let i = 0; i < 90; i++) { const m = new THREE.Mesh(trac
 let trIdx = 0;
 const beamGeo = new THREE.BoxGeometry(0.6, 0.6, 1), beamMat = new THREE.MeshBasicMaterial({ color: 0x36ff4a, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
 const beamCore = new THREE.MeshBasicMaterial({ color: 0x8dff7a }); const beamCoreGeo = new THREE.BoxGeometry(0.16, 0.16, 1);
-const beams = []; for (let i = 0; i < 24; i++) { const m = new THREE.Mesh(beamGeo, beamMat); m.add(new THREE.Mesh(beamCoreGeo, beamCore)); m.visible = false; scene.add(m); beams.push({ m, life: 0 }); }
+const beams = []; for (let i = 0; i < 24; i++) { const m = new THREE.Mesh(beamGeo, beamMat.clone()); m.add(new THREE.Mesh(beamCoreGeo, beamCore.clone())); m.visible = false; scene.add(m); beams.push({ m, life: 0 }); }
 let bmIdx = 0;
-function beam(x1, y1, z1, x2, y2, z2) { const t = beams[bmIdx = (bmIdx + 1) % beams.length]; const d = Math.hypot(x2 - x1, y2 - y1, z2 - z1); t.m.position.set((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2); t.m.lookAt(x2, y2, z2); t.m.scale.set(1, 1, d); t.m.visible = true; t.life = 0.2; }
+function beam(x1, y1, z1, x2, y2, z2, c1, c2) { const t = beams[bmIdx = (bmIdx + 1) % beams.length]; t.m.material.color.setHex(c1 || 0x36ff4a); t.m.children[0].material.color.setHex(c2 || 0x8dff7a); const d = Math.hypot(x2 - x1, y2 - y1, z2 - z1); t.m.position.set((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2); t.m.lookAt(x2, y2, z2); t.m.scale.set(1, 1, d); t.m.visible = true; t.life = 0.2; }
 function tracer(x1, y1, z1, x2, y2, z2) { const t = tracers[trIdx = (trIdx + 1) % tracers.length]; const d = Math.hypot(x2 - x1, y2 - y1, z2 - z1) || 0.01;
   Object.assign(t, { x: x1, y: y1, z: z1, dx: (x2 - x1) / d, dy: (y2 - y1) / d, dz: (z2 - z1) / d, d, p: 0, L: Math.min(3, 0.6 + d * 0.3) }); t.m.lookAt(x2, y2, z2); t.m.position.set(x1, y1, z1); t.m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(t.dx, t.dy, t.dz)); t.m.scale.set(1, 1, 0.01); t.m.visible = true; }
 function updTracers(dt) { for (const t of tracers) { if (!t.m.visible) continue; t.p += 150 * dt; const head = Math.min(t.p, t.d), tail = Math.max(0, t.p - t.L); if (tail >= t.d) { t.m.visible = false; continue; }
@@ -2055,6 +2058,7 @@ function damage(e, amt, src) {
   if (e.hp <= 0) { if (src && src.kind === 'unit' && src.alive) { src.kills = (src.kills || 0) + 1; const rk = src.kills >= 15 ? 3 : src.kills >= 8 ? 2 : src.kills >= 3 ? 1 : 0; if (rk > (src.rank || 0)) { src.rank = rk; if (src.team === 0) fx('spark', src.x, src.y + 2, src.z, 1.4); } } kill(e); }
 }
 function kill(e) {
+  if (e.ice && (e.iced > 0 || e.frost > 0.4)) for (let i = 0; i < 22; i++) fx("iceshard", e.x + rand(-1, 1), e.y + rand(0.3, 1.4), e.z + rand(-1, 1), rand(0.9, 1.6));
   e.alive = false; e.hp = 0; scene.remove(e.mesh); if (e.kind === 'bld') bldVer++;
   if (e.kind === 'unit') { TEAMS[e.team].units--; explosion(e.x, e.y + 0.8, e.z, 1); addWreck(e); if (TEAMS[e.team].tech.has('recycle')) TEAMS[e.team].energy += Math.round(unitStats(e.d, e.team).cost * 0.3);
     if (e.st.w.troops && TEAMS[e.team].units < CAP) for (let k = 0; k < e.st.w.troops; k++) { const c = createUnit(e.team, { ch: 'cyborg', pr: 'legs', wp: 'mg' }, e.x + srand(-1.5, 1.5), e.z + srand(-1.5, 1.5)); c.heading = e.heading; } if (e.team === 0) S.stats.lost++; else S.stats.killed++; }
@@ -2118,7 +2122,7 @@ function fireWeapon(src, t, w, mx, my, mz, mul) {
   if (w.kind === 'kami') { if (src.kind !== 'unit' || !src.alive) return; explosion(src.x, src.y + 1, src.z, 2.4); sfx('imp_shell', src.x, src.z);
     for (const e of ents) if (e.alive && e.team !== src.team && !flying(e) && Math.hypot(e.x - src.x, e.z - src.z) < w.splash + e.r * 0.5) damage(e, e === t ? dmg : dmg * 0.6, src);
     src.hp = 0; later(0, () => { if (src.alive) kill(src); }); return; }
-  if (t.kind === 'unit' && !flying(t)) { if (w.slow) t.slowT = w.slow; if (w.stun) { t.stun = w.stun; fx('spark', t.x, t.y + 1, t.z, 1.2); } }
+  if (t.kind === 'unit' && !flying(t)) { if (w.slow) { t.slowT = w.slow; if (!(t.iced > 0)) { t.frost = Math.min(1, (t.frost || 0) + 0.12); if (t.frost >= 1) { t.iced = 2.2; t.stun = 2.2; fx('icemist', t.x, t.y + 0.6, t.z, 2.2); for (let i = 0; i < 10; i++) fx('frost', t.x + rand(-1, 1), t.y + rand(0.2, 1.4), t.z + rand(-1, 1), 1.2); } } } if (w.stun) { t.stun = w.stun; fx('spark', t.x, t.y + 1, t.z, 1.2); } }
   if (w.wave) for (const e of ents) if (e.alive && e !== t && e.team !== src.team && !flying(e) && Math.hypot(e.x - t.x, e.z - t.z) < w.wave) { damage(e, dmg * 0.5, src); fx('dust', e.x, e.y + 0.3, e.z, 1.2); }
   if (src.kind === 'unit') src.kv = (src.kv || 0) + (w.kind === 'shell' ? 3.2 : w.kind === 'mortar' ? (w.art === 'how' ? 4 : 2.2) : w.kind === 'rocket' || w.kind === 'missile' ? 1 : 0.35) / Math.max(0.8, CH[src.d.ch].size);
   if (w.kind === 'shell') { const hx = (mx - src.x), hz = (mz - src.z), hl = Math.hypot(hx, hz) || 1; const big = (src.kind === 'bld' ? 1.25 : 1) * 3;
@@ -2143,7 +2147,7 @@ function fireWeapon(src, t, w, mx, my, mz, mul) {
     if (Math.random() < 0.4) fx('smoke', t.x, ty + 1, t.z, 0.7); damage(t, dmg, src);
     for (const e of ents) if (e.alive && e !== t && e.team !== src.team && e.kind === 'unit' && !flying(e) && Math.hypot(e.x - t.x, e.z - t.z) < 2.4) damage(e, dmg * 0.5, src);
     sfx('flame', mx, mz); }
-  else if (w.kind === 'laser') { const ty = t.y + (t.kind === 'bld' ? 1.5 : 0.7); beam(mx, my, mz, t.x, ty, t.z); fx('spark', t.x, ty, t.z, 1.4); fx('flash', t.x, ty, t.z, 0.8); damage(t, dmg, src); sfx('laser', mx, mz); }
+  else if (w.kind === 'laser') { const ty = t.y + (t.kind === 'bld' ? 1.5 : 0.7); if (w.slow) { beam(mx, my, mz, t.x, ty, t.z, 0x0a4cff, 0x7fd6ff); for (let i = 0; i < 4; i++) fx('frost', t.x + rand(-0.7, 0.7), ty + rand(-0.3, 0.5), t.z + rand(-0.7, 0.7), 1); fx('icemist', t.x, ty, t.z, 0.8); } else beam(mx, my, mz, t.x, ty, t.z); fx('spark', t.x, ty, t.z, 1.4); fx('flash', t.x, ty, t.z, 0.8); damage(t, dmg, src); sfx('laser', mx, mz); }
   else if (w.kind === 'bomb') { const n = w.big ? 1 : 3, sp = w.big ? 0.3 : 2; for (let i = 0; i < n; i++) later(i * 0.14, () => { if (src.alive) spawnProj('mortar', src, { x: t.x + srand(-sp, sp), z: t.z + srand(-sp, sp), y: heightAt(t.x, t.z) - 0.8, kind: 'unit', alive: false }, dmg, w.splash, src.x, src.y - 0.4, src.z, w, t); }); sfx('whistle', t.x, t.z); }
   else if (w.kind === 'rocket') { for (let i = 0; i < 2; i++) later(i * 0.15, () => { if (src.alive && t.alive) { spawnProj('rocket', src, t, dmg, w.splash, mx, my, mz, w); if (w.heavy) { fx('fire', mx, my, mz, 0.7); fx('smoke', mx, my, mz, 1); } } }); sfx('rocket', mx, mz); }
 }
@@ -2215,7 +2219,7 @@ function steer(u, tx, tz, dt, arrive) {
   const dx = tx - u.x, dz = tz - u.z; const d = Math.hypot(dx, dz);
   let dvx = 0, dvz = 0;
   if (d > arrive) {
-    let sx = dx / d, sz = dz / d; let spd = u.st.speed * (u.slowT > 0 ? 0.5 : 1); if (d < 3) spd *= Math.max(0.35, d / 3);
+    let sx = dx / d, sz = dz / d; let spd = u.st.speed * (u.frost > 0 ? 1 - 0.65 * u.frost : 1); if (d < 3) spd *= Math.max(0.35, d / 3);
     let ax = 0, az = 0;
     const check = (ox, oz, or) => {
       const rx = ox - u.x, rz = oz - u.z; const proj = rx * sx + rz * sz; const look = 5 + or; if (proj < 0 || proj > look || proj - or > d) return;
@@ -2301,7 +2305,7 @@ function vtolTick(u, dt) {
   }
   if (u.state === 'idle') land = true;
   if (u.state !== 'rearm') u.warned = false;
-  const spd = u.st.speed * (u.slowT > 0 ? 0.5 : 1);
+  const spd = u.st.speed * (u.frost > 0 ? 1 - 0.65 * u.frost : 1);
   const dist = tx === null ? 0 : Math.hypot(tx - u.x, tz - u.z);
   if (tx !== null && !(land && dist < 1.2)) {
     const want = Math.atan2(tx - u.x, tz - u.z), turn = fast ? 1.8 : 2.6;
@@ -2350,11 +2354,12 @@ function recycleUnit(u) {
 }
 function updUnit(u, dt) {
   const w = u.st.w;
+  if (u.frost > 0 || u.iced > 0) frostTick(u, dt);
   if (u.air === 'vtol' && !(u.stun > 0)) { vtolTick(u, dt); unitVisual(u, dt); return; }
   if (u.air === 'rotor') u.alt = Math.min(DRONE_ALT, (u.alt || 0) + dt * 4);
-  if (u.stun > 0) { u.stun -= dt; u.vx *= 0.8; u.vz *= 0.8; if (Math.random() < dt * 6) fx('spark', u.x + rand(-0.6, 0.6), u.y + u.h * 0.7, u.z + rand(-0.6, 0.6), 0.8); return; }
+  if (u.stun > 0) { u.stun -= dt; u.vx *= 0.8; u.vz *= 0.8; if (!(u.iced > 0) && Math.random() < dt * 6) fx('spark', u.x + rand(-0.6, 0.6), u.y + u.h * 0.7, u.z + rand(-0.6, 0.6), 0.8); return; }
   if (u.rbT > 0) { u.rbT -= dt; if (u.rbT <= 0) u.rb = 1; }
-  if (u.slowT > 0) { u.slowT -= dt; if (Math.random() < dt * 4) fx('steam', u.x, u.y + 0.8, u.z, 0.8); }
+  if (u.slowT > 0) u.slowT -= dt;
   if (w.kind === 'radar' || w.kind === 'repair' || w.kind === 'tanker') supportTick(u, dt);
   if (u.ret && !u.isTruck) { const thr = u.maxHp * (u.ret === 1 ? 0.5 : 0.25);
     if (u.hp >= thr) u.retHold = false;
@@ -2440,6 +2445,24 @@ function updUnit(u, dt) {
   const sp = Math.hypot(u.vx, u.vz);
   if (sp > 0.4) { const th = Math.atan2(u.vx, u.vz); u.heading += clamp(angDiff(u.heading, th), -5 * dt, 5 * dt); }
   unitVisual(u, dt);
+}
+// cryo freezing: ice crystals creep over the unit hit by hit, it slows down; fully covered it freezes solid, then the ice cracks off
+const iceGeo = new THREE.OctahedronGeometry(0.5, 0), iceFilmGeo = new THREE.SphereGeometry(1, 14, 10);
+const ICE_SH = []; for (let i = 0; i < 14; i++) { const a = i * 2.39996, top = i % 3 === 2; ICE_SH.push([Math.sin(a) * (top ? 0.55 : 1.0), top ? 0.95 + (i % 2) * 0.25 : 0.15 + (i % 2) * 0.35, Math.cos(a) * (top ? 0.75 : 1.35), 0.45 + (i % 4) * 0.08, 1.1 + (i % 5) * 0.25, 0.42 + (i % 3) * 0.08, Math.cos(a) * 0.55, -Math.sin(a) * 0.55]); }
+function frostTick(u, dt) {
+  const s = CH[u.d.ch].size;
+  if (!u.ice) { const m = new THREE.MeshStandardMaterial({ color: 0xa9dcff, emissive: 0x1d5f9a, emissiveIntensity: 0.6, roughness: 0.1, metalness: 0.05, transparent: true, opacity: 0.85 });
+    const fm = new THREE.MeshStandardMaterial({ color: 0xb8e4ff, emissive: 0x2a74b0, emissiveIntensity: 0.45, roughness: 0.05, transparent: true, opacity: 0, depthWrite: false });
+    const g = new THREE.Group(); const sh = ICE_SH.map(p => { const k = new THREE.Mesh(iceGeo, m); k.position.set(p[0] * s, p[1] * s, p[2] * s); k.rotation.set(p[6], (p[6] * 3) % 1, p[7]); k.userData.sc = [p[3] * s, p[4] * s, p[5] * s]; k.visible = false; g.add(k); return k; });
+    const film = new THREE.Mesh(iceFilmGeo, fm); film.scale.set(1.3 * s, Math.max(0.8, u.h * 0.75), 1.75 * s); film.position.y = u.h * 0.4; g.add(film); u.mesh.add(g); u.ice = { g, sh, film, fm }; }
+  const I = u.ice;
+  if (u.iced > 0) { u.iced -= dt; if (Math.random() < dt * 3) fx('icemist', u.x + rand(-0.8, 0.8), u.y + 0.3, u.z + rand(-0.8, 0.8), 1);
+    if (u.iced <= 0) { u.iced = 0; u.frost = 0.3; for (let i = 0; i < 16; i++) fx('iceshard', u.x + rand(-0.8, 0.8), u.y + rand(0.3, 1.2), u.z + rand(-0.8, 0.8), rand(0.8, 1.4)); fx('icemist', u.x, u.y + 0.5, u.z, 2); sfx('ric', u.x, u.z); } }
+  else u.frost = Math.max(0, u.frost - dt * (u.slowT > 0 ? 0.04 : 0.16));
+  const f = u.iced > 0 ? 1 : u.frost, n = Math.ceil(f * I.sh.length), gr = u.iced > 0 ? 1.25 : 0.45 + 0.6 * f;
+  I.sh.forEach((k, i) => { k.visible = i < n; if (k.visible) { const c = k.userData.sc; k.scale.set(c[0] * gr, c[1] * gr, c[2] * gr); } });
+  I.fm.opacity = u.iced > 0 ? 0.7 : f * 0.4; I.film.visible = I.fm.opacity > 0.01; I.g.visible = f > 0;
+  if (f > 0 && Math.random() < dt * 2 * f) fx('frost', u.x + rand(-0.8, 0.8), u.y + rand(0.3, 1.1), u.z + rand(-0.8, 0.8), 0.7);
 }
 function unitVisual(u, dt) {
   u.y = heightAt(u.x, u.z) + (u.alt || 0); let yy = u.y;

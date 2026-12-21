@@ -2430,7 +2430,8 @@ function updUnit(u, dt) {
       // raised artillery barrels: smoke and shell leave from the real muzzle tip, high up at the end of the barrel
       const MZ = artMuzzle(w);
       const PM = MZ ? null : podMuzzle(w, u.tur.geometry);
-      const mf = MZ ? MZ[1] * s : PM ? PM[1] : ml, mY = MZ ? u.y + u.h - 0.6 + MZ[0] * s : PM ? u.y + u.h - 0.6 + PM[0] : u.y + u.h - 0.3;
+      const LZ = w.kind === 'laser' && WP[u.d.wp] && (WP[u.d.wp].look || u.d.wp) === 'laser' && !u.d.bld;
+      const mf = MZ ? MZ[1] * s : PM ? PM[1] : LZ ? 1.0 * s : ml, mY = MZ ? u.y + u.h - 0.6 + MZ[0] * s : PM ? u.y + u.h - 0.6 + PM[0] : LZ ? u.y + u.h - 0.6 + 0.55 * s : u.y + u.h - 0.3;
       fireWeapon(u, t, w, u.x + Math.sin(wy) * mf, mY, u.z + Math.cos(wy) * mf, u.rb > 1.3 ? 1.25 : u.rb > 1 ? 1.15 : 1);
       u.cd = u.cdMax = w.rof * srand(0.9, 1.1) * (TEAMS[u.team].rof[wfam(w)] || 1);
     }
@@ -2535,7 +2536,7 @@ function updBld(b, dt) {
     b.cd -= dt;
     if (b.target && b.target.alive) {
       const a = Math.atan2(b.target.x - b.x, b.target.z - b.z); const local = angDiff(b.rot, a); b.turYaw += clamp(angDiff(b.turYaw, local), -4 * dt, 4 * dt);
-      if (b.cd <= 0 && Math.abs(angDiff(b.turYaw, local)) < 0.2) { const wy = b.rot + b.turYaw; const ts = b.def.ts || 1, MZ = artMuzzle(w), k = CH.heavy.size * ts, PM = MZ ? null : podMuzzle(w, b.parts[wk] && b.parts[wk].geometry), fw = MZ ? MZ[1] * k : PM ? PM[1] * ts : 2 * ts; fireWeapon(b, b.target, w, b.x + Math.sin(wy) * fw, b.y + (b.def.ty || 3.3) + (MZ ? MZ[0] * k : PM ? PM[0] * ts : 0.3 * ts), b.z + Math.cos(wy) * fw, b.def.dm || 1.3); b.cd = w.rof * (TEAMS[b.team].rof[wfam(w)] || 1); }
+      if (b.cd <= 0 && Math.abs(angDiff(b.turYaw, local)) < 0.2) { const wy = b.rot + b.turYaw; const ts = b.def.ts || 1, MZ = artMuzzle(w), k = CH.heavy.size * ts, PM = MZ ? null : podMuzzle(w, b.parts[wk] && b.parts[wk].geometry), fw = MZ ? MZ[1] * k : PM ? PM[1] * ts : 2 * ts; if (wk === 'laser') { for (const sd of [-1, 1]) { const sx = sd * 0.78 * k, f = 1.02 * k; fireWeapon(b, b.target, w, b.x + Math.sin(wy) * f + Math.cos(wy) * sx, b.y + (b.def.ty || 3.3) + 0.55 * k, b.z + Math.cos(wy) * f - Math.sin(wy) * sx, (b.def.dm || 1.3) / 2); } } else fireWeapon(b, b.target, w, b.x + Math.sin(wy) * fw, b.y + (b.def.ty || 3.3) + (MZ ? MZ[0] * k : PM ? PM[0] * ts : 0.3 * ts), b.z + Math.cos(wy) * fw, b.def.dm || 1.3); b.cd = w.rof * (TEAMS[b.team].rof[wfam(w)] || 1); }
     }
     b.parts.tur.rotation.y = b.turYaw; }
   }

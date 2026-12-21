@@ -503,6 +503,8 @@ const CH = {
   drone: { name: 'Dronă', hp: 70, cost: 30, spd: 1.25, size: 0.85, only: 'rotor' },
   cyborg: { name: 'Cyborg', hp: 150, cost: 35, spd: 1, size: 0.62, only: 'legs' },
   hcyborg: { name: 'Cyborg greu', hp: 270, cost: 65, spd: 0.85, size: 0.74, only: 'legs' },
+  stealth: { name: 'Stealth', hp: 230, cost: 95, spd: 0.95, size: 1.15, hue: 0x2e3236, cam: 1 },
+  heli: { name: 'Elicopter', hp: 190, cost: 70, spd: 1.1, size: 1.0, only: 'rotor' },
 };
 const PR = {
   wheels: { name: 'Roți', hp: 1, spd: 1, cost: 10 },
@@ -512,6 +514,9 @@ const PR = {
   legs: { name: 'Picioare', hp: 1, spd: 0.62, cost: 0 },
   rotor: { name: 'Rotoare', hp: 0.8, spd: 1.55, cost: 20, air: 'rotor' },
   vtol: { name: 'Reactor VTOL', hp: 0.8, spd: 2.4, cost: 70, air: 'vtol' },
+  spider: { name: 'Păianjen', hp: 1.25, spd: 0.8, cost: 40, look: 'tracks' },
+  amph: { name: 'Amfibiu', hp: 1.1, spd: 1.1, cost: 35, look: 'hover' },
+  ltracks: { name: 'Șenile ușoare', hp: 1.2, spd: 0.95, cost: 25, look: 'tracks' },
 };
 const WP = {
   mg: { name: 'Mitralieră', dmg: 7, rof: 0.22, range: 12, cost: 20, kind: 'mg' },
@@ -541,7 +546,23 @@ const WP = {
   bomb: { name: 'Bombe aeriene', dmg: 150, rof: 0.45, range: 5, cost: 45, kind: 'bomb', splash: 4.5 },
   fbomb: { name: 'Bombe incendiare', dmg: 70, rof: 0.45, range: 5, cost: 60, kind: 'bomb', splash: 5.5, fire: 30 },
   hbomb: { name: 'Bombă grea', dmg: 420, rof: 0.6, range: 5, cost: 90, kind: 'bomb', splash: 6.5, big: true },
+  rail: { name: 'Tun electromagnetic', dmg: 95, rof: 3.0, range: 20, cost: 150, kind: 'shell', fam: 'cannon', look: 'cannon' },
+  gatling: { name: 'Mitralieră rotativă', dmg: 6, rof: 0.07, range: 12, cost: 60, kind: 'mg', fam: 'mg', look: 'mg' },
+  cryo: { name: 'Tun criogenic', dmg: 14, rof: 0.5, range: 13, cost: 80, kind: 'laser', slow: 2.5, fam: 'flame', look: 'laser' },
+  emp: { name: 'Tun IEM', dmg: 8, rof: 2.5, range: 16, cost: 90, kind: 'laser', stun: 2, fam: 'laser', look: 'laser' },
+  sonic: { name: 'Tun sonic', dmg: 30, rof: 1.2, range: 14, cost: 95, kind: 'laser', wave: 3, fam: 'laser', look: 'laser' },
+  atgm: { name: 'Rachetă antitanc', dmg: 85, rof: 3.2, range: 22, cost: 110, kind: 'rocket', splash: 1.2, fam: 'rockets', look: 'rockets' },
+  frag: { name: 'Tun cu fragmentare', dmg: 34, rof: 1.9, range: 14, cost: 70, kind: 'shell', splash: 3, fam: 'cannon', look: 'cannon' },
+  siege: { name: 'Tun de asediu', dmg: 160, rof: 4.5, range: 18, cost: 200, kind: 'shell', splash: 2.5, vsb: 2, fam: 'cannon', look: 'cannon' },
+  sniper: { name: 'Pușcă lunetist', dmg: 48, rof: 2.6, range: 22, cost: 70, kind: 'mg', fam: 'mg', look: 'mg', only: 'legs' },
+  kamikaze: { name: 'Încărcătură kamikaze', dmg: 260, rof: 1, range: 3, cost: 40, kind: 'kami', splash: 4.5, look: 'mg', only: 'rotor' },
+  apc: { name: 'Transport trupe', dmg: 5, rof: 0.3, range: 11, cost: 90, kind: 'mg', fam: 'mg', look: 'mg', troops: 2 },
+  aamsl: { name: 'Rachete antiaeriene', dmg: 90, rof: 2.2, range: 52, cost: 100, kind: 'rocket', aa: 1, splash: 1.5, fam: 'rockets' },
+  twinmg: { name: 'Mitraliere duble', dmg: 8, rof: 0.1, range: 14, cost: 45, kind: 'mg', fam: 'mg' },
   radar: { name: 'Radar', dmg: 0, range: 0, cost: 40, kind: 'radar', aura: 24 },
+  command: { name: 'Comandă', dmg: 0, range: 0, cost: 90, kind: 'radar', aura: 36, cmd: 1, look: 'radar' },
+  engineer: { name: 'Inginer', dmg: 0, range: 0, cost: 80, kind: 'repair', heal: 30, reach: 9, look: 'repair' },
+  tanker: { name: 'Cisternă', dmg: 0, range: 0, cost: 60, kind: 'tanker', look: 'truck' },
   repair: { name: 'Reparator', dmg: 0, range: 0, cost: 50, kind: 'repair', heal: 16, reach: 7 },
   truck: { name: 'Constructor', dmg: 0, range: 0, cost: 40, kind: 'truck' },
 };
@@ -550,7 +571,7 @@ for (const k in WP) { const w = WP[k]; if (w.range) w.range = Math.round(w.range
 // weapon reach grows with the map: on the 2 km map the cannon reaches 500 m and the mortar 150 m (radar-guided artillery 3x that);
 // on the normal 300 m map ranges stay as they are, in between they scale linearly with the map size
 const RNG_T = clamp((MAP - 300) / 1700, 0, 1), RNG_D = 1 + (500 / WP.cannon.range - 1) * RNG_T, RNG_A = 1 + (150 / WP.mortar.sight - 1) * RNG_T, PROJ_SPD = Math.sqrt(RNG_D);
-for (const k in WP) { const w = WP[k]; if (!w.range || w.range >= 9999 || w.kind === 'bomb') continue;
+for (const k in WP) { const w = WP[k]; if (!w.range || w.range >= 9999 || w.kind === 'bomb' || w.kind === 'kami') continue;
   if (w.art) { w.sight = Math.round(w.sight * RNG_A); w.range = w.sight * 3; } else w.range = Math.round(w.range * (w.kind === 'flame' ? Math.sqrt(RNG_D) : RNG_D)); }
 const wfam = w => w.art ? 'art' : w.fam || w.id;
 // long-range weapons fire at anything their side can see (units, buildings or radar spot it), out to 2 km
@@ -573,6 +594,22 @@ const BD = {
   radartower: { name: 'Turn radar', icon: '', hp: 600, cost: 140, size: 3.5, time: 20, h: 6, req: null },
   citadel: { name: 'CETATEA', icon: '🏰', hp: 6000, cost: 0, size: 10, time: 1, h: 9 },
   wall: { name: 'Zid', icon: '🧱', hp: 1400, cost: 0, size: 5, time: 1, h: 3, r: 2.7 },
+  aatower: { name: 'Turn antiaerian „Ac”', short: 'Turn AA', icon: '', hp: 900, cost: 220, size: 4.2, time: 24, h: 5, req: 'aa', nm: 'aa', gun: 'aamsl', gy: 4.6 },
+  rwall: { name: 'Zid armat', icon: '', hp: 3200, cost: 90, size: 6, time: 14, h: 3.5, r: 3, req: 'rwall', nm: 'rwall' },
+  jammer: { name: 'Turn de bruiaj', short: 'Bruiaj', icon: '', hp: 650, cost: 200, size: 4.6, time: 26, h: 6.8, req: 'jam', nm: 'jam' },
+  mine: { name: 'Mină antitanc', short: 'Mină', icon: '', hp: 120, cost: 25, size: 1.6, time: 4, h: 0.3, req: 'mines', flat: 1, cam: 1, boom: [2.6, 240, 3.5] },
+  minefield: { name: 'Câmp de mine', icon: '', hp: 300, cost: 110, size: 5.2, time: 14, h: 0.6, req: 'minefield', nm: 'minefield', flat: 1, cam: 1, boom: [4.5, 300, 6] },
+  gate: { name: 'Poartă blindată', short: 'Poartă', icon: '', hp: 2600, cost: 120, size: 5.6, time: 16, h: 3.3, r: 2.9, req: 'gate', nm: 'gate' },
+  domeart: { name: 'Turn de artilerie cu cupolă', short: 'Cupolă art.', icon: '', hp: 1500, cost: 380, size: 5.4, time: 36, h: 3.5, req: 'domeart', nm: 'domeart', gun: 'howitzer', gy: 3 },
+  cybunker: { name: 'Bunker de cyborgi', short: 'Bunker cyb.', icon: '', hp: 1800, cost: 260, size: 4.4, time: 28, h: 2, req: 'cybunker', nm: 'cybunker', gun: 'gatling', gy: 1.6 },
+  twintower: { name: 'Turn cu mitraliere duble', short: 'Turn dublu', icon: '', hp: 900, cost: 140, size: 3.2, time: 16, h: 2.7, req: 'twinmg', nm: 'twinmg', gun: 'twinmg', gy: 2.3 },
+  biggen: { name: 'Generator mare', icon: '', hp: 1400, cost: 320, size: 6.4, time: 40, h: 4, req: 'biggen', nm: 'biggen', inc: 6 },
+  depot: { name: 'Depozit de resurse', short: 'Depozit', icon: '', hp: 1000, cost: 200, size: 6.2, time: 30, h: 3.3, req: 'depot', nm: 'depot', inc: 3 },
+  modfab: { name: 'Fabrică modulară', short: 'Fabr. modulară', icon: '', hp: 1300, cost: 340, size: 6.6, time: 40, h: 4.1, req: 'modfab', nm: 'modfab', pm: 1.5 },
+  earthfab: { name: 'Fabrică de tancuri sub pământ', short: 'Fabr. subterană', icon: '', hp: 1600, cost: 380, size: 8.6, time: 45, h: 2.4, req: 'earthfab', nm: 'earthfab', cam: 1 },
+  rockfab: { name: 'Fabrică de tancuri în stâncă', short: 'Fabr. în stâncă', icon: '', hp: 2600, cost: 450, size: 9, time: 50, h: 5.1, req: 'rockfab', nm: 'rockfab', cam: 1, pm: 1.15 },
+  hangar: { name: 'Hangar mare VTOL', short: 'Hangar', icon: '', hp: 1200, cost: 260, size: 6.6, time: 34, h: 2.5, req: 'hangar', nm: 'hangar', pads: 4 },
+  hospital: { name: 'Spital de cyborgi', short: 'Spital', icon: '', hp: 900, cost: 220, size: 6.2, time: 30, h: 2.7, req: 'hospital', nm: 'hospital' },
 };
 // defensive structures: class x weapon (generated)
 const DCLASS = {
@@ -676,6 +713,13 @@ for (let m = 1; m <= 3; m++) {
   addUpg(`rspeed${m}`, `Analiză date Mk ${ROM[m - 1]}`, 'rspeed', [m > 1 ? `rspeed${m - 1}` : null], 100 + 70 * m, 20 + 10 * m, 'up', T => { T.rsMul += 0.25; }, 'Industrie');
   if (m < 3) addUpg(`prod${m + 1}`, `Producție automată Mk ${ROM[m]}`, 'prod', [m > 1 ? `prod${m}` : 'prod'], 200 + 80 * m, 38 + 8 * m, 'up', T => { T.prodMul += 0.3; }, 'Industrie');
 }
+// ---- new technologies (45): weapons, chassis, buildings and upgrades ----
+const NEWT = ["rail","gatling","mines","cryo","emp","aa","rwall","jam","spider","amph","apc","engineer","refinery","recycle","parlab","sat","lance","sonic","atgm","frag","sniper","siege","twinmg","minefield","gate","domeart","cybunker","command","tanker","heli","kamikaze","stealth","biggen","depot","modfab","hangar","hospital","reactive","thermal","apammo","ltracks","smoke","launch","earthfab","rockfab"];
+{ const NT = {"rail":["Tun electromagnetic „Fulger”",["laser","heavy"]],"gatling":["Mitralieră rotativă „Viespe”",["mg_dmg1"]],"mines":["Lansator de mine",["traps","tracks"]],"cryo":["Tun criogenic",["flame","medium"]],"emp":["Tun cu impuls IEM",["empmortar"]],"aa":["Turn antiaerian „Ac”",["tower2","radar"]],"rwall":["Ziduri armate",["hardpoint"]],"jam":["Turn de bruiaj",["radar2"]],"spider":["Șasiu păianjen",["cyborg","heavy"]],"amph":["Tanc amfibiu",["hover","medium"]],"apc":["Transportor de trupe",["medium","cyborg"]],"engineer":["Inginer de luptă",["cyborg","repair"]],"refinery":["Rafinărie avansată",["prod"]],"recycle":["Reciclare",["repair","prod"]],"parlab":["Cercetare paralelă",["rspeed1"]],"sat":["Satelit de observare",["launch","radar2"]],"lance":["Rază orbitală „Sulița”",["sat","laser"]],"sonic":["Tun sonic „Tunet”",["cannon","radar2"]],"atgm":["Rachetă antitanc „Țepușa”",["rockets"]],"frag":["Tun cu fragmentare",["cannon_dmg1"]],"sniper":["Lunetist cyborg",["hcyborg"]],"siege":["Tun de asediu",["howitzer","titan"]],"twinmg":["Turn cu mitraliere duble",["tower2"]],"minefield":["Câmp de mine",["mines"]],"gate":["Poartă blindată",["traps"]],"domeart":["Turn de artilerie cu cupolă",["howitzer","hardpoint"]],"cybunker":["Bunker de cyborgi",["bunker","cyborg"]],"command":["Tanc de comandă",["radar2","medium"]],"tanker":["Camion-cisternă",["prod","halftrack"]],"heli":["Elicopter de atac",["drone","rockets"]],"kamikaze":["Dronă kamikaze",["drone"]],"stealth":["Tanc stealth",["jam","assault"]],"biggen":["Generator mare",["power1"]],"depot":["Depozit de resurse",["refinery"]],"modfab":["Fabrică modulară",["prod2"]],"hangar":["Hangar mare VTOL",["vtol","prod"]],"hospital":["Spital de cyborgi",["cyborg","repair2"]],"reactive":["Blindaj reactiv",["armor2"]],"thermal":["Senzori termici",["radar2"]],"apammo":["Muniție perforantă",["cannon_dmg2"]],"ltracks":["Șenile ușoare",["tracks","engine"]],"smoke":["Fum de camuflaj",["medium"]],"launch":["Rachetă de lansare pe orbită",["ballistic","radar2"]],"earthfab":["Fabrică de tancuri sub pământ",["prod","bunker"]],"rockfab":["Fabrică de tancuri în stâncă",["earthfab","hardpoint"]]};
+  const dep = id => { const r = RS.find(x => x.id === id); return r ? 1 + Math.max(0, ...r.req.map(dep)) : 1; };
+  for (const id of NEWT) { const [name, req] = NT[id]; const d = Math.max(...req.map(dep)) + 1; RS.push({ id, name, cost: Math.min(600, 120 + 45 * d), time: Math.min(90, 24 + 6 * d), req }); }
+  const BR = {"Mobilitate":["spider","amph","ltracks"],"Corp și blindaj":["stealth","reactive","smoke"],"Armament":["rail","gatling","cryo","emp","sonic","atgm","frag","siege"],"Muniție":["apammo"],"Sprijin":["jam","command","thermal","launch","sat","lance","engineer","tanker"],"Apărare":["aa","rwall","mines","minefield","gate","twinmg","domeart","cybunker"],"Aviație și cyborgi":["apc","sniper","heli","kamikaze","hangar","hospital"],"Industrie":["refinery","recycle","parlab","biggen","depot","modfab","earthfab","rockfab"]};
+  for (const n in BR) BRANCHES.find(b => b.name === n).ids.push(...BR[n]); }
 // technology level at the start (T1 = from scratch … T4 = everything researched), for all sides
 const TL_DEPTH = [0, 2, 4, 99], TL_ENERGY = [500, 1000, 1600, 2500], TL_NAME = ['T1', 'T2', 'T3', 'T4'];
 const RS_DEPTH = {}; { const dep = id => { if (RS_DEPTH[id]) return RS_DEPTH[id]; const r = RS.find(x => x.id === id); return RS_DEPTH[id] = 1 + Math.max(0, ...(r ? r.req : []).map(dep)); }; RS.forEach(r => dep(r.id)); }
@@ -813,15 +857,20 @@ for (const [k, r] of [['repairbay', 'repair'], ['radartower', 'radar'], ['ptrap'
 for (const k in BD) if (BD[k].cls) UIC[k] = RICON[BD[k].tw] ? RICON[BD[k].tw].replace('class="ric"', 'class="ui"') : UIC.tower;
 for (const k in BD) if (BD[k].cls) BD[k].cost = DCLASS[BD[k].cls].cost + WP[BD[k].tw].cost * 2;
 for (const k in WP) WP[k].id = k;
+// new technologies: 3D pictures rendered from their models (assets/ricons)
+for (const id of NEWT) RICON[id] = '<img class="ric r3d" alt="" src="ricons/' + id + '.webp">';
+for (const [k, r] of [['aatower', 'aa'], ['rwall', 'rwall'], ['jammer', 'jam'], ['mine', 'mines'], ['minefield', 'minefield'], ['gate', 'gate'], ['domeart', 'domeart'], ['cybunker', 'cybunker'], ['twintower', 'twinmg'], ['biggen', 'biggen'], ['depot', 'depot'], ['modfab', 'modfab'], ['earthfab', 'earthfab'], ['rockfab', 'rockfab'], ['hangar', 'hangar'], ['hospital', 'hospital']]) UIC[k] = RICON[r].replace('class="ric r3d"', 'class="ui r3d"');
 // air & cyborg rules
-const FACT_TYPES = new Set(['factory', 'airfactory', 'cybfactory']);
+const FACT_TYPES = new Set(['factory', 'airfactory', 'cybfactory', 'modfab', 'earthfab', 'rockfab']);
+const FT_ALIAS = { modfab: 'factory', earthfab: 'factory', rockfab: 'factory' }, FT = t => FT_ALIAS[t] || t;
 const CYB_WP = ['mg', 'cannon', 'flame', 'rockets', 'laser'], DRONE_WP = ['mg', 'rockets', 'laser'], VTOL_WP = ['mg', 'cannon', 'rockets', 'viper', 'laser', 'bomb', 'fbomb', 'hbomb'];
+CYB_WP.push('sniper'); DRONE_WP.push('kamikaze');
 const VAMMO = { mg: 10, cannon: 4, rockets: 4, viper: 2, laser: 6, bomb: 2, fbomb: 2, hbomb: 1 }; // VTOL attack runs before it must return to a rearming pad
 const VTOL_ALT = 11, DRONE_ALT = 5.5;
 const facFor = d => d.pr === 'legs' ? 'cybfactory' : PR[d.pr] && PR[d.pr].air ? 'airfactory' : 'factory';
 function validDesign(d) { const c = CH[d.ch], p = PR[d.pr]; if (!c || !p || !WP[d.wp]) return false;
   if (c.only ? c.only !== d.pr : (d.pr === 'legs' || d.pr === 'rotor')) return false;
-  if (d.pr === 'legs') return CYB_WP.includes(d.wp); if (d.pr === 'rotor') return DRONE_WP.includes(d.wp); if (d.pr === 'vtol') return VTOL_WP.includes(d.wp); return WP[d.wp].kind !== 'bomb'; }
+  if (d.pr === 'legs') return CYB_WP.includes(d.wp); if (d.pr === 'rotor') return DRONE_WP.includes(d.wp); if (d.pr === 'vtol') return VTOL_WP.includes(d.wp); return WP[d.wp].kind !== 'bomb' && !WP[d.wp].only; }
 const canHitAir = w => !!w.aa || (!w.art && ['mg', 'rocket', 'laser'].includes(w.kind)); // like classic RTS: cannons, flamers and artillery cannot hit aircraft in flight
 const flying = e => !!(e.air && e.alt > 1.5);
 function mkTeam(i) { return { i, energy: 500, tech: new Set(['light', 'wheels', 'mg', 'truck']), researching: new Set(), hpMul: 1, spdMul: 1, prodMul: 1, shpMul: 1, powMul: 1, rsMul: 1, dmg: {}, rof: {}, units: 0, inc: 0 }; }
@@ -830,7 +879,7 @@ const TEAMS = [mkTeam(0), mkTeam(1)];
 function unitStats(d, team) {
   const T = TEAMS[team], c = CH[d.ch], p = PR[d.pr], w = WP[d.wp];
   const cost = c.cost + p.cost + w.cost;
-  return { hp: Math.round(c.hp * p.hp * T.hpMul * (d.wp === 'truck' ? 0.8 : 1)), speed: BASE_SPEED * c.spd * p.spd * T.spdMul, cost, w, range: w.range || 0, time: 3 + cost / 16 };
+  return { hp: Math.round(c.hp * p.hp * T.hpMul * (d.wp === 'truck' ? 0.8 : 1)), speed: BASE_SPEED * c.spd * p.spd * T.spdMul, cost, w, range: (w.range || 0) * (w.range < 9999 ? (T.rngMul || 1) : 1), time: 3 + cost / 16 };
 }
 function designName(d) { return d.wp === 'truck' && d.ch === 'light' && d.pr === 'wheels' ? 'Constructor' : `${PR[d.pr].name}·${CH[d.ch].name}·${WP[d.wp].name}`; }
 
@@ -891,7 +940,7 @@ function smallUnitGeo(d, T, s, B, tb) {
   return { body: B.build(), tur: tb.build(), turY: by - 0.22 * s, msl: null, rotors: rot, bladeGeo: bl.build() };
 }
 function unitGeo(d, team) {
-  const key = d.ch + d.pr + d.wp + team + (d.bld ? 'b' : ''); if (geoCache[key]) return geoCache[key];
+  const key = d.ch + d.pr + d.wp + team + (d.bld ? 'b' : ''); if (geoCache[key]) return geoCache[key]; { const lw = WP[d.wp] && WP[d.wp].look, lp = PR[d.pr] && PR[d.pr].look; if (lw || lp) return geoCache[key] = unitGeo({ ...d, wp: lw || d.wp, pr: lp || d.pr }, team); }
   const hu = CH[d.ch].hue; const tn = (c, k) => new THREE.Color(c).lerp(new THREE.Color(hu), 0.65).multiplyScalar(k).getHex(); const tk = hu ? 1 : 1;
   const T = CH[d.ch].gold ? { ...TEAMC[team], body: 0xd4a832, dark: 0x5e4c1c } : hu ? { ...TEAMC[team], body: tn(TEAMC[team].body, 1), dark: tn(TEAMC[team].dark, 0.55) } : TEAMC[team], s = CH[d.ch].size, B = new Builder(), tb = new Builder(); B.uvScale = tb.uvScale = 1.1;
   if (d.pr === 'rotor' || d.pr === 'legs') return geoCache[key] = smallUnitGeo(d, T, s, B, tb);
@@ -1295,6 +1344,111 @@ function sqFort(B, T, conc, conc2, k, H, tiers) {
   B.box(0.12, 0.12, 0.12, h2 * 0.5, y + 3.25 * k, -h2 * 0.5, 0xff3020);
   return y;
 }
+// models of the newer buildings (glass/glow/ring/seg are small drawing helpers)
+const NTM = {
+  aa: (B, G, TAU, P, body, glass, glow, ring, seg) => { B.add(G.cyl6,2.2,0.5,2.2,0,0.25,0,0x6c675e); B.add(G.cyl10,1.3,2.2,1.3,0,1.6,0,0x8a857b); B.add(G.cyl10,1.35,0.1,1.35,0,2.3,0,P.acc); B.add(G.cyl16,1.5,0.3,1.5,0,2.85,0,0x4a4f56);
+  B.box(1.9,0.9,1.3,0,3.45,-0.1,0x5e6a48); B.box(1.95,0.15,1.35,0,3.95,-0.1,0x3d432f);
+  for (const s of [-1,1]) { B.box(0.45,0.55,1.0,s*1.15,3.55,0.15,0x4a4f56,-0.55,0,0);
+    for (const t of [-1,1]) B.add(G.cyl10,0.07,2.4,0.07,s*1.15+t*0.12,4.35,1.0,0x2a2a2a,0.95,0,0); }
+  B.add(G.cyl10,0.06,0.8,0.06,0,4.35,-0.4,0x3a3a3a); B.add(G.dome,0.55,0.18,0.55,0,4.8,-0.4,0xc8ccd0,-0.6,0,0); },
+  rwall: (B, G, TAU, P, body, glass, glow, ring, seg) => { for (let i=-1;i<=1;i++){ B.box(3.0,2.4,1.2,i*3.05,1.2,0,0x8a857b); B.box(2.6,1.8,0.15,i*3.05,1.25,0.66,0x4a4f56);
+  for (const [dx,dy] of [[-1.1,0.6],[1.1,0.6],[-1.1,-0.6],[1.1,-0.6]]) B.add(G.sph,0.08,0.08,0.08,i*3.05+dx,1.25+dy,0.76,0x9aa0a6); }
+  for (const x of [-4.6,4.6]) { B.add(G.cyl10,0.9,3.2,0.9,x,1.6,0,0x6c675e); B.add(G.cyl10,1.0,0.3,1.0,x,3.3,0,0x4a4f56); }
+  B.box(9.2,0.25,1.3,0,2.5,0,0x6c675e); },
+  jam: (B, G, TAU, P, body, glass, glow, ring, seg) => { B.add(G.cyl6,1.9,0.4,1.9,0,0.2,0,0x6c675e); B.box(1.7,1.2,1.7,0,1.0,0,0x8a857b); B.box(1.75,0.12,1.75,0,1.4,0,P.acc);
+  for (let k=0;k<4;k++){ const a=k*TAU/4+TAU/8; seg(Math.sin(a)*0.75,1.6,Math.cos(a)*0.75,Math.sin(a)*0.25,6.0,Math.cos(a)*0.25,0.1,0x3a3d42); }
+  for (let i=0;i<5;i++){ const yy=2.0+i*0.85, w=1.4-i*0.2; B.box(w,0.06,0.06,0,yy,w/2,0x3a3d42); B.box(w,0.06,0.06,0,yy,-w/2,0x3a3d42); B.box(0.06,0.06,w,w/2,yy,0,0x3a3d42); B.box(0.06,0.06,w,-w/2,yy,0,0x3a3d42); }
+  for (let i=0;i<2;i++){ const yy=3.2+i*1.5; for (let k=0;k<3;k++){ const a=k*TAU/3+i; B.box(0.08,0.08,1.1,Math.sin(a)*0.7,yy,Math.cos(a)*0.7,0x5a5d62,0,a,0); B.box(0.35,0.9,0.12,Math.sin(a)*1.25,yy,Math.cos(a)*1.25,0x2a2d32,0,a,0); } }
+  B.add(G.cyl10,0.1,0.8,0.1,0,6.3,0,0x3a3a3a); glow(G.sph,0.22,0.22,0.22,0,6.75,0,0xff4060);
+  for (let i=1;i<=3;i++) ring(i*0.75,0.04,0,6.75,0,0xff7090,0.8-i*0.2,Math.PI/2); },
+  minefield: (B, G, TAU, P, body, glass, glow, ring, seg) => { const J=3816770,CON=9078139,CON2=7104350;B.add(G.cyl16,2.6,0.12,2.6,0,0.06,0,0x6a5a40);
+  for (const [x,z] of [[-1.2,0.6],[0.2,1.3],[1.3,0.2],[-0.3,-0.4],[0.9,-1.2],[-1.4,-1.1]]) { B.add(G.cyl16,0.32,0.12,0.32,x,0.15,z,0x4a4a32); B.add(G.cyl10,0.08,0.06,0.08,x,0.23,z,0x2a2a22); glow(G.cyl10,0.04,0.02,0.04,x,0.27,z,0xff3020); }
+  B.box(0.08,1.4,0.08,1.9,0.7,1.5,0x5a4a3a); B.box(0.8,0.6,0.05,1.9,1.35,1.5,0xe0b020,0,-0.4,0.785); B.box(0.5,0.38,0.06,1.9,1.35,1.5,0x1a1a1a,0,-0.4,0.785); },
+  gate: (B, G, TAU, P, body, glass, glow, ring, seg) => { const J=3816770,CON=9078139,CON2=7104350;for (const s of [-1,1]) { B.box(1.1,2.8,1.4,s*2.2,1.4,0,9078139); B.box(1.2,0.2,1.5,s*2.2,2.9,0,7104350); glow(G.box,0.2,0.2,0.05,s*2.2,2.4,0.72,0x40e080); }
+  B.box(4.6,0.4,1.5,0,3.1,0,7104350); B.box(3.3,0.3,0.05,0,3.1,0.76,P.acc);
+  for (const s of [-1,1]) { B.box(1.6,2.4,0.3,s*0.83,1.2,0,0x4a4f56); B.hazard(1.6,0.25,s*0.83,0.3,0.16,'z',1); for (let i=0;i<3;i++) B.box(1.4,0.08,0.05,s*0.83,0.9+i*0.6,0.17,0x5a5f66); } },
+  domeart: (B, G, TAU, P, body, glass, glow, ring, seg) => { const J=3816770,CON=9078139,CON2=7104350;B.add(G.cyl16,2.6,0.6,2.6,0,0.3,0,7104350); B.add(G.cyl16,2.3,0.8,2.3,0,0.9,0,9078139); B.add(G.cyl16,2.32,0.1,2.32,0,1.2,0,P.acc);
+  B.add(G.dome,2.1,1.5,2.1,0,1.3,0,9078139); B.box(0.6,0.5,1.0,0,2.2,1.4,0x1a1a1a,-0.5,0,0);
+  B.add(G.cyl16,0.18,1.6,0.18,0,2.6,1.9,0x2a2a2a,-0.6,0,0); B.add(G.cyl16,0.24,0.2,0.24,0,3.3,2.55,0x1a1a1a,-0.6,0,0);
+  for (let k=0;k<8;k++){ const a=k*TAU/8; B.box(0.5,0.25,0.3,Math.sin(a)*2.45,0.75,Math.cos(a)*2.45,7104350,0,a,0); } },
+  cybunker: (B, G, TAU, P, body, glass, glow, ring, seg) => { const J=3816770,CON=9078139,CON2=7104350;B.box(4.2,0.3,3.4,0,0.15,0,7104350); B.box(3.6,1.3,2.8,0,0.95,0,9078139); B.box(3.8,0.3,3.0,0,1.75,0,7104350);
+  for (let i=-1;i<=1;i++) B.box(0.8,0.16,0.05,i*1.1,1.15,1.41,0x111111); for (const s of [-1,1]) B.box(0.05,0.16,0.7,s*1.81,1.15,0,0x111111);
+  B.box(1.1,1.0,0.6,0,0.5,-1.5,7104350,-0.5,0,0); B.box(0.8,0.9,0.05,0,0.8,-1.72,0x3a3d42);
+  B.add(G.sph,0.22,0.24,0.22,0.9,1.15,1.3,0x8a9098); glow(G.box,0.25,0.05,0.04,0.9,1.17,1.5,0xff3020); B.add(G.cyl10,0.05,0.5,0.05,0.6,1.15,1.6,0x222222,Math.PI/2);
+  B.box(0.8,0.06,0.8,1.2,1.93,-0.6,P.acc); },
+  twinmg: (B, G, TAU, P, body, glass, glow, ring, seg) => { const J=3816770,CON=9078139,CON2=7104350;B.add(G.cyl6,1.6,0.4,1.6,0,0.2,0,CON2); B.box(1.8,1.6,1.8,0,1.2,0,9078139); B.box(1.9,0.12,1.9,0,2.05,0,P.acc);
+  B.add(G.cyl16,0.6,0.12,0.6,0,2.15,0,J); B.box(1.0,0.45,0.9,0,2.45,0,P.body); B.box(1.0,0.3,0.3,0,2.4,0.55,P.body,0.5,0,0);
+  for (const s of [-1,1]) { B.add(G.cyl10,0.06,0.9,0.06,s*0.22,2.45,1.05,0x222222,Math.PI/2); B.add(G.cyl10,0.09,0.15,0.09,s*0.22,2.45,1.45,0x1a1a1a,Math.PI/2); }
+  B.box(0.3,0.35,0.4,0.6,2.35,-0.1,0x5a5a3a); },
+  biggen: (B, G, TAU, P, body, glass, glow, ring, seg) => { const J=3816770,CON=9078139,CON2=7104350;B.box(6.2,0.4,4.6,0,0.2,0,7104350);
+  for (const x of [-1.6,1.4]) { B.add(G.cool,1.15,2.6,1.15,x,0.4,-0.9,0xb8b4aa); B.add(G.cyl16,0.95,0.12,0.95,x,3.0,-0.9,0x8a857b); glass(G.sph,0.8,0.5,0.8,x,3.5,-0.9,0xe8eef2,0.45); }
+  B.box(3.2,1.6,1.6,0,1.2,1.3,9078139); B.box(3.3,0.15,1.7,0,2.05,1.3,P.acc); for (let i=0;i<3;i++) glow(G.box,0.5,0.25,0.05,-1+i,1.3,2.11,0xffc040);
+  for (const s of [-1,1]) B.add(G.cyl10,0.15,1.6,0.15,s*0.6,2.6,1.6,0x5a5d62); },
+  depot: (B, G, TAU, P, body, glass, glow, ring, seg) => { const J=3816770,CON=9078139,CON2=7104350;B.box(6.0,0.4,4.6,0,0.2,0,7104350);
+  for (const x of [-2.0,-0.7]) { B.add(G.cyl16,0.6,2.4,0.6,x,1.6,-1.2,0x9aa0a6); B.add(G.cone,0.6,0.5,0.6,x,3.05,-1.2,0x7a8088); B.add(G.cyl16,0.62,0.12,0.62,x,1.8,-1.2,P.acc); }
+  for (let i=0;i<3;i++) for (let j=0;j<2;j++) B.box(0.8,0.7,0.8,0.7+i*0.9,0.75+j*0.72,0.6,[0x6a5a3a,0x5a6a4a,0x7a6a4a][(i+j)%3]);
+  B.box(0.8,0.7,0.8,1.6,0.75,-0.9,0x5a6a4a); B.box(0.08,0.6,0.08,-1.4,0.7,1.5,0xe0b020); B.box(1.0,0.06,0.06,-1.4,1.0,1.5,0xe0b020); },
+  modfab: (B, G, TAU, P, body, glass, glow, ring, seg) => { const J=3816770,CON=9078139,CON2=7104350;B.box(6.4,0.4,5.0,0,0.2,0,7104350); B.box(3.4,2.2,3.0,0,1.5,0,P.body); B.box(3.5,0.25,3.1,0,2.7,0,P.dark); B.box(2.0,1.4,0.05,0,1.1,1.52,0x2a2a2a); B.hazard(2.0,0.2,0,1.9,1.54,'z',1);
+  for (const [x,z,c] of [[-2.45,0.6,0x7a8a5a],[2.45,0.6,0x7a8a5a],[-2.45,-0.9,0x6a7a4a],[2.45,-0.9,0x6a7a4a]]) { B.box(1.4,1.3,1.3,x,1.05,z,c); B.box(1.45,0.1,1.35,x,1.75,z,P.acc); B.add(G.cyl10,0.12,0.5,0.12,x,1.95,z-0.3,0x5a5d62); }
+  B.add(G.cyl10,0.25,1.4,0.25,1.0,3.4,-0.9,0x5a5d62); },
+  earthfab: (B, G, TAU, P, body, glass, glow, ring, seg) => { 
+  const GR=[0x4e6a32,0x5a7438,0x46602c], CON=0x8a857b, CON2=0x6c675e, E=0x5a4a34; let r=9; const rnd=()=>{ r=(r*9301+49297)%233280; return r/233280; };
+   const T=1.6;
+  // sol (bloc de pamant cu iarba), cu o transee pentru rampa (x -1.3..1.3, z -0.6..3.6)
+  B.box(7.6,T,4.0,0,T/2,-2.6,E); B.box(7.62,0.12,4.02,0,T,-2.6,GR[0]);
+  for (const s of [-1,1]) { B.box(2.5,T,4.2,s*2.55,T/2,1.5,E); B.box(2.52,0.12,4.22,s*2.55,T,1.5,GR[1]); }
+  // rampa coboara spre usa
+  const L=4.2, ang=Math.atan2(T-0.1,L); B.box(2.6,0.12,Math.hypot(L,T)+0.1,0,T/2,1.5,0x3a3d42,ang,0,0);
+  for (let i=0;i<5;i++) B.box(0.1,0.02,0.35,0,0.08+(i+0.5)*(T/5)+0.07,-0.6+(i+0.5)*L/5,0xe0b020,ang,0,0);
+  for (const s of [-1,1]) B.box(0.2,T+0.1,4.2,s*1.32,T/2,1.5,CON2);
+  // fata de beton cu usa blindata
+  B.box(2.6,T+0.2,0.3,0,T/2,-0.6,CON); B.box(2.0,1.2,0.08,0,0.7,-0.42,0x4a4f56); B.box(0.04,1.2,0.1,0,0.7,-0.38,0x1a1a1a);
+  B.hazard(2.0,0.14,0,1.4,-0.4,'z',1); glow(G.box,0.15,0.15,0.05,-1.05,1.45,-0.43,0xff9020); glow(G.box,0.15,0.15,0.05,1.05,1.45,-0.43,0xff9020);
+  // plasa de camuflaj peste jumatate din rampa
+  for (let i=0;i<4;i++) for (let j=0;j<1;j++) B.box(0.68,0.05,0.5,-1.0+i*0.66,T+0.18,-0.75,GR[(i+j)%3],(rnd()-0.5)*0.3,rnd(),(rnd()-0.5)*0.3);
+  // movila de pamant cu iarba deasupra fabricii
+  for (let k=0;k<30;k++){ const x=-3.2+rnd()*6.4, z=-4.3+rnd()*3.3, q=0.7+rnd()*0.8; B.add(G.sph,q,q*0.35,q,x,T+0.05,z,GR[k%3]); }
+  // guri de aerisire ascunse ca tufisuri + periscop
+  for (const [x,z] of [[-1.8,-2.6],[1.6,-3.2]]) { B.add(G.cyl10,0.2,0.45,0.2,x,T+0.35,z,0x5a5f66); B.add(G.cyl10,0.28,0.08,0.28,x,T+0.6,z,0x3a3d42); for (let k=0;k<3;k++) B.add(G.sph,0.3,0.28,0.3,x+(rnd()-0.5)*0.7,T+0.25,z+(rnd()-0.5)*0.7,GR[k]); }
+  B.add(G.cyl10,0.06,0.6,0.06,0.3,T+0.4,-1.8,0x3a3a3a); B.box(0.15,0.12,0.2,0.3,T+0.72,-1.75,0x3a3a3a); glow(G.box,0.08,0.06,0.02,0.3,T+0.72,-1.64,0x6fe0ff);
+  // tanc care urca pe rampa
+  const ty=0.55, tz=1.7; B.box(1.0,0.32,1.5,0,ty+0.35,tz,0x4a5a32,ang,0,0); for (const s of [-1,1]) B.box(0.3,0.36,1.6,s*0.5,ty+0.12,tz,0x222222,ang,0,0);
+  B.box(0.72,0.28,0.68,0,ty+0.65,tz-0.05,0x3a4228,ang,0,0); B.add(G.cyl10,0.07,0.55,0.07,0,ty+0.78,tz+0.55,0x222222,Math.PI/2-ang,0,0);
+  // tufisuri pe margini
+  for (const [x,z] of [[-3.3,3.2],[3.2,3.0],[-2.0,3.4],[2.2,-0.3]]) for (let k=0;k<3;k++) B.add(G.sph,0.4,0.35,0.4,x+(rnd()-0.5)*0.6,T+0.3,z+(rnd()-0.5)*0.5,GR[k]); },
+  rockfab: (B, G, TAU, P, body, glass, glow, ring, seg) => { 
+  const ROCK=[0x6e665a,0x5e574c,0x7a7264,0x54504a,0x666058]; let r=3; const rnd=()=>{ r=(r*9301+49297)%233280; return r/233280; };
+  const CON=0x8a857b, CON2=0x6c675e;
+  B.box(7.6,0.3,7.0,0,0.15,0,0x5a4e36);
+  // muntele de stanca (blocuri neregulate)
+  for (let k=0;k<70;k++){ const a=rnd()*Math.PI, d=rnd(), x=Math.cos(a)*3.2*d*1.0, z=-0.6-Math.sin(a)*2.6*d, h=3.6*(1-d*d)+0.4;
+    const q=0.9+rnd()*0.9; B.add(G.ico,q,q*0.8,q,x,Math.max(0.5,h-q*0.4)*rnd()*0.3+h*0.75,z,ROCK[k%5],rnd()*3,rnd()*3,rnd()*3); }
+  for (let k=0;k<26;k++){ const x=-3.4+rnd()*6.8, z=-3.2+rnd()*2.6; const q=0.8+rnd()*0.7; B.add(G.ico,q,q*0.7,q,x,0.6,z,ROCK[k%5],rnd()*3,rnd()*3,0); }
+  // fata taiata in stanca + portal de beton
+  B.box(3.6,2.8,0.6,0,1.6,0.75,ROCK[1]);
+  B.box(3.0,2.4,0.5,0,1.5,1.05,CON); B.box(3.2,0.4,0.7,0,2.85,1.1,CON2);
+  for (const s of [-1,1]) B.box(0.45,2.4,0.7,s*1.4,1.5,1.1,CON2);
+  // tunelul intunecat si usa blindata glisanta (pe jumatate deschisa)
+  B.box(2.2,1.9,0.1,0,1.25,1.32,0x0c0c0e); B.box(1.1,1.9,0.18,0.85,1.25,1.4,0x4a4f56); for (let i=0;i<4;i++) B.box(1.0,0.06,0.05,0.85,0.6+i*0.45,1.5,0x5a5f66);
+  B.hazard(2.2,0.18,0,2.35,1.42,'z',1); glow(G.box,0.18,0.18,0.05,-1.4,2.3,1.47,0xff9020); glow(G.box,0.18,0.18,0.05,1.4,2.3,1.47,0xff9020);
+  // drum de acces si tanc care iese
+  B.box(2.3,0.05,3.2,0,0.32,2.8,0x3a3d42); for (let i=0;i<4;i++) B.box(0.1,0.02,0.4,0,0.36,1.8+i*0.8,0xe0b020);
+  for (const s of [-1,1]) B.box(0.32,0.38,1.6,s*0.52,0.52,2.3,0x222222);
+  B.box(1.05,0.35,1.5,0,0.76,2.3,0x4a5a32); B.box(0.75,0.3,0.7,0,1.08,2.2,0x3a4228); B.add(G.cyl10,0.07,0.55,0.07,0,1.08,2.8,0x222222,Math.PI/2);
+  // guri de aerisire si antena pe varf
+  for (const [x,z] of [[-0.8,-1.2],[0.9,-1.6]]) { B.add(G.cyl10,0.22,0.6,0.22,x,3.9,z,0x5a5f66); B.add(G.cyl10,0.3,0.1,0.3,x,4.25,z,0x3a3d42); }
+  B.add(G.cyl10,0.04,1.2,0.04,0.2,4.2,-0.6,0x3a3a3a); glow(G.sph,0.07,0.07,0.07,0.2,4.85,-0.6,0xff3020);
+  // tufisuri
+  for (const [x,z] of [[-2.4,1.6],[2.5,1.5],[-3.3,0.4],[3.2,0.2]]) for (let k=0;k<3;k++) B.add(G.sph,0.4,0.35,0.4,x+(rnd()-0.5)*0.6,0.45,z+(rnd()-0.5)*0.5,[0x4a5a32,0x3a4228,0x5a6a3a][k]); },
+  hangar: (B, G, TAU, P, body, glass, glow, ring, seg) => { const J=3816770,CON=9078139,CON2=7104350;B.box(6.4,0.3,5.4,0,0.15,0,7104350); B.add(G.cyl16,2.2,4.2,2.2,0,0.3,-0.7,0x8a9098,Math.PI/2,0,0); B.box(4.6,0.3,4.3,0,0.15,-0.7,7104350);
+  B.add(G.cyl16,2.22,0.1,2.22,0,0.3,1.4,P.acc,Math.PI/2); B.box(2.6,1.7,0.05,0,1.15,1.42,0x2a2a2a);
+  B.add(G.cyl16,1.2,0.06,1.2,0,0.33,2.6,0x3a3d42); B.box(0.2,0.02,0.9,-0.3,0.37,2.6,0xf0f0f0); B.box(0.2,0.02,0.9,0.3,0.37,2.6,0xf0f0f0); B.box(0.6,0.02,0.18,0,0.37,2.6,0xf0f0f0);
+  for (let k=0;k<8;k++){ const a=k*TAU/8; glow(G.sph,0.06,0.06,0.06,Math.sin(a)*1.25,0.38,2.6+Math.cos(a)*1.25,0x40e080); } },
+  hospital: (B, G, TAU, P, body, glass, glow, ring, seg) => { const J=3816770,CON=9078139,CON2=7104350;B.box(6.0,0.4,4.4,0,0.2,0,7104350); B.box(3.6,1.8,2.8,-0.6,1.3,0,0xd8dcde); B.box(3.7,0.2,2.9,-0.6,2.3,0,0x9aa0a6);
+  B.box(1.0,0.3,0.3,-0.6,2.55,0,0x30b060); B.box(0.3,0.3,1.0,-0.6,2.55,0,0x30b060);
+  for (const z of [-0.8,0.8]) { B.add(G.cyl16,0.45,1.5,0.45,2.0,1.15,z,0xc8ccd0); glass(G.cyl16,0.38,1.2,0.38,2.0,1.15,z,0x6fe0b0,0.55); B.add(G.dome,0.45,0.25,0.45,2.0,1.9,z,0x9aa0a6); }
+  B.box(1.4,0.8,0.05,-0.6,0.8,1.42,0x8fd0ff); B.box(0.15,0.15,1.6,1.25,1.6,0,0x5a5d62); },
+};
 function bldGeo(type, team) {
   if (BD[type] && BD[type].cls) { if (BD[type].cls === 'tower') type = 'tower'; else type = 'cls_' + BD[type].cls; }
   const key = type + team; if (bldCache[key]) return bldCache[key];
@@ -1536,7 +1690,13 @@ function bldGeo(type, team) {
       for (const sx of [-2.6, 0, 2.6]) B.add(G.cyl6, 0.05, 0.7, 0.05, sx, 3.95, 0, 0x3a3a38); B.box(5.7, 0.06, 0.06, 0, 4.25, 0, 0x3a3a38); // steel rail
       break; }
     case 'citadel': { sqFort(B, T, conc, conc2, 1.45, 5.0, 2);
-      break; }
+      break; }    default: if (BD[type] && BD[type].nm && NTM[BD[type].nm]) { const GB = new Builder();
+        const glass = (geo, sx, sy, sz, x, y, z, col, op, rx, ry, rz) => B.add(geo, sx, sy, sz, x, y, z, col, rx || 0, ry || 0, rz || 0);
+        const glow = (geo, sx, sy, sz, x, y, z, col, rx, ry, rz) => GB.add(geo, sx, sy, sz, x, y, z, col, rx || 0, ry || 0, rz || 0);
+        const ring = (R, t, x, y, z, col, op, rx) => B.add(new THREE.TorusGeometry(R, t, 6, 28).toNonIndexed(), 1, 1, 1, x, y, z, col, rx || 0, 0, 0);
+        const seg = (x1, y1, z1, x2, y2, z2, w, col) => { const a = new THREE.Vector3(x1, y1, z1), b = new THREE.Vector3(x2, y2, z2), d = b.clone().sub(a), L = d.length(); const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); const e = new THREE.Euler().setFromQuaternion(q, 'XYZ'); const m = a.add(b).multiplyScalar(0.5); B.box(w, L, w, m.x, m.y, m.z, col, e.x, e.y, e.z); };
+        NTM[BD[type].nm](B, G, TAU, T, () => 1, glass, glow, ring, seg); if (GB.parts.length) anim.nglow = GB.build(); }
+      else if (type === 'mine') { B.add(G.cyl16, 0.7, 0.22, 0.7, 0, 0.08, 0, 0x4a4e3c); B.add(G.cyl16, 0.32, 0.12, 0.32, 0, 0.22, 0, 0x2c2e26); B.add(G.cyl6, 0.06, 0.1, 0.06, 0, 0.32, 0, 0xc03020); }
   }
   // foundation skirt reaching down into the ground, so nothing floats on a slope
   if (type === 'cls_pit' || type === 'cls_aa' || type === 'tower' || type === 'cls_hard') B.add(G.trefoil, 1.0, 0.9, 1.0, 0, -0.9, 0, 0x3c3f42);   // short footing below ground for slopes
@@ -1576,6 +1736,7 @@ function makeBldMesh(type, team) { // team = colour palette index
   if (type === 'pump') { const b = new THREE.Mesh(g.anim.beam, matVC); b.position.set(0, 3.55, 0); grp.add(b); parts.beam = b; }
   if (type === 'silo') { for (const sd of [-1, 1]) { const l = new THREE.Mesh(g.anim.lid, matVC); l.position.set(sd * 1.45, 0.5, 0); l.scale.x = sd; l.castShadow = true; grp.add(l); parts[sd < 0 ? 'lidL' : 'lidR'] = l; }
     const L = 9; const m = new THREE.Mesh(missileGeo('icbm'), matVC); m.rotation.x = -Math.PI / 2; m.scale.setScalar(L); m.position.y = -L * 0.62; grp.add(m); parts.msl = m; parts.mslL = L; }
+  if (g.anim.nglow) grp.add(new THREE.Mesh(g.anim.nglow, matGlow));
   if (type === 'radartower') { const d = new THREE.Mesh(g.anim.dish, matVC); d.position.set(0, 3.95, 0); d.scale.setScalar(1.9); grp.add(d); parts.dish = d; }
   if (type === 'tower' || BD[type].tw) {
     const t = new THREE.Group(); t.position.y = BD[type].ty || 3.3; t.scale.setScalar(BD[type].ts || 1); grp.add(t);
@@ -1886,6 +2047,7 @@ const BATTLES = [];   // recent fighting spots for the radar: merged within 30 m
 function battleMark(x, z) { for (const b of BATTLES) if (Math.abs(b.x - x) < 30 && Math.abs(b.z - z) < 30) { b.t = 4; b.n = Math.min(b.n + 1, 40); return; } if (BATTLES.length < 16) BATTLES.push({ x, z, t: 4, n: 1 }); }
 function damage(e, amt, src) {
   if (!e.alive || S.over) return;
+  if (e.kind === 'unit' && TEAMS[e.team] && TEAMS[e.team].tech.has('smoke')) amt *= 0.85;
   e.hp -= amt; e.lastHit = S.time; battleMark(e.x, e.z);
   heat = Math.min(1.5, heat + amt * (e.team === 0 ? 0.01 : 0.005));
   if (e.team === 0 && S.time - lastAlert > 25) { lastAlert = S.time; teamToast('⚠ Ești atacat!', 'alert', e.x, e.z); }
@@ -1894,7 +2056,8 @@ function damage(e, amt, src) {
 }
 function kill(e) {
   e.alive = false; e.hp = 0; scene.remove(e.mesh); if (e.kind === 'bld') bldVer++;
-  if (e.kind === 'unit') { TEAMS[e.team].units--; explosion(e.x, e.y + 0.8, e.z, 1); addWreck(e); if (e.team === 0) S.stats.lost++; else S.stats.killed++; }
+  if (e.kind === 'unit') { TEAMS[e.team].units--; explosion(e.x, e.y + 0.8, e.z, 1); addWreck(e); if (TEAMS[e.team].tech.has('recycle')) TEAMS[e.team].energy += Math.round(unitStats(e.d, e.team).cost * 0.3);
+    if (e.st.w.troops && TEAMS[e.team].units < CAP) for (let k = 0; k < e.st.w.troops; k++) { const c = createUnit(e.team, { ch: 'cyborg', pr: 'legs', wp: 'mg' }, e.x + srand(-1.5, 1.5), e.z + srand(-1.5, 1.5)); c.heading = e.heading; } if (e.team === 0) S.stats.lost++; else S.stats.killed++; }
   else {
     explosion(e.x, e.y + 1.5, e.z, 2.4);
     for (let k = 0; k < 3; k++) later(0.25 * (k + 1), () => explosion(e.x + rand(-e.r, e.r), e.y + rand(1, 3), e.z + rand(-e.r, e.r), 1.4));
@@ -1916,8 +2079,8 @@ function updSpot(dt) { spotT -= dt; if (spotT > 0) return; spotT = 0.5;
       else if (e.kind === 'bld' && e.complete) r = 22; else continue;
       maxR = Math.max(maxR, r); const k = Math.floor(e.x / C) + ',' + Math.floor(e.z / C); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(e.x, e.z, r); }
     const out = [], set = new Set(), reach = Math.ceil(maxR / C);
-    if (grid.size) for (const e of ents) { if (!e.alive || e.team === t || (e.team !== 0 && e.team !== 1)) continue;
-      const cx = Math.floor(e.x / C), cz = Math.floor(e.z / C); let seen = false;
+    if (grid.size || TEAMS[t].tech.has('sat')) for (const e of ents) { if (!e.alive || e.team === t || (e.team !== 0 && e.team !== 1)) continue;
+      const cx = Math.floor(e.x / C), cz = Math.floor(e.z / C); let seen = TEAMS[t].tech.has('sat') && !(e.kind === 'bld' && e.def.cam);
       for (let i = -reach; i <= reach && !seen; i++) for (let j = -reach; j <= reach && !seen; j++) { const a = grid.get((cx + i) + ',' + (cz + j)); if (!a) continue;
         for (let q = 0; q < a.length; q += 3) { const dx = e.x - a[q], dz = e.z - a[q + 1], r = a[q + 2]; if (dx * dx + dz * dz < r * r) { seen = true; break; } } }
       if (seen) { out.push(e); set.add(e); } }
@@ -1925,8 +2088,10 @@ function updSpot(dt) { spotT -= dt; if (spotT > 0) return; spotT = 0.5;
 const spotted = (team, e) => SPOTSET[team] && SPOTSET[team].has(e);
 const effRange = (u, t) => u.st.w.long && t && spotted(u.team, t) ? LONG_R : u.st.range * (u.rb || 1);
 // walls and anti-tank traps are only shot at when nothing better is in reach (units, guns, factories come first)
+const camo = e => e.kind === 'unit' ? CH[e.d.ch].cam : e.def && e.def.cam;
+const hidden = (team, e, d) => d > (e.type === 'mine' || e.type === 'minefield' ? 6 : 14) && camo(e) && !(TEAMS[team] && TEAMS[team].tech.has('thermal'));
 const lowPri = e => e.type === 'wall' || e.type === 'pwall' || e.type === 'ptrap';
-function nearestSpotted(team, x, z, range) { let best = null, bd = 1e9; for (const e of SPOT[team] || []) { if (!e.alive || flying(e)) continue; const d = Math.hypot(e.x - x, e.z - z) - e.r; const s = d + (lowPri(e) ? 5000 : 0); if (d < range && s < bd) { bd = s; best = e; } } return best; }
+function nearestSpotted(team, x, z, range) { let best = null, bd = 1e9; for (const e of SPOT[team] || []) { if (!e.alive || flying(e)) continue; const d = Math.hypot(e.x - x, e.z - z) - e.r; const s = d + (lowPri(e) ? 5000 : 0); if (d < range && s < bd && !hidden(team, e, d)) { bd = s; best = e; } } return best; }
 // direct-fire weapons (laser, cannon, machine gun, rockets, flamer) need a clear line of sight: no shooting through hills
 const directW = w => w && w.dmg > 0 && !w.art && w.kind !== 'bomb' && w.kind !== 'salvo' && w.kind !== 'mortar';
 function losClear(ax, ay, az, t) {
@@ -1938,7 +2103,7 @@ function losClear(ax, ay, az, t) {
 const eyeY = e => e.y + (e.kind === 'bld' ? (e.def.ty || 3.3) + 0.5 : Math.max(1.5, (e.h || 2)) + 0.3);
 function nearestEnemy(team, x, z, range, w, eye) {
   let best = null, bd = 1e9; const na = w && !canHitAir(w), ao = w && w.aa, dw = directW(w) ? (eye !== undefined ? eye : heightAt(x, z) + 2) : null;
-  for (const e of ents) { if (!e.alive || e.team === team || (na && flying(e)) || (ao && !flying(e))) continue; const d = Math.hypot(e.x - x, e.z - z) - e.r; if (d > range) continue; const s = d + (e.kind === 'bld' ? (lowPri(e) ? 5000 : 5) : 0); if (s < bd && (dw === null || flying(e) || losClear(x, dw, z, e))) { bd = s; best = e; } }
+  for (const e of ents) { if (!e.alive || e.team === team || (na && flying(e)) || (ao && !flying(e))) continue; const d = Math.hypot(e.x - x, e.z - z) - e.r; if (d > range || hidden(team, e, d)) continue; const s = d + (e.kind === 'bld' ? (lowPri(e) ? 5000 : 5) : 0); if (s < bd && (dw === null || flying(e) || losClear(x, dw, z, e))) { bd = s; best = e; } }
   return best;
 }
 function inRange(u, t, extra) { return Math.hypot(t.x - u.x, t.z - u.z) - t.r <= effRange(u, t) + (extra || 0); }
@@ -1949,14 +2114,19 @@ const artMuzzle = w => w.kind !== 'mortar' ? null : w.id === 'hhowitzer' ? [2.1,
 const geoBox = geo => { if (!geo.boundingBox) geo.computeBoundingBox(); return geo.boundingBox; };
 const podMuzzle = (w, geo) => (w.kind === 'rocket' || (w.kind === 'salvo' && w.n > 1)) && geo ? (bb => [(bb.min.y + bb.max.y) / 2 + (bb.max.y - bb.min.y) * 0.15, bb.max.z * 0.95])(geoBox(geo)) : null;
 function fireWeapon(src, t, w, mx, my, mz, mul) {
-  const dmg = w.dmg * (mul || 1) * (TEAMS[src.team].dmg[wfam(w)] || 1) * (1 + 0.1 * (src.rank || 0));
+  const dmg = w.dmg * (mul || 1) * (TEAMS[src.team].dmg[wfam(w)] || 1) * (1 + 0.1 * (src.rank || 0)) * (w.vsb && t.kind === 'bld' ? w.vsb : 1);
+  if (w.kind === 'kami') { if (src.kind !== 'unit' || !src.alive) return; explosion(src.x, src.y + 1, src.z, 2.4); sfx('imp_shell', src.x, src.z);
+    for (const e of ents) if (e.alive && e.team !== src.team && !flying(e) && Math.hypot(e.x - src.x, e.z - src.z) < w.splash + e.r * 0.5) damage(e, e === t ? dmg : dmg * 0.6, src);
+    src.hp = 0; later(0, () => { if (src.alive) kill(src); }); return; }
+  if (t.kind === 'unit' && !flying(t)) { if (w.slow) t.slowT = w.slow; if (w.stun) { t.stun = w.stun; fx('spark', t.x, t.y + 1, t.z, 1.2); } }
+  if (w.wave) for (const e of ents) if (e.alive && e !== t && e.team !== src.team && !flying(e) && Math.hypot(e.x - t.x, e.z - t.z) < w.wave) { damage(e, dmg * 0.5, src); fx('dust', e.x, e.y + 0.3, e.z, 1.2); }
   if (src.kind === 'unit') src.kv = (src.kv || 0) + (w.kind === 'shell' ? 3.2 : w.kind === 'mortar' ? (w.art === 'how' ? 4 : 2.2) : w.kind === 'rocket' || w.kind === 'missile' ? 1 : 0.35) / Math.max(0.8, CH[src.d.ch].size);
   if (w.kind === 'shell') { const hx = (mx - src.x), hz = (mz - src.z), hl = Math.hypot(hx, hz) || 1; const big = (src.kind === 'bld' ? 1.25 : 1) * 3;
     if (Math.abs(mx - cam.x) < 140 && Math.abs(mz - cam.z) < 140) fireball3D(mx + hx / hl * 0.5 * big, my - big * 0.15, mz + hz / hl * 0.5 * big, 0.55 * big, null, 0, 0.55); fx('gunflash', mx, my, mz, 0.5 * big); fx('fire', mx + hx / hl * 0.6, my, mz + hz / hl * 0.6, 0.6); fx('muzzle', mx, my, mz, 1.6); }
   else if (w.kind === 'mg') fx('gunflash', mx, my, mz, 0.35);
   else fx('muzzle', mx, my, mz, 1.4);
   if (w.kind === 'mg') { const ty = t.y + (t.kind === 'bld' ? 1.5 : 0.7); tracer(mx, my, mz, t.x + rand(-0.4, 0.4), ty, t.z + rand(-0.4, 0.4)); if (Math.random() < 0.3) { fx('spark', t.x, ty, t.z, 1); if (Math.random() < 0.5) sfx('ric', t.x, t.z); } damage(t, dmg, src); sfx('mg', mx, mz); }
-  else if (w.kind === 'shell') { spawnProj('shell', src, t, dmg, 0, mx, my, mz); const hx = mx - src.x, hz = mz - src.z, hl = Math.hypot(hx, hz) || 1; for (let i = 0; i < 6; i++) { const d = i * 1.6; fx('smoke', mx + hx / hl * d + rand(-0.8, 0.8), my + rand(-0.3, 0.6), mz + hz / hl * d + rand(-0.8, 0.8), 1.4 + i * 0.25); } fx('trail', mx, my, mz, 2.2); fx('dust', src.x, src.y + 0.3, src.z, 2.2); sfx('shell', mx, mz); }
+  else if (w.kind === 'shell') { spawnProj('shell', src, t, dmg, w.splash || 0, mx, my, mz, w.splash ? w : undefined); const hx = mx - src.x, hz = mz - src.z, hl = Math.hypot(hx, hz) || 1; for (let i = 0; i < 6; i++) { const d = i * 1.6; fx('smoke', mx + hx / hl * d + rand(-0.8, 0.8), my + rand(-0.3, 0.6), mz + hz / hl * d + rand(-0.8, 0.8), 1.4 + i * 0.25); } fx('trail', mx, my, mz, 2.2); fx('dust', src.x, src.y + 0.3, src.z, 2.2); sfx('shell', mx, mz); }
   else if (w.kind === 'mortar') {
     spawnProj('mortar', src, t, dmg, w.splash, mx, my, mz, w);
     { const hx = mx - src.x, hz = mz - src.z, hl = Math.hypot(hx, hz) || 1, k = w.big ? 1.5 : w.art === 'how' ? 1.2 : 1;   // muzzle blast: flash, smoke cloud drifting forward, dust kicked up round the gun
@@ -2045,7 +2215,7 @@ function steer(u, tx, tz, dt, arrive) {
   const dx = tx - u.x, dz = tz - u.z; const d = Math.hypot(dx, dz);
   let dvx = 0, dvz = 0;
   if (d > arrive) {
-    let sx = dx / d, sz = dz / d; let spd = u.st.speed; if (d < 3) spd *= Math.max(0.35, d / 3);
+    let sx = dx / d, sz = dz / d; let spd = u.st.speed * (u.slowT > 0 ? 0.5 : 1); if (d < 3) spd *= Math.max(0.35, d / 3);
     let ax = 0, az = 0;
     const check = (ox, oz, or) => {
       const rx = ox - u.x, rz = oz - u.z; const proj = rx * sx + rz * sz; const look = 5 + or; if (proj < 0 || proj > look || proj - or > d) return;
@@ -2075,9 +2245,10 @@ function separate() { // spatial grid so hundreds of units stay cheap
 // ================= UNIT / BUILDING UPDATE =================
 function supportTick(u, dt) {
   const w = u.st.w;
+  if (w.kind === 'tanker') { TEAMS[u.team].energy += dt; if (Math.random() < dt * 0.5) fx('steam', u.x, u.y + 1.6, u.z, 0.6); return; }
   if (w.kind === 'radar') {
     u.turYaw += dt * 1.8; u.tur.rotation.y = u.turYaw; u.sT = (u.sT || 0) - dt;
-    if (u.sT <= 0) { u.sT = 0.5; const adv = TEAMS[u.team].tech.has('radar2'); const ar = w.aura * (adv ? 1.4 : 1); for (const e of ents) if (e.alive && e.kind === 'unit' && e.team === u.team && e !== u && e.st.w.dmg > 0 && Math.hypot(e.x - u.x, e.z - u.z) < ar) { e.rb = adv ? 1.35 : 1.25; e.rbT = 1.2; } }
+    if (u.sT <= 0) { u.sT = 0.5; const adv = TEAMS[u.team].tech.has('radar2'); const ar = w.aura * (adv ? 1.4 : 1); for (const e of ents) if (e.alive && e.kind === 'unit' && e.team === u.team && e !== u && e.st.w.dmg > 0 && Math.hypot(e.x - u.x, e.z - u.z) < ar) { e.rb = w.cmd ? 1.45 : adv ? 1.35 : 1.25; e.rbT = 1.2; } }
     return;
   }
   if (w.kind === 'repair') {
@@ -2099,9 +2270,9 @@ function supportTick(u, dt) {
 // ---- VTOL: attack runs with limited ammunition, then return to a rearming pad (one aircraft per pad) ----
 function padFor(u) {
   let best = null, bs = 1e9;
-  for (const e of ents) { if (!e.alive || e.team !== u.team || e.type !== 'vpad' || !e.complete) continue;
+  for (const e of ents) { if (!e.alive || e.team !== u.team || (e.type !== 'vpad' && e.type !== 'hangar') || !e.complete) continue;
     let load = 0; for (const o of ents) if (o.alive && o !== u && o.pad === e && o.kind === 'unit') load++;
-    const sc = Math.hypot(e.x - u.x, e.z - u.z) + load * 60; if (sc < bs) { bs = sc; best = e; } }
+    const sc = Math.hypot(e.x - u.x, e.z - u.z) + load * 60 / (e.def.pads || 1); if (sc < bs) { bs = sc; best = e; } }
   return best;
 }
 function vtolTick(u, dt) {
@@ -2130,7 +2301,7 @@ function vtolTick(u, dt) {
   }
   if (u.state === 'idle') land = true;
   if (u.state !== 'rearm') u.warned = false;
-  const spd = u.st.speed;
+  const spd = u.st.speed * (u.slowT > 0 ? 0.5 : 1);
   const dist = tx === null ? 0 : Math.hypot(tx - u.x, tz - u.z);
   if (tx !== null && !(land && dist < 1.2)) {
     const want = Math.atan2(tx - u.x, tz - u.z), turn = fast ? 1.8 : 2.6;
@@ -2168,7 +2339,7 @@ function sendTo(u, b, state) {
   u.tx = r1(b.x + Math.sin(a) * r); u.tz = r1(b.z + Math.cos(a) * r);
 }
 function goRetreat(u, forced) {
-  const b = homeFor(u, ['repairbay']) || (forced ? null : homeFor(u, ['hq', 'factory', 'cybfactory']));
+  const b = homeFor(u, ['repairbay']) || (forced ? null : homeFor(u, ['hq', 'factory', 'cybfactory', 'modfab', 'earthfab', 'rockfab']));
   if (!b) { u.retHold = true; return false; } sendTo(u, b, 'retreat'); return true;
 }
 function recycleUnit(u) {
@@ -2183,7 +2354,8 @@ function updUnit(u, dt) {
   if (u.air === 'rotor') u.alt = Math.min(DRONE_ALT, (u.alt || 0) + dt * 4);
   if (u.stun > 0) { u.stun -= dt; u.vx *= 0.8; u.vz *= 0.8; if (Math.random() < dt * 6) fx('spark', u.x + rand(-0.6, 0.6), u.y + u.h * 0.7, u.z + rand(-0.6, 0.6), 0.8); return; }
   if (u.rbT > 0) { u.rbT -= dt; if (u.rbT <= 0) u.rb = 1; }
-  if (w.kind === 'radar' || w.kind === 'repair') supportTick(u, dt);
+  if (u.slowT > 0) { u.slowT -= dt; if (Math.random() < dt * 4) fx('steam', u.x, u.y + 0.8, u.z, 0.8); }
+  if (w.kind === 'radar' || w.kind === 'repair' || w.kind === 'tanker') supportTick(u, dt);
   if (u.ret && !u.isTruck) { const thr = u.maxHp * (u.ret === 1 ? 0.5 : 0.25);
     if (u.hp >= thr) u.retHold = false;
     else if (!u.retHold && u.state !== 'retreat' && u.state !== 'recycle') goRetreat(u, false); }
@@ -2302,6 +2474,12 @@ function localToWorld(b, lx, lz) { const c = Math.cos(b.rot), s = Math.sin(b.rot
 // strategic missile silo: lids slide open, missile rises out of the shaft, hot launch, lids close, long reload
 function siloTarget(b) { let t = nearestSpotted(b.team, b.x, b.z, 1e9); if (t) return t; let best = null, bd = 1e9;
   for (const e of ents) if (e.alive && e.team !== b.team && e.kind === 'bld' && (e.team === 0 || e.team === 1)) { const d = Math.hypot(e.x - b.x, e.z - b.z); if (d < bd) { bd = d; best = e; } } return best; }
+// orbital lance: about once a minute a beam from orbit hits the strongest enemy the side can see
+function lanceTick(T) { T.lanceT = (T.lanceT === undefined ? 20 : T.lanceT) - 1; if (T.lanceT > 0) return;
+  let best = null; for (const e of SPOT[T.i] || []) if (e.alive && !flying(e) && (!best || e.maxHp > best.maxHp)) best = e; if (!best) { T.lanceT = 5; return; } T.lanceT = 60;
+  const t = best, x = t.x, z = t.z, y = heightAt(x, z); if (T.i === 0 || t.team === 0) teamToast('☄ Rază orbitală!', T.i === 0 ? 'done' : 'alert', x, z);
+  for (let k = 0; k < 8; k++) later(k * 0.12, () => { beam(x + rand(-0.3, 0.3), y + 140, z + rand(-0.3, 0.3), x, y + 0.5, z); fx('flash', x, y + 1, z, 2); });
+  later(0.6, () => { explosion(x, y + 1, z, 3.2); sfx('art_hhow', x, z); for (const e of ents) if (e.alive && e.team !== T.i && !flying(e)) { const d = Math.hypot(e.x - x, e.z - z); if (d < 5 + e.r * 0.5) damage(e, e === t ? 650 : 260, null); } }); }
 function siloTick(b, dt) { const P = b.parts, L = P.mslL, w = WP.icbm; if (b.sPh === undefined) { b.sPh = 'idle'; b.sT = 6; }
   b.sT -= dt; const lid = k => { P.lidL.position.x = -1.45 - 2.7 * k; P.lidR.position.x = 1.45 + 2.7 * k; };
   if (b.sPh === 'idle') { if (b.sT <= 0) { const t = siloTarget(b); if (t) { b.sTarget = t; b.sPh = 'open'; b.sT = 1.4; sfx('art_hhow', b.x, b.z); } else b.sT = 2; } }
@@ -2326,7 +2504,7 @@ function updBld(b, dt) {
   if (FACT_TYPES.has(b.type)) {
     if (b.queue.length) {
       if (Math.random() < dt * 4) { const [wx, wz] = localToWorld(b, -2.6, -1.9); fx('smoke', wx, b.y + 7, wz, 0.9); }
-      const d = b.queue[0]; const st = unitStats(d, b.team); b.prod += dt * T.prodMul;
+      const d = b.queue[0]; const st = unitStats(d, b.team); b.prod += dt * T.prodMul * (b.def.pm || 1);
       if (b.prod >= st.time) { if (T.units < CAP) { b.queue.shift(); b.prod = 0; spawnFromFactory(b, d); } else b.prod = st.time; }
     }
   }
@@ -2336,6 +2514,14 @@ function updBld(b, dt) {
       for (const e of ents) if (e.alive && e.kind === 'unit' && e.team === b.team && e.hp < e.maxHp && Math.hypot(e.x - b.x, e.z - b.z) < 11) { e.hp = Math.min(e.maxHp, e.hp + (fast ? 40 : 25) * 0.5); if (Math.random() < 0.6) { tracer(b.x + 0.8, b.y + 3.6, b.z, e.x, e.y + 0.8, e.z); fx('spark', e.x, e.y + 0.9, e.z, 0.8); } } }
   }
   if (b.type === 'silo' && b.parts.msl && b.complete) siloTick(b, dt);
+  if (b.def.gun) { const w = WP[b.def.gun]; b.acq -= dt; b.cd -= dt;
+    if (b.acq <= 0) { b.acq = 0.4; if (!b.target || !b.target.alive || Math.hypot(b.target.x - b.x, b.target.z - b.z) - b.target.r > (w.art ? w.sight : w.range) + 2) { b.target = nearestEnemy(b.team, b.x, b.z, (w.art ? w.sight : w.range) + 2, w, b.y + b.def.gy); if (!b.target && w.art) b.target = nearestSpotted(b.team, b.x, b.z, w.range); } }
+    if (b.target && b.target.alive && b.cd <= 0) { const a = Math.atan2(b.target.x - b.x, b.target.z - b.z); fireWeapon(b, b.target, w, b.x + Math.sin(a) * 1.4, b.y + b.def.gy, b.z + Math.cos(a) * 1.4, 1.3); b.cd = w.rof * (T.rof[wfam(w)] || 1); } }
+  if (b.def.boom) { b.acq -= dt; if (b.acq <= 0) { b.acq = 0.25; const [r, dm, sp] = b.def.boom;
+    if (ents.some(e => e.alive && e.kind === 'unit' && e.team !== b.team && !flying(e) && Math.hypot(e.x - b.x, e.z - b.z) < r)) { explosion(b.x, b.y + 0.5, b.z, sp * 0.6); sfx('imp_shell', b.x, b.z);
+      for (const e of ents) if (e.alive && e !== b && e.team !== b.team && !flying(e) && Math.hypot(e.x - b.x, e.z - b.z) < sp + e.r * 0.5) damage(e, dm, b); b.hp = 0; later(0, () => { if (b.alive) kill(b); }); } } }
+  if (b.type === 'jammer') { b.acq -= dt; if (b.acq <= 0) { b.acq = 0.5; for (const e of ents) if (e.alive && e.kind === 'unit' && e.team !== b.team && Math.hypot(e.x - b.x, e.z - b.z) < 34) { e.rb = 0.75; e.rbT = 1.2; } } }
+  if (b.type === 'hospital') { b.acq -= dt; if (b.acq <= 0) { b.acq = 0.5; for (const e of ents) if (e.alive && e.kind === 'unit' && e.team === b.team && e.hp < e.maxHp && Math.hypot(e.x - b.x, e.z - b.z) < 14) { e.hp = Math.min(e.maxHp, e.hp + (e.d.pr === 'legs' ? 30 : 8)); if (Math.random() < 0.5) fx('spark', e.x, e.y + 0.9, e.z, 0.7); } } }
   if (b.type === 'radartower') {
     b.acq -= dt; if (b.acq <= 0) { b.acq = 0.5; const adv = T.tech.has('radar2'), ar = adv ? 44 : 34;
       for (const e of ents) if (e.alive && e.kind === 'unit' && e.team === b.team && e.st.w.dmg > 0 && Math.hypot(e.x - b.x, e.z - b.z) < ar) { e.rb = adv ? 1.35 : 1.25; e.rbT = 1.2; } }
@@ -2370,6 +2556,12 @@ function finishResearch(team, id) {
   if (id === 'armor') { T.hpMul *= 1.25; for (const e of ents) if (e.alive && e.team === team) { const r = e.hp / e.maxHp; e.maxHp = Math.round(e.maxHp * 1.25); e.hp = e.maxHp * r; } }
   if (id === 'engine') { T.spdMul *= 1.2; for (const e of ents) if (e.alive && e.team === team && e.kind === 'unit') e.st.speed *= 1.2; }
   if (id === 'prod') T.prodMul = 1.4;
+  if (id === 'refinery') T.powMul += 0.2;
+  if (id === 'parlab') T.rsMul += 0.35;
+  if (id === 'reactive') scaleHp(team, 1.2, 'unit');
+  if (id === 'apammo') T.dmg.cannon = (T.dmg.cannon || 1) + 0.25;
+  if (id === 'thermal') { T.rngMul = (T.rngMul || 1) * 1.1; for (const e of ents) if (e.alive && e.team === team && e.kind === 'unit') e.st.range *= 1.1; }
+  if (id === 'lance') T.lanceT = 20;
   if (id === 'cyborg') T.tech.add('legs'); if (id === 'drone') T.tech.add('rotor');
   panelSig = '';
 }
@@ -2417,7 +2609,7 @@ function execCmd(c, pal) {
       const a = n * 2.4, rr = b.r + 4 + Math.floor(n / 8) * 3; n++; u.pat = null; u.rto = null; u.buildTarget = null; u.target = null;
       u.tx = r1(b.x + Math.sin(a) * rr); u.tz = r1(b.z + Math.cos(a) * rr); u.state = 'move'; u.amove = false; } if (!n) say('Nu ai Cartier General'); break; }
     case 'rr': { let n = 0; for (const u of U(c[1])) if (u.kind === 'unit' && !u.air) { if (goRetreat(u, true)) n++; } if (!n) say('Construiește un Atelier de reparații'); break; }
-    case 'rc': { let n = 0; for (const u of U(c[1])) if (u.kind === 'unit') { const b = homeFor(u, ['factory', 'cybfactory', 'airfactory', 'hq']); if (b) { sendTo(u, b, 'recycle'); n++; } } if (!n) say('Nu ai fabrică pentru reciclare'); break; }
+    case 'rc': { let n = 0; for (const u of U(c[1])) if (u.kind === 'unit') { const b = homeFor(u, ['factory', 'cybfactory', 'airfactory', 'modfab', 'earthfab', 'rockfab', 'hq']); if (b) { sendTo(u, b, 'recycle'); n++; } } if (!n) say('Nu ai fabrică pentru reciclare'); break; }
     case 'pl': { const [, type, x, z, ids] = c; const def = BD[type]; if (!def) break;
       if (!canPlace(type, x, z, 0)) { say('Nu se poate construi aici'); break; }
       if (type === 'lab' && labCount() >= MAX_LABS) { say(`Maxim ${MAX_LABS} laboratoare`); break; }
@@ -2425,7 +2617,7 @@ function execCmd(c, pal) {
       T.energy -= def.cost; const wl = wallFor(type, x, z, 0); if (wl) { wl.alive = false; wl.hp = 0; scene.remove(wl.mesh); }
       const b = createBuilding(0, type, wl ? wl.x : x, wl ? wl.z : z, false, wl ? wl.rot : undefined, undefined, pal | 0); for (const u of U(ids)) if (u.isTruck) { u.state = 'build'; u.buildTarget = b; u.target = null; } break; }
     case 'ra': { const f = byId(c[1]); if (f && f.team === 0) f.rally = { x: c[2], z: c[3] }; break; }
-    case 'q': { const f = byId(c[1]); if (!f || !f.alive || f.team !== 0 || !FACT_TYPES.has(f.type)) break; const d = c[2]; if (!validDesign(d) || facFor(d) !== f.type) break;
+    case 'q': { const f = byId(c[1]); if (!f || !f.alive || f.team !== 0 || !FACT_TYPES.has(f.type)) break; const d = c[2]; if (!validDesign(d) || facFor(d) !== FT(f.type)) break;
       let k = 0; for (let i = 0; i < Math.min(QMAX, c[3] | 0); i++) { const cost = unitStats(d, 0).cost; if (T.energy < cost || f.queue.length >= QMAX) break; T.energy -= cost; f.queue.push({ ch: d.ch, pr: d.pr, wp: d.wp }); k++; }
       if (!k) say('Energie insuficientă sau coadă plină'); panelSig = ''; break; }
     case 'uq': { const f = byId(c[1]); if (!f || f.team !== 0 || !f.queue) break; const i = c[2] | 0; const d = f.queue[i]; if (d) { T.energy += unitStats(d, 0).cost; f.queue.splice(i, 1); if (i === 0) f.prod = 0; panelSig = ''; } break; }
@@ -2793,7 +2985,7 @@ let buildTab = 'base', defCls = 'tower', labBr = 0;
 function buildMenu(T) {
   let h = `<div class="tabs"><button data-act="btab" data-v="base" class="${buildTab === 'base' ? 'on' : ''}">${UIC.factory}Bază</button><button data-act="btab" data-v="def" class="${buildTab === 'def' ? 'on' : ''}">${UIC.tower}Apărare</button></div>`;
   if (buildTab === 'base') {
-    h += `<div class="grid">${bdBtn('generator')}${bdBtn('factory')}${bdBtn('lab')}${['repairbay', 'radartower', 'cybfactory', 'airfactory', 'vpad', 'silo'].filter(k => !BD[k].req || T.tech.has(BD[k].req)).map(bdBtn).join('')}${ents.some(e => e.alive && e.team === 0 && e.type === 'hq') ? '' : bdBtn('hq')}</div>`;
+    h += `<div class="grid">${bdBtn('generator')}${bdBtn('factory')}${bdBtn('lab')}${['repairbay', 'radartower', 'cybfactory', 'airfactory', 'vpad', 'silo', 'aatower', 'rwall', 'jammer', 'mine', 'minefield', 'gate', 'domeart', 'cybunker', 'twintower', 'biggen', 'depot', 'modfab', 'earthfab', 'rockfab', 'hangar', 'hospital'].filter(k => !BD[k].req || T.tech.has(BD[k].req)).map(bdBtn).join('')}${ents.some(e => e.alive && e.team === 0 && e.type === 'hq') ? '' : bdBtn('hq')}</div>`;
   } else {
     const cls = Object.keys(DCLASS).filter(c => !DCLASS[c].req || T.tech.has(DCLASS[c].req)); if (!cls.includes(defCls)) defCls = 'tower';
     h += `<div class="chips">${cls.map(c => `<button data-act="dcls" data-v="${c}" class="${defCls === c ? 'on' : ''}">${DCLASS[c].name}</button>`).join('')}</div>`;
@@ -2837,8 +3029,8 @@ function renderPanel() {
     else if (FACT_TYPES.has(b.type)) {
       h += `<div class="lbl">Producție</div><div class="queue">${b.queue.map((d, i) => `<button data-act="unq" data-v="${i}">${unitIcon(d)}${i === 0 ? '<span id="pProdT"></span>' : ''} ✖</button>`).join('') || '<span class="hint">Coada e goală</span>'}</div><div class="bar o"><i id="pProd"></i></div>`;
       const truck = { ch: 'light', pr: 'wheels', wp: 'truck' };
-      h += `<div class="grid">` + (b.type === 'factory' ? `<button data-act="produce" data-v='${JSON.stringify(truck)}' ${T.energy < unitStats(truck, 0).cost || b.queue.length >= QMAX ? 'disabled' : ''}>${UIC.truck}<span class="bn">Constructor</span><small>${unitStats(truck, 0).cost}<i class="eu">⚡</i></small></button>` : '');
-      const mine = lastDesigns.filter(d => facFor(d) === b.type); const quick = mine.length ? mine : [defDesign(b.type)];
+      h += `<div class="grid">` + (FT(b.type) === 'factory' ? `<button data-act="produce" data-v='${JSON.stringify(truck)}' ${T.energy < unitStats(truck, 0).cost || b.queue.length >= QMAX ? 'disabled' : ''}>${UIC.truck}<span class="bn">Constructor</span><small>${unitStats(truck, 0).cost}<i class="eu">⚡</i></small></button>` : '');
+      const mine = lastDesigns.filter(d => facFor(d) === FT(b.type)); const quick = mine.length ? mine : [defDesign(FT(b.type))];
       if (b.type === 'airfactory') { const pads = ents.filter(e => e.alive && e.team === 0 && e.type === 'vpad').length, vt = ents.filter(e => e.alive && e.team === 0 && e.air === 'vtol').length; h += `<div class="hint" style="grid-column:1/-1">Platforme de realimentare: <b>${pads}</b> · aeronave VTOL: <b>${vt}</b>. Fiecare VTOL are muniție pentru câteva atacuri, apoi se întoarce singur pe platformă.</div>`; }
       for (const d of quick) { const c = unitStats(d, 0).cost; h += `<button data-act="produce" data-v='${JSON.stringify(d)}' ${T.energy < c || b.queue.length >= QMAX || !validDesign(d) || !T.tech.has(d.ch) || !T.tech.has(d.pr) ? 'disabled' : ''}>${d.wp === 'radar' || d.wp === 'repair' || d.wp === 'truck' ? RICON[d.wp].replace('class="ric"', 'class="ui"') : d.pr === 'legs' ? RICON.cyborg.replace('class="ric"', 'class="ui"') : d.pr === 'rotor' ? RICON.drone.replace('class="ric"', 'class="ui"') : d.pr === 'vtol' ? RICON.vtol.replace('class="ric"', 'class="ui"') : UIC.tank}<span class="bn">${designName(d).replace(/·/g, '·\u200b')}</span><small>${c}<i class="eu">⚡</i></small></button>`; }
       h += `<button data-act="designer" class="ok">${UIC.design}<span class="bn">Proiectant</span></button></div><div class="hint">Atinge harta pentru punctul de adunare.</div>`;
@@ -2959,15 +3151,15 @@ let dsg = { ch: 'light', pr: 'wheels', wp: 'mg' }, dsgFactory = null;
 function defDesign(ft) { return ft === 'cybfactory' ? { ch: 'cyborg', pr: 'legs', wp: 'mg' } : ft === 'airfactory' ? (TEAMS[0].tech.has('vtol') ? { ch: 'light', pr: 'vtol', wp: 'mg' } : { ch: 'drone', pr: 'rotor', wp: 'mg' }) : { ch: 'light', pr: 'wheels', wp: 'mg' }; }
 function dsgLists(ft) { const std = Object.keys(CH).filter(k => !CH[k].only);
   if (ft === 'cybfactory') return { pr: ['legs'], ch: ['cyborg', 'hcyborg'], wp: CYB_WP };
-  if (ft === 'airfactory') return { pr: ['rotor', 'vtol'], ch: dsg.pr === 'rotor' ? ['drone'] : std, wp: dsg.pr === 'rotor' ? DRONE_WP : VTOL_WP };
+  if (ft === 'airfactory') return { pr: ['rotor', 'vtol'], ch: dsg.pr === 'rotor' ? ['drone', 'heli'] : std, wp: dsg.pr === 'rotor' ? DRONE_WP : VTOL_WP };
   return { pr: Object.keys(PR).filter(k => !PR[k].air && k !== 'legs'), ch: std, wp: null }; }
 function fixDesign(ft, f) { const T = TEAMS[0]; const D = defDesign(ft);
   if (facFor(dsg) !== ft) Object.assign(dsg, D);
-  if (ft === 'airfactory') { if (f === 'ch') dsg.pr = dsg.ch === 'drone' ? 'rotor' : 'vtol'; if (dsg.pr === 'rotor') dsg.ch = 'drone'; else if (dsg.ch === 'drone') dsg.ch = 'light'; }
+  if (ft === 'airfactory') { const ro = c => CH[c].only === 'rotor'; if (f === 'ch') dsg.pr = ro(dsg.ch) ? 'rotor' : 'vtol'; if (dsg.pr === 'rotor') { if (!ro(dsg.ch)) dsg.ch = 'drone'; } else if (ro(dsg.ch)) dsg.ch = 'light'; }
   if (ft === 'cybfactory' && !CH[dsg.ch].only) dsg.ch = 'cyborg';
   if (!validDesign(dsg)) dsg.wp = 'mg'; if (!validDesign(dsg)) Object.assign(dsg, D); }
 let dsgBase = null;
-function openDesigner(f) { dsgFactory = f; const mine = lastDesigns.filter(d => facFor(d) === f.type); if (mine[0]) dsg = { ...mine[0] }; fixDesign(f.type); dsgBase = { ...(mine[0] || dsg) }; $('designer').classList.remove('hidden'); renderDesigner(); }
+function openDesigner(f) { dsgFactory = f; const mine = lastDesigns.filter(d => facFor(d) === FT(f.type)); if (mine[0]) dsg = { ...mine[0] }; fixDesign(FT(f.type)); dsgBase = { ...(mine[0] || dsg) }; $('designer').classList.remove('hidden'); renderDesigner(); }
 // numbers used by the comparison bars and the spider chart
 function dsgVals(d) { const st = unitStats(d, 0), w = st.w; return { hp: st.hp, spd: st.speed, atk: w.dmg > 0 ? w.dmg / w.rof : 0, rng: st.range, sup: w.kind === 'radar' ? w.aura : w.kind === 'repair' ? w.heal : 0, cost: st.cost, time: st.time }; }
 const DSG_AX = [['hp', 'Viață', 900], ['spd', 'Viteză', 9], ['atk', 'Atac', 45], ['rng', 'Rază', 36], ['cost', 'Ieftin', 420]];
@@ -2987,10 +3179,10 @@ function renderDesigner() {
   const T = TEAMS[0];
   const card = (obj, field, k, sub) => { const ok = T.tech.has(k); const o = obj[k];
     return `<button data-f="${field}" data-k="${k}" class="dcard ${dsg[field] === k ? 'on' : ''}" ${ok ? '' : 'disabled'}>${dIcon(k)}<span class="rn">${o.name}</span><span class="rm">${ok ? sub(o) : '🔒 cercetează'}</span></button>`; };
-  const ft = dsgFactory ? dsgFactory.type : 'factory', LS = dsgLists(ft);
+  const ft = dsgFactory ? FT(dsgFactory.type) : 'factory', LS = dsgLists(ft);
   $('dPr').innerHTML = LS.pr.map(k => card(PR, 'pr', k, o => `${o.cost}⚡ · viteză ×${o.spd}`)).join('');
   $('dCh').innerHTML = LS.ch.map(k => card(CH, 'ch', k, o => `${o.cost}⚡ · ${o.hp} viață`)).join('');
-  $('dWp').innerHTML = (LS.wp || ['mg', 'cannon', 'flame', 'rockets', 'viper', 'laser', 'mortar', ...ART_W.filter(k => k !== 'mortar' && T.tech.has(k)), 'radar', 'repair', 'truck']).map(k => card(WP, 'wp', k, o => o.kind === 'radar' ? `${o.cost}⚡ · +25% rază aliați` : o.kind === 'repair' ? `${o.cost}⚡ · repară ${o.heal}/s` : o.kind === 'truck' ? `${o.cost}⚡ · construiește` : `${o.cost}⚡ · rază ${o.range}`)).join('');
+  $('dWp').innerHTML = (LS.wp || ['mg', 'cannon', 'flame', 'rockets', 'viper', 'laser', 'mortar', ...ART_W.filter(k => k !== 'mortar' && T.tech.has(k)), 'rail', 'gatling', 'cryo', 'emp', 'sonic', 'atgm', 'frag', 'siege', 'apc', 'radar', 'command', 'repair', 'engineer', 'tanker', 'truck']).map(k => card(WP, 'wp', k, o => o.kind === 'radar' ? `${o.cost}⚡ · +25% rază aliați` : o.kind === 'repair' ? `${o.cost}⚡ · repară ${o.heal}/s` : o.kind === 'truck' ? `${o.cost}⚡ · construiește` : o.kind === 'tanker' ? `${o.cost}⚡ · +1⚡/s` : `${o.cost}⚡ · rază ${o.range}`)).join('');
   const st = unitStats(dsg, 0); const cur = dsgVals(dsg), base = dsgBase && designName(dsgBase) !== designName(dsg) ? dsgVals(dsgBase) : null;
   // bar with a marker for the previous design and a coloured difference
   const bar = (n, k, mx, fmt, lowGood) => { const v = cur[k], b = base ? base[k] : null; const d = b === null ? 0 : v - b; const good = lowGood ? d < 0 : d > 0;
@@ -3005,7 +3197,7 @@ function renderDesigner() {
 }
 $('designer').addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b || b.disabled) return; sfx('click');
-  if (b.dataset.f) { dsg[b.dataset.f] = b.dataset.k; fixDesign(dsgFactory ? dsgFactory.type : 'factory', b.dataset.f); renderDesigner(); return; }
+  if (b.dataset.f) { dsg[b.dataset.f] = b.dataset.k; fixDesign(dsgFactory ? FT(dsgFactory.type) : 'factory', b.dataset.f); renderDesigner(); return; }
   const a = b.dataset.d; if (a === 'close') $('designer').classList.add('hidden');
   if (/^q\d+$/.test(a) && dsgFactory && dsgFactory.alive) { queueUnit(dsgFactory, { ...dsg }, +a.slice(1)); $('designer').classList.add('hidden'); }
 });
@@ -3707,7 +3899,7 @@ let ecoT = 0, aiT = 0, uiT = 0, winT = 0;
 function update(dt) {
   S.time += dt; pathBudget = 2;
   for (let i = timers.length - 1; i >= 0; i--) if (S.time >= timers[i].t) { const f = timers[i].fn; timers.splice(i, 1); f(); }
-  ecoT += dt; if (ecoT >= 1) { ecoT -= 1; for (const T of TEAMS) { const gens = ents.filter(e => e.alive && e.team === T.i && e.type === 'generator' && e.complete).length; const hq = ents.some(e => e.alive && e.team === T.i && e.type === 'hq'); T.inc = (hq ? 1.5 : 0.5) + 4 * gens * T.powMul; T.energy += T.inc; } }
+  ecoT += dt; if (ecoT >= 1) { ecoT -= 1; for (const T of TEAMS) { const gens = ents.filter(e => e.alive && e.team === T.i && e.type === 'generator' && e.complete).length; const hq = ents.some(e => e.alive && e.team === T.i && e.type === 'hq'); const xg = ents.reduce((s, e) => s + (e.alive && e.team === T.i && e.kind === 'bld' && e.complete && e.def.inc ? e.def.inc : 0), 0); T.inc = (hq ? 1.5 : 0.5) + (4 * gens + xg) * T.powMul; if (T.tech.has('lance')) lanceTick(T); T.energy += T.inc; } }
   aiT += dt; if (aiT >= 1) { aiT = 0; aiTick(); }
   for (const e of ents) if (e.alive) (e.kind === 'unit' ? updUnit : updBld)(e, dt);
   separate();

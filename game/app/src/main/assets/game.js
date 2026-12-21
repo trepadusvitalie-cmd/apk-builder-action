@@ -1509,7 +1509,19 @@ function bldGeo(type, team) {
       for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + 0.2; B.box(0.5, 0.35, 0.18, Math.sin(a) * 1.85, 4.25, Math.cos(a) * 1.85, st2, 0, a, 0); } // crenels
       for (const sz of [-1, 1]) B.box(0.9, 0.14, 0.06, 0, 2.9, sz * 1.76, 0x141414);                                  // firing slits
       break; }
-    case 'cls_fort': { const y = sqFort(B, T, conc, conc2, 0.85, 3.6, 0); B.box(3.2, 5.6 - y, 3.2, 0, (5.6 + y) / 2, 0, conc2); B.box(3.4, 0.2, 3.4, 0, 5.55, 0, 0x7a756b); break; }
+    case 'cls_fort': { // round armoured keep on a stepped glacis, four round bastions around it (turret sits at y 5.6)
+      const st = 0x8a857b, st2 = 0x6c675e, cap = 0x7a756b;
+      B.add(G.cyl16, 4.2, 0.6, 4.2, 0, 0.0, 0, st2); B.add(G.cyl16, 3.8, 0.9, 3.8, 0, 0.7, 0, st); B.add(G.cyl16, 3.85, 0.08, 3.85, 0, 1.12, 0, 0x5a554d); // glacis steps
+      for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2, x = Math.sin(a) * 2.9, z = Math.cos(a) * 2.9; // bastions
+        B.add(G.cyl10, 1.15, 3.6, 1.15, x, 2.2, z, st); B.add(G.cyl10, 1.32, 0.3, 1.32, x, 4.0, z, cap); B.add(G.cyl10, 1.17, 0.16, 1.17, x, 3.0, z, 0x141414);
+        B.add(G.cyl10, 0.55, 0.2, 0.55, x, 4.2, z, 0x3c3e3a); }
+      B.add(G.cyl16, 2.55, 4.4, 2.55, 0, 3.2, 0, st);                                         // keep
+      B.add(G.cyl16, 2.58, 0.22, 2.58, 0, 3.7, 0, 0x141414); B.add(G.cyl16, 2.6, 0.08, 2.6, 0, 4.6, 0, T.acc);   // firing slits band, team stripe
+      for (let k = 0; k < 16; k++) { const a = k / 16 * TAU; B.box(0.12, 4.3, 0.06, Math.sin(a) * 2.56, 3.2, Math.cos(a) * 2.56, st2, 0, a, 0); } // precast panel joints
+      B.add(G.cyl16, 2.85, 0.35, 2.85, 0, 5.4, 0, cap);                                       // cap ring
+      for (let k = 0; k < 12; k++) { const a = k / 12 * TAU + 0.13; B.box(0.7, 0.4, 0.25, Math.sin(a) * 2.7, 5.75, Math.cos(a) * 2.7, st2, 0, a, 0); } // crenels
+      B.add(G.cyl16, 1.6, 0.12, 1.6, 0, 5.6, 0, 0x4a4a46);                                    // turret ring
+      break; }
     case 'cls_pit': stepBase(B, T); for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + Math.PI / 3, x = Math.cos(a) * 1.3, z = -Math.sin(a) * 1.3; B.box(0.5, 0.22, 0.32, x, 0.11, z, 0x5a5a3a, 0, a + Math.PI / 2, 0); B.box(0.42, 0.18, 0.28, x, 0.31, z, 0x6a5a3a, 0, a + Math.PI / 2, 0); } break;   // ammunition crates, one in each gap between the arms
     case 'tower':
       // concrete foundation only (round centre + three arms), gun on the turntable
@@ -1532,7 +1544,8 @@ function bldGeo(type, team) {
   // foundation skirt reaching down into the ground, so nothing floats on a slope
   if (type === 'cls_pit' || type === 'cls_aa' || type === 'tower' || type === 'cls_hard') B.add(G.trefoil, 1.0, 0.9, 1.0, 0, -0.9, 0, 0x3c3f42);   // short footing below ground for slopes
   else if (type === 'cls_bunker') { const r = 2.2; B.add(G.cyl16, r, 3.0, r, 0, -1.55, 0, conc2); }
-    else if (type === 'cls_hard' || type === 'cls_fort') { const sz = BD[type] ? BD[type].size : (DCLASS[type.slice(4)] || { size: 3.6 }).size; B.box(sz * 1.05, 3.0, sz * 1.05, 0, -1.7, 0, conc2); }
+    else if (type === 'cls_fort') B.add(G.cyl16, 4.2, 3.0, 4.2, 0, -1.75, 0, conc2);
+    else if (type === 'cls_hard') { const sz = BD[type] ? BD[type].size : (DCLASS[type.slice(4)] || { size: 3.6 }).size; B.box(sz * 1.05, 3.0, sz * 1.05, 0, -1.7, 0, conc2); }
   const res = { geo: B.build(), anim }; bldCache[key] = res; return res;
 }
 

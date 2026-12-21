@@ -581,6 +581,7 @@ const DCLASS = {
   hard: { name: 'Fortificație', hp: 1700, cost: 170, size: 3.8, time: 28, h: 1.6, ty: 0.58, ts: 1.15, rb: 3, dm: 1.6, req: 'hardpoint', wps: ['mg', 'cannon', 'flame', 'rockets', 'laser'] },
   fort: { name: 'Fortăreață', hp: 5200, cost: 560, size: 8, time: 70, h: 6, ty: 5.6, ts: 1.9, rb: 6, dm: 3.6, req: 'fortress', wps: ['cannon', 'rockets', 'laser'] },
   aa: { name: 'Antiaeriană (PVO)', hp: 900, cost: 100, size: 4.6, time: 20, h: 1.5, ty: 0.58, ts: 1.2, rb: 2, dm: 1.3, req: null, wps: ['aamg', 'aacannon', 'sam', 'aalaser'] },
+  wgun: { name: 'Zid', hp: 1300, cost: 150, size: 5, time: 26, h: 4.2, ty: 4.3, ts: 1.05, rb: 3, dm: 1.5, req: '_enemy', wps: ['mg', 'cannon', 'flame', 'rockets', 'laser'] },
   pit: { name: 'Amplasament', hp: 700, cost: 80, size: 4.6, time: 18, h: 1.5, ty: 0.58, ts: 1.1, rb: 0, dm: 1.4, req: null, wps: ['mortar', 'imortar', 'empmortar', 'salvo', 'howitzer', 'ihowitzer', 'rhowitzer', 'hhowitzer', 'plasma', 'ballistic', 'rbattery', 'smissile', 'omissile'] },
 };
 const IMP_SND = { mortar: 'imp_mortar', rmortar: 'imp_mortar', imortar: 'imp_inc', ihowitzer: 'imp_inc', empmortar: 'imp_salvo', salvo: 'imp_salvo', howitzer: 'imp_how', rhowitzer: 'imp_how', hhowitzer: 'imp_hhow', ballistic: 'imp_hhow', plasma: 'imp_plasma', rbattery: 'imp_salvo', smissile: 'imp_rocket', omissile: 'imp_hhow' };
@@ -1496,6 +1497,18 @@ function bldGeo(type, team) {
       stepBase(B, T);
       for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + Math.PI / 6; B.box(0.62, 0.32, 0.12, Math.sin(a) * 0.95, 0.66, Math.cos(a) * 0.95, 0x3a3d41, -0.35, a, 0); }
       break;
+    case 'cls_wgun': { // wall section like the plain wall, with a round armoured gun platform on top (turret sits at y 4.3)
+      const st = 0x8a857b, st2 = 0x6c675e;
+      B.box(5.8, 0.6, 2.8, 0, -0.1, 0, st2); B.box(5.7, 3.6, 1.4, 0, 1.6, 0, st);
+      for (const sz of [-1, 1]) B.box(5.7, 1.4, 0.7, 0, 0.75, sz * 0.85, st2, sz * 0.45, 0, 0);
+      for (let i = -2; i <= 2; i++) for (const sz of [-1, 1]) B.box(0.05, 3.5, 0.04, i * 1.15 + 0.57, 1.6, sz * 0.71, st2);
+      B.box(5.75, 0.3, 1.6, 0, 3.5, 0, 0x7a756b);
+      B.add(G.cyl16, 1.75, 1.6, 1.75, 0, 3.0, 0, st);                          // round gun platform grown out of the wall
+      B.add(G.cyl16, 1.95, 0.3, 1.95, 0, 3.95, 0, st2); B.add(G.cyl16, 1.97, 0.06, 1.97, 0, 3.78, 0, T.acc);
+      B.add(G.cyl16, 1.25, 0.12, 1.25, 0, 4.15, 0, 0x4a4a46);
+      for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + 0.2; B.box(0.5, 0.35, 0.18, Math.sin(a) * 1.85, 4.25, Math.cos(a) * 1.85, st2, 0, a, 0); } // crenels
+      for (const sz of [-1, 1]) B.box(0.9, 0.14, 0.06, 0, 2.9, sz * 1.76, 0x141414);                                  // firing slits
+      break; }
     case 'cls_fort': { const y = sqFort(B, T, conc, conc2, 0.85, 3.6, 0); B.box(3.2, 5.6 - y, 3.2, 0, (5.6 + y) / 2, 0, conc2); B.box(3.4, 0.2, 3.4, 0, 5.55, 0, 0x7a756b); break; }
     case 'cls_pit': stepBase(B, T); for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + Math.PI / 3, x = Math.cos(a) * 1.3, z = -Math.sin(a) * 1.3; B.box(0.5, 0.22, 0.32, x, 0.11, z, 0x5a5a3a, 0, a + Math.PI / 2, 0); B.box(0.42, 0.18, 0.28, x, 0.31, z, 0x6a5a3a, 0, a + Math.PI / 2, 0); } break;   // ammunition crates, one in each gap between the arms
     case 'tower':
@@ -2444,8 +2457,47 @@ function canPlace(type, x, z, team) {
 // ================= AI =================
 // Every outpost has a factory that builds units of its technology tier, keeps a garrison,
 // defends itself and, after a while, sends attack waves toward the player.
-const OWR = 15;   // half-size of the square enemy outpost compound
-const ENEMY_DEF = [['tower'], ['tower', 'd_bunker_flame', 'd_pit_mortar'], ['d_hard_cannon', 'd_pit_howitzer', 'd_hard_rockets', 'd_pit_salvo'], ['d_hard_laser']];
+const OWR = 15;   // nominal half-size of an enemy outpost compound
+// enemy defences: guns mounted on the walls, plus artillery placed inside the compound
+const ENEMY_WALL = [['mg', 'mg'], ['mg', 'cannon'], ['cannon', 'rockets'], ['laser', 'rockets']];
+const ENEMY_IN = [[], ['d_pit_mortar'], ['d_pit_howitzer', 'd_pit_salvo'], []];
+// compound outlines in a local frame where +z faces the player. R = nominal radius, gates = edges with a gate in the middle
+const regPoly = (n, R, flat = true) => Array.from({ length: n }, (_, k) => { const a = (flat ? -Math.PI / n : 0) + k * TAU / n; return [Math.sin(a) * R, Math.cos(a) * R]; });
+const starPts = (c, s) => { const p = []; for (let k = 0; k < 4; k++) { const b = k * Math.PI / 2; for (const [da, r] of [[-0.31, c], [0.31, c], [Math.PI / 4, s]]) p.push([Math.sin(b + da) * r, Math.cos(b + da) * r]); } return p; };
+const arcPts = R => Array.from({ length: 6 }, (_, k) => { const a = (-120 + k * 48) * Math.PI / 180; return [Math.sin(a) * R, Math.cos(a) * R]; });
+const FORT_SHAPES = [
+  { id: 'square', pts: R => regPoly(4, R * 1.414), gates: [0, 2], cg: [0, 1, 2, 3], cit: 1 },
+  { id: 'octagon', pts: R => regPoly(8, R * 1.08), gates: [0, 4], cg: [0, 2, 4, 6], cit: 1 },
+  { id: 'hexagon', pts: R => regPoly(6, R * 1.15), gates: [0, 3], cg: [0, 3], cit: 1 },
+  { id: 'star', pts: R => starPts(R, R * 1.35), gates: [0, 6], cg: [0, 3, 6, 9], cit: 1 },
+  { id: 'diamond', pts: R => regPoly(4, R * 1.3, false), gates: [0, 2] },
+  { id: 'pentagon', pts: R => regPoly(5, R * 1.2), gates: [0] },
+  { id: 'horseshoe', pts: R => arcPts(R * 1.1), gates: [2], open: true },
+];
+const fortHash = i => { let h = (SEED * 2654435761 + i * 40503) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return h >>> 0; };
+// lays out the wall ring: returns wall segments, gates and corner points (all in world space)
+function fortOutline(cx, cz, g0, shape, R, gates) {
+  const cs = Math.cos(g0), sn = Math.sin(g0);
+  const pts = shape.pts(R).map(([lx, lz]) => [cx + lx * cs + lz * sn, cz - lx * sn + lz * cs]);
+  const segs = [], gl = [], ne = shape.open ? pts.length - 1 : pts.length;
+  for (let e = 0; e < ne; e++) {
+    const [ax, az] = pts[e], [bx, bz] = pts[(e + 1) % pts.length]; const L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L;
+    let g = Math.atan2(-dz, dx); const mx = (ax + bx) / 2, mz = (az + bz) / 2; if (Math.sin(g) * (mx - cx) + Math.cos(g) * (mz - cz) < 0) g += Math.PI;   // face outwards
+    const run = (from, dir, len) => { if (len < 1.5) return; const n = Math.max(1, Math.ceil((len - 0.4) / 5.4)), st = n > 1 ? (len - 5.8) / (n - 1) : 0;
+      for (let k = 0; k < n; k++) { const t = from + dir * (Math.min(2.9, len / 2) + k * st); segs.push({ x: ax + dx * t, z: az + dz * t, g }); } };
+    if (gates.includes(e)) { run(L / 2 - 4.5, -1, L / 2 - 4.5); run(L / 2 + 4.5, 1, L / 2 - 4.5); gl.push({ x: mx, z: mz, g }); }
+    else run(0, 1, L);
+  }
+  return { segs, gates: gl, corners: pts };
+}
+// picks n wall segments spread evenly around the ring, starting from the side facing the player
+function pickSegs(segs, cx, cz, g0, n) {
+  const ang = s => { let a = Math.atan2(s.x - cx, s.z - cz) - g0; while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
+  const left = segs.map(s => ({ s, a: ang(s) })), out = [];
+  for (let i = 0; i < n && left.length; i++) { const tg = (i % 2 ? 1 : -1) * (Math.floor(i / 2) * 2 + 1) * Math.PI / Math.max(2, n); let bi = 0, bd = 1e9;
+    left.forEach((c, j) => { const d = Math.abs(angDiff(c.a, tg)); if (d < bd) { bd = d; bi = j; } }); out.push(left.splice(bi, 1)[0].s); }
+  return out;
+}
 const spick = a => a[(SR() * a.length) | 0];
 function tierDesign(t) { const T = TIERS[t]; return { ch: spick(T.ch), pr: spick(T.pr), wp: spick(T.wp) }; }
 const AI = { tick: 0 };
@@ -2492,37 +2544,38 @@ function fortDecor(o) {
   const B = new Builder(); const T = TEAMC[1];
   const gy = (x, z) => heightAt(x, z);
   const flag = (x, z, h) => { const y = gy(x, z); B.add(G.cyl6, 0.08, h, 0.08, x, y + h / 2, z, 0x333333); B.box(0.05, 0.9, 1.5, x, y + h - 0.5, z + 0.75, T.acc); B.box(0.06, 0.3, 1.5, x, y + h - 0.85, z + 0.75, 0x1c1c1c); };
+  const pillar = (x, z, k) => { const y = gy(x, z); B.add(G.cyl10, 1.25 * k, 4.6 * k, 1.25 * k, x, y + 2.1 * k, z, 0x8a857b); B.add(G.cyl10, 1.45 * k, 0.35 * k, 1.45 * k, x, y + 4.5 * k, z, 0x7a756b); B.add(G.cyl10, 1.27 * k, 0.06, 1.27 * k, x, y + 3.6 * k, z, 0x141414); };
+  for (const [x, z] of o.corners) pillar(x, z, o.citadel ? 1.25 : 1);   // round concrete pillars where the wall turns
+  if (o.open) for (const [x, z] of [o.corners[0], o.corners[o.corners.length - 1]]) { const y = gy(x, z); B.add(G.cyl10, 1.7, 0.4, 1.7, x, y + 0.15, z, 0x6c675e); }
   if (o.citadel) {
-    const WR = 25;
-    for (const g of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) {
-      const nx = Math.sin(g), nz = Math.cos(g), tx = Math.cos(g), tz = -Math.sin(g);
-      for (const side of [-1, 1]) { // square concrete guard blocks either side of the gate
-        const x = nx * WR + tx * side * 4.6, z = nz * WR + tz * side * 4.6, y = gy(x, z);
-        B.box(3.2, 5.6, 3.2, x, y + 2.2, z, 0x8a857b, 0, g, 0); B.box(3.5, 0.4, 3.5, x, y + 5.1, z, 0x7a756b, 0, g, 0);
-        B.box(2.4, 0.2, 0.06, x + nx * 1.62, y + 3.8, z + nz * 1.62, 0x141414, 0, g, 0);
-        B.box(1.4, 0.7, 1.4, x, y + 5.65, z, 0x3c3e3a, 0, g, 0); B.add(G.cyl10, 0.08, 1.4, 0.08, x + nx * 1.1, y + 5.7, z + nz * 1.1, 0x262624, 0, g + Math.PI / 2, Math.PI / 2); // gun cupola
+    for (const gt of o.gates) {
+      const g = gt.g, nx = Math.sin(g), nz = Math.cos(g), tx = Math.cos(g), tz = -Math.sin(g);
+      for (const side of [-1, 1]) { // round concrete gate towers either side of the gate, with a gun cupola on top
+        const x = gt.x + tx * side * 4.6, z = gt.z + tz * side * 4.6, y = gy(x, z);
+        B.add(G.cyl16, 2.0, 0.5, 2.0, x, y + 0.1, z, 0x6c675e); B.add(G.cyl16, 1.75, 5.4, 1.75, x, y + 2.6, z, 0x8a857b); B.add(G.cyl16, 2.0, 0.4, 2.0, x, y + 5.3, z, 0x7a756b);
+        B.add(G.cyl16, 1.77, 0.22, 1.77, x, y + 3.8, z, 0x141414); B.add(G.cyl16, 1.78, 0.06, 1.78, x, y + 4.6, z, TEAMC[1].acc);
+        B.add(G.dome, 1.0, 0.7, 1.0, x, y + 5.5, z, 0x3c3e3a); B.add(G.cyl10, 0.08, 1.4, 0.08, x + nx * 1.1, y + 5.8, z + nz * 1.1, 0x262624, 0, g + Math.PI / 2, Math.PI / 2);
       }
-      const x = nx * WR, z = nz * WR, y = gy(x, z); // steel gate frame with hazard stripes
+      const x = gt.x, z = gt.z, y = gy(x, z); // steel gate frame with hazard stripes
       B.box(6.4, 0.7, 1.2, x, y + 4.6, z, 0x3c3e3a, 0, g, 0);
       for (let k = 0; k < 9; k++) { const o2 = -2.8 + k * 0.7; B.box(0.5, 0.35, 0.1, x + tx * o2 + nx * 0.62, y + 4.6, z + tz * o2 + nz * 0.62, k % 2 ? 0x1c1c1c : 0xe8c02a, 0, g, 0.5); }
-      for (let k = 0; k < 6; k++) { const r = WR + 6 + k * 1.2; const xx = nx * r, zz = nz * r; B.box(4, 0.08, 1, xx, gy(xx, zz) + 0.05, zz, 0x4a453e, 0, g + Math.PI / 2, 0); } // road
-      for (let t = -27; t <= 27; t += 3) { if (Math.abs(t) < 6) continue; const r = WR + 4.5; const xx = nx * r + tx * t, zz = nz * r + tz * t; czech(B, xx, gy(xx, zz), zz, g); } // anti-tank hedgehogs
+      for (let k = 0; k < 6; k++) { const r = 6 + k * 1.2; const xx = x + nx * r, zz = z + nz * r; B.box(4, 0.08, 1, xx, gy(xx, zz) + 0.05, zz, 0x4a453e, 0, g + Math.PI / 2, 0); } // road
+      for (let t = -20; t <= 20; t += 3) { if (Math.abs(t) < 6) continue; const xx = x + nx * 4.5 + tx * t, zz = z + nz * 4.5 + tz * t; czech(B, xx, gy(xx, zz), zz, g); } // anti-tank hedgehogs
     }
   } else {
     const ang = Math.atan2(PLAYER.x - o.x, PLAYER.z - o.z), g0 = o.g0 || 0;
-    for (const s of [0, 2]) { const gs = g0 + s * Math.PI / 2, nx = Math.sin(gs), nz = Math.cos(gs), tx = Math.cos(gs), tz = -Math.sin(gs);
-      const x = o.x + nx * OWR, z = o.z + nz * OWR, y = gy(x, z); // steel gate frame with hazard stripes
+    o.gates.forEach((gt, gi) => { const gs = gt.g, nx = Math.sin(gs), nz = Math.cos(gs), tx = Math.cos(gs), tz = -Math.sin(gs);
+      const x = gt.x, z = gt.z, y = gy(x, z); // steel gate frame with hazard stripes
       B.box(5.6, 0.6, 1.0, x, y + 3.6, z, 0x3c3e3a, 0, gs, 0); for (const sd of [-1, 1]) B.box(0.5, 3.6, 0.8, x + tx * sd * 2.6, y + 1.8, z + tz * sd * 2.6, 0x3c3e3a, 0, gs, 0);
       for (let k = 0; k < 7; k++) { const o2 = -2.4 + k * 0.8; B.box(0.55, 0.3, 0.1, x + tx * o2 + nx * 0.52, y + 3.6, z + tz * o2 + nz * 0.52, k % 2 ? 0x1c1c1c : 0xe8c02a, 0, gs, 0.5); }
-      for (let k = 0; k < 4; k++) { const r = OWR + 2 + k * 1.2; const xx = o.x + nx * r, zz = o.z + nz * r; B.box(3.6, 0.08, 1, xx, gy(xx, zz) + 0.05, zz, 0x4a453e, 0, gs + Math.PI / 2, 0); } // road
-    }
-    { const gs = g0, nx = Math.sin(gs), nz = Math.cos(gs), tx = Math.cos(gs), tz = -Math.sin(gs); // hedgehogs in front of the front wall
-      for (let t = -16; t <= 16; t += 2.6) { if (Math.abs(t) < 4.5) continue; const r = OWR + 4 + (Math.round(t) % 2 ? 1.2 : 0); const xx = o.x + nx * r + tx * t, zz = o.z + nz * r + tz * t; czech(B, xx, gy(xx, zz), zz, gs); } }
-    // watchtower with searchlight
-    const wa = g0 + Math.PI * 0.75; const wx = o.x + Math.sin(wa) * (OWR - 3.2) * 1.414, wz = o.z + Math.cos(wa) * (OWR - 3.2) * 1.414, wy = gy(wx, wz);
-    B.box(2.6, 6.2, 2.6, wx, wy + 3.1, wz, 0x8a857b, 0, g0, 0); B.box(3.0, 0.35, 3.0, wx, wy + 6.3, wz, 0x7a756b, 0, g0, 0);
-    B.box(2.66, 0.18, 0.4, wx, wy + 5.2, wz, 0x141414, 0, g0, 0); B.box(0.4, 0.18, 2.66, wx, wy + 5.2, wz, 0x141414, 0, g0, 0);
-    B.box(1.3, 0.7, 1.3, wx, wy + 6.85, wz, 0x3c3e3a, 0, g0, 0); B.cyl(0.3, 0.4, wx + Math.sin(ang) * 0.7, wy + 6.9, wz + Math.cos(ang) * 0.7, 0xfff4c0, Math.PI / 2, ang, 0);
+      for (let k = 0; k < 4; k++) { const r = 2 + k * 1.2; const xx = x + nx * r, zz = z + nz * r; B.box(3.6, 0.08, 1, xx, gy(xx, zz) + 0.05, zz, 0x4a453e, 0, gs + Math.PI / 2, 0); } // road
+      if (gi === 0) for (let t = -14; t <= 14; t += 2.6) { if (Math.abs(t) < 4.5) continue; const r = 4 + (Math.round(t) % 2 ? 1.2 : 0); const xx = x + nx * r + tx * t, zz = z + nz * r + tz * t; czech(B, xx, gy(xx, zz), zz, gs); } // hedgehogs in front of the main gate
+    });
+    // round watchtower with a searchlight, inside at the back
+    const wa = g0 + Math.PI * 0.8; const wx = o.x + Math.sin(wa) * 9, wz = o.z + Math.cos(wa) * 9, wy = gy(wx, wz);
+    B.add(G.cyl16, 1.5, 0.4, 1.5, wx, wy + 0.1, wz, 0x6c675e); B.add(G.cyl16, 1.1, 6.0, 1.3, wx, wy + 3.1, wz, 0x8a857b); B.add(G.cyl16, 1.7, 0.35, 1.7, wx, wy + 6.2, wz, 0x7a756b);
+    B.add(G.cyl16, 1.12, 0.18, 1.12, wx, wy + 5.0, wz, 0x141414);
+    B.add(G.cyl16, 0.9, 0.7, 0.9, wx, wy + 6.75, wz, 0x3c3e3a); B.cyl(0.3, 0.4, wx + Math.sin(ang) * 0.7, wy + 6.9, wz + Math.cos(ang) * 0.7, 0xfff4c0, Math.PI / 2, ang, 0);
     flag(o.x + Math.sin(ang + 0.5) * 7, o.z + Math.cos(ang + 0.5) * 7, 7 + o.tier);
     if (o.tier >= 1) for (let k = 0; k < 4; k++) { const a = ang + Math.PI + (k - 1.5) * 0.7; const x = o.x + Math.sin(a) * 6, z = o.z + Math.cos(a) * 6; B.box(2.5, 1.6, 2, x, gy(x, z) + 0.6, z, 0x6a645a, 0, a, 0); B.box(2.6, 0.25, 2.1, x, gy(x, z) + 1.5, z, T.dark, 0, a, 0); } // crates/bunkers
   }
@@ -2540,25 +2593,24 @@ function setupEnemy() {
       createBuilding(1, 'citadel', 0, 0, true, 0, 3);
       for (const [fx2, fz2, r] of [[0, 14, 0], [0, -14, Math.PI]]) o.factories.push(createBuilding(1, 'factory', fx2, fz2, true, r, 3));
       createBuilding(1, 'lab', 13, 0, true, -Math.PI / 2, 3); createBuilding(1, 'hq', -13, 0, true, Math.PI / 2, 3);
-      // square perimeter wall with a gate in the middle of each side
-      const WR = 25;
-      for (const g of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) { const nx = Math.sin(g), nz = Math.cos(g), tx = Math.cos(g), tz = -Math.sin(g);
-        for (let t = -22.5; t <= 22.5; t += 5) { if (Math.abs(t) < 5) continue; const x = nx * WR + tx * t, z = nz * WR + tz * t;
-          if (Math.abs(t) === 17.5) o.towers.push(createBuilding(1, t > 0 ? 'd_hard_laser' : 'd_hard_rockets', x, z, true, g, 3)); else createBuilding(1, 'wall', x, z, true, g, 3); }   // hardpoints built into the wall
-        createBuilding(1, 'wall', nx * WR + tx * 25, nz * WR + tz * 25, true, g, 3); }   // corner blocks
+      // perimeter wall: its outline changes from game to game, guns are mounted on the wall itself
+      const cands = FORT_SHAPES.filter(f => f.cit); const shape = cands[fortHash(99) % cands.length]; o.shape = shape.id;
+      const L = fortOutline(0, 0, 0, shape, 25, shape.cg || shape.gates); o.gates = L.gates; o.corners = L.corners; o.open = !!shape.open;
+      const guns = new Set(pickSegs(L.segs, 0, 0, 0, T.towers)); let gi = 0;
+      for (const sg of L.segs) { if (guns.has(sg)) o.towers.push(createBuilding(1, gi++ % 2 ? 'd_wgun_rockets' : 'd_wgun_laser', sg.x, sg.z, true, sg.g, 3)); else createBuilding(1, 'wall', sg.x, sg.z, true, sg.g, 3); }
       for (const a of [Math.PI / 4, -Math.PI / 4]) o.towers.push(createBuilding(1, 'd_fort_laser', Math.sin(a) * 42, Math.cos(a) * 42, true, a, 3));
-      for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; o.towers.push(createBuilding(1, 'd_bunker_laser', Math.sin(a) * 31, Math.cos(a) * 31, true, a, 3)); }
+      for (const gt of o.gates) o.towers.push(createBuilding(1, 'd_bunker_laser', gt.x + Math.sin(gt.g) * 6, gt.z + Math.cos(gt.g) * 6, true, gt.g, 3));   // a bunker guarding each gate
       for (const w of WELLS) if (Math.hypot(w.x, w.z) < 20) createBuilding(1, 'generator', w.x, w.z, true, null, 3);
     } else {
       const g0 = Math.round(ang / (Math.PI / 2)) * (Math.PI / 2); o.g0 = g0;
       o.factories.push(createBuilding(1, 'factory', o.x, o.z, true, g0, o.tier));
-      // square concrete compound: gates front (toward the player) and back, weapons built into the walls
-      const slots = [[0, -7.5], [0, 7.5], [1, 2.5], [3, -2.5], [2, -7.5], [2, 7.5]]; let ti = 0;
-      const tw = new Map(); for (let i = 0; i < T.towers; i++) tw.set(slots[i].join(), ENEMY_DEF[o.tier][i % ENEMY_DEF[o.tier].length]);
-      for (let s = 0; s < 4; s++) { const gs = g0 + s * Math.PI / 2, nx = Math.sin(gs), nz = Math.cos(gs), tx = Math.cos(gs), tz = -Math.sin(gs);
-        for (let t = -12.5; t <= 12.5; t += 5) { if ((s === 0 || s === 2) && Math.abs(t) < 5) continue; const x = o.x + nx * OWR + tx * t, z = o.z + nz * OWR + tz * t;
-          const k = tw.get(s + ',' + t); if (k) o.towers.push(createBuilding(1, k, x, z, true, gs, o.tier)); else createBuilding(1, 'wall', x, z, true, gs, o.tier); }
-        createBuilding(1, 'wall', o.x + nx * OWR + tx * OWR, o.z + nz * OWR + tz * OWR, true, gs, o.tier); }   // corner blocks
+      // compound wall: every outpost gets its own outline (square, octagon, star fort, horseshoe…), with guns mounted on the wall
+      const shape = FORT_SHAPES[fortHash(OUTPOSTS.indexOf(o)) % FORT_SHAPES.length]; o.shape = shape.id;
+      const L = fortOutline(o.x, o.z, g0, shape, OWR, shape.gates); o.gates = L.gates; o.corners = L.corners; o.open = !!shape.open;
+      const wg = ENEMY_WALL[o.tier], ins = ENEMY_IN[o.tier], nw = Math.max(wg.length, T.towers - ins.length);
+      const guns = new Set(pickSegs(L.segs, o.x, o.z, g0, nw)); let gi = 0;
+      for (const sg of L.segs) { if (guns.has(sg)) o.towers.push(createBuilding(1, 'd_wgun_' + wg[gi++ % wg.length], sg.x, sg.z, true, sg.g, o.tier)); else createBuilding(1, 'wall', sg.x, sg.z, true, sg.g, o.tier); }
+      ins.forEach((k, i) => { const a = g0 + (i ? -1 : 1) * Math.PI * 0.56; o.towers.push(createBuilding(1, k, o.x + Math.sin(a) * 9.5, o.z + Math.cos(a) * 9.5, true, a, o.tier)); });   // artillery inside, on the flanks
       const w = WELLS.find(w => Math.hypot(w.x - o.x, w.z - o.z) < 14); if (w) createBuilding(1, 'generator', w.x, w.z, true, null, o.tier);
     }
     fortDecor(o);

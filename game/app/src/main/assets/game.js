@@ -562,6 +562,7 @@ const WP = {
   ihowitzer: { name: 'Obuzier incendiar', dmg: 45, rof: 6, range: 38, cost: 160, kind: 'mortar', splash: 4.6, fire: 20, art: 'how' },
   chowitzer: { name: 'Obuzier cu azot lichid', dmg: 40, rof: 6.5, range: 38, cost: 170, kind: 'mortar', splash: 5, freeze: 60, art: 'how' },
   rhowitzer: { name: 'Obuzier rapid', dmg: 55, rof: 2.6, range: 38, cost: 190, kind: 'mortar', splash: 4.2, art: 'how' },
+  ahowitzer: { name: 'Obuzier cu antimaterie', dmg: 160, rof: 14, range: 44, cost: 420, kind: 'mortar', splash: 6, vortex: 20, art: 'how' },
   hhowitzer: { name: 'Obuzier greu', dmg: 140, rof: 8, range: 50, cost: 240, kind: 'mortar', splash: 6.5, art: 'how', big: 1 },
   plasma: { name: 'Lansator plasmă', dmg: 90, rof: 6, range: 36, cost: 260, kind: 'mortar', splash: 6, fire: 25, plasma: 1, art: 'plasma' },
   ballistic: { name: 'Rachetă balistică', dmg: 220, rof: 12, range: 60, cost: 320, kind: 'salvo', splash: 7.5, n: 1, big: 1, art: 'salvo' },
@@ -580,6 +581,7 @@ const WP = {
   bomb: { name: 'Bombe aeriene', dmg: 150, rof: 0.45, range: 5, cost: 45, kind: 'bomb', splash: 4.5 },
   fbomb: { name: 'Bombe incendiare', dmg: 70, rof: 0.45, range: 5, cost: 60, kind: 'bomb', splash: 5.5, fire: 30 },
   cbomb: { name: 'Bombe criogenice', dmg: 45, rof: 0.45, range: 5, cost: 70, kind: 'bomb', splash: 6, freeze: 60 },
+  abomb: { name: 'Bombă cu antimaterie', dmg: 160, rof: 0.6, range: 5, cost: 180, kind: 'bomb', splash: 6, vortex: 20 },
   hbomb: { name: 'Bombă grea', dmg: 420, rof: 0.6, range: 5, cost: 90, kind: 'bomb', splash: 6.5, big: true },
   rail: { name: 'Tun electromagnetic', dmg: 95, rof: 3.0, range: 20, cost: 150, kind: 'shell', fam: 'cannon', look: 'cannon' },
   gatling: { name: 'Mitralieră rotativă', dmg: 6, rof: 0.07, range: 12, cost: 60, kind: 'mg', fam: 'mg', look: 'mg' },
@@ -623,6 +625,7 @@ const BD = {
   pwall: { name: 'Zid beton', icon: '', hp: 1400, cost: 40, size: 5, time: 10, h: 3, r: 2.7, req: 'traps' },
   repairbay: { name: 'Atelier reparații', icon: '', hp: 800, cost: 160, size: 5.5, time: 24, h: 4, req: 'repair' },
   launchpad: { name: 'Rampă de lansare orbitală', short: 'Rampă orbitală', icon: '', hp: 1800, cost: 600, size: 7, time: 40, h: 1, req: 'launch' },
+  zenit: { name: 'Stație orbitală „Zenit”', short: 'Stația Zenit', icon: '', hp: 2400, cost: 800, size: 7, time: 55, h: 8, req: 'lance' },
   silo: { name: 'Siloz rachetă balistică', short: 'Siloz', icon: '', hp: 3200, cost: 900, size: 8, time: 60, h: 0.8, req: 'icbm' },
   airfactory: { name: 'Fabrică de aeronave', short: 'Fabr. aeronave', icon: '', hp: 1000, cost: 280, size: 8, time: 40, h: 5, req: 'drone' },
   cybfactory: { name: 'Fabrică de cyborgi', short: 'Fabr. cyborgi', icon: '', hp: 900, cost: 180, size: 6, time: 30, h: 4.5, req: 'cyborg' },
@@ -655,12 +658,12 @@ const DCLASS = {
   fort: { name: 'Fortăreață', hp: 5200, cost: 560, size: 8, time: 70, h: 6, ty: 5.6, ts: 1.9, rb: 6, dm: 3.6, req: 'fortress', wps: ['cannon', 'rockets', 'laser'] },
   aa: { name: 'Antiaeriană (PVO)', hp: 900, cost: 100, size: 4.6, time: 20, h: 1.5, ty: 0.58, ts: 1.2, rb: 2, dm: 1.3, req: null, wps: ['aamg', 'aacannon', 'sam', 'aalaser'] },
   wgun: { name: 'Zid', hp: 1300, cost: 150, size: 5, time: 26, h: 4.2, ty: 4.3, ts: 1.05, rb: 3, dm: 1.5, req: '_enemy', wps: ['mg', 'cannon', 'flame', 'rockets', 'laser'] },
-  pit: { name: 'Amplasament', hp: 700, cost: 80, size: 4.6, time: 18, h: 1.5, ty: 0.58, ts: 1.1, rb: 0, dm: 1.4, req: null, wps: ['mortar', 'imortar', 'empmortar', 'salvo', 'howitzer', 'ihowitzer', 'chowitzer', 'rhowitzer', 'hhowitzer', 'plasma', 'ballistic', 'rbattery', 'smissile', 'omissile'] },
+  pit: { name: 'Amplasament', hp: 700, cost: 80, size: 4.6, time: 18, h: 1.5, ty: 0.58, ts: 1.1, rb: 0, dm: 1.4, req: null, wps: ['mortar', 'imortar', 'empmortar', 'salvo', 'howitzer', 'ihowitzer', 'chowitzer', 'ahowitzer', 'rhowitzer', 'hhowitzer', 'plasma', 'ballistic', 'rbattery', 'smissile', 'omissile'] },
 };
-const IMP_SND = { mortar: 'imp_mortar', rmortar: 'imp_mortar', imortar: 'imp_inc', ihowitzer: 'imp_inc', chowitzer: 'imp_how', empmortar: 'imp_salvo', salvo: 'imp_salvo', howitzer: 'imp_how', rhowitzer: 'imp_how', hhowitzer: 'imp_hhow', ballistic: 'imp_hhow', plasma: 'imp_plasma', rbattery: 'imp_salvo', smissile: 'imp_rocket', omissile: 'imp_hhow' };
-const ART_SND = { mortar: 'art_mortar', imortar: 'art_inc', empmortar: 'art_emp', rmortar: 'art_rmortar', salvo: 'art_salvo', howitzer: 'art_how', ihowitzer: 'art_inc', chowitzer: 'art_how', rhowitzer: 'art_rhow', hhowitzer: 'art_hhow', plasma: 'art_plasma', ballistic: 'art_ball', rbattery: 'art_salvo', smissile: 'art_salvo', omissile: 'art_ball' };
-const ART_W = ['mortar', 'imortar', 'empmortar', 'salvo', 'howitzer', 'ihowitzer', 'chowitzer', 'rhowitzer', 'hhowitzer', 'plasma', 'ballistic'];
-const WSHORT = { aamg: 'mitralieră AA', aacannon: 'tun AA', sam: 'rachete sol-aer', aalaser: 'laser AA', mg: 'mitralieră', cannon: 'tun', flame: 'flăcări', rockets: 'rachete', viper: 'rachete Viperă', rbattery: 'baterie Tunet', smissile: 'rachete Săgeată', omissile: 'rachetă Orizont', laser: 'laser', mortar: 'mortier', imortar: 'mortier incendiar', empmortar: 'mortier IEM', salvo: 'salve', howitzer: 'obuzier', ihowitzer: 'obuzier incendiar', chowitzer: 'obuzier cu azot', cbomb: 'bombe criogenice', rhowitzer: 'obuzier rapid', hhowitzer: 'obuzier greu', plasma: 'plasmă', ballistic: 'rachetă balistică' };
+const IMP_SND = { mortar: 'imp_mortar', rmortar: 'imp_mortar', imortar: 'imp_inc', ihowitzer: 'imp_inc', chowitzer: 'imp_how', ahowitzer: 'imp_how', empmortar: 'imp_salvo', salvo: 'imp_salvo', howitzer: 'imp_how', rhowitzer: 'imp_how', hhowitzer: 'imp_hhow', ballistic: 'imp_hhow', plasma: 'imp_plasma', rbattery: 'imp_salvo', smissile: 'imp_rocket', omissile: 'imp_hhow' };
+const ART_SND = { mortar: 'art_mortar', imortar: 'art_inc', empmortar: 'art_emp', rmortar: 'art_rmortar', salvo: 'art_salvo', howitzer: 'art_how', ihowitzer: 'art_inc', chowitzer: 'art_how', ahowitzer: 'art_plasma', rhowitzer: 'art_rhow', hhowitzer: 'art_hhow', plasma: 'art_plasma', ballistic: 'art_ball', rbattery: 'art_salvo', smissile: 'art_salvo', omissile: 'art_ball' };
+const ART_W = ['mortar', 'imortar', 'empmortar', 'salvo', 'howitzer', 'ihowitzer', 'chowitzer', 'ahowitzer', 'rhowitzer', 'hhowitzer', 'plasma', 'ballistic'];
+const WSHORT = { aamg: 'mitralieră AA', aacannon: 'tun AA', sam: 'rachete sol-aer', aalaser: 'laser AA', mg: 'mitralieră', cannon: 'tun', flame: 'flăcări', rockets: 'rachete', viper: 'rachete Viperă', rbattery: 'baterie Tunet', smissile: 'rachete Săgeată', omissile: 'rachetă Orizont', laser: 'laser', mortar: 'mortier', imortar: 'mortier incendiar', empmortar: 'mortier IEM', salvo: 'salve', howitzer: 'obuzier', ihowitzer: 'obuzier incendiar', chowitzer: 'obuzier cu azot', ahowitzer: 'obuzier antimaterie', cbomb: 'bombe criogenice', abomb: 'bombă antimaterie', rhowitzer: 'obuzier rapid', hhowitzer: 'obuzier greu', plasma: 'plasmă', ballistic: 'rachetă balistică' };
 for (const [ck, c] of Object.entries(DCLASS)) for (const w of c.wps) BD['d_' + ck + '_' + w] = { short: WSHORT[w][0].toUpperCase() + WSHORT[w].slice(1), name: `${c.name} ${WSHORT[w]}`, icon: '', hp: c.hp, cost: c.cost + (WP[w].site ? Math.round(WP[w].cost * 0.8) : 0), size: c.size, time: c.time, h: c.h, tw: w, cls: ck, req: c.req, ty: c.ty, ts: c.ts, rb: c.rb, dm: c.dm };
 // enemy technology tiers: 0 = outer ring (weak) … 3 = citadel (latest technology)
 const TIERS = [
@@ -694,6 +697,7 @@ const RS = [
   { id: 'bomb', name: 'Bombe aeriene', cost: 200, time: 38, req: ['vtol', 'mortar'] },
   { id: 'fbomb', name: 'Bombe incendiare', cost: 240, time: 42, req: ['bomb', 'flame'] },
   { id: 'cbomb', name: 'Bombe criogenice', cost: 280, time: 46, req: ['bomb', 'cryo'] },
+  { id: 'abomb', name: 'Bombă cu antimaterie', cost: 540, time: 80, req: ['hbomb', 'plasma'] },
   { id: 'hbomb', name: 'Bombă grea', cost: 320, time: 55, req: ['bomb', 'heavy'] },
   { id: 'bunker', name: 'Buncăre', cost: 110, time: 24, req: [] },
   { id: 'hardpoint', name: 'Fortificații', cost: 200, time: 36, req: ['bunker', 'armor'] },
@@ -708,6 +712,7 @@ const RS = [
   { id: 'rhowitzer', name: 'Obuzier rapid', cost: 280, time: 48, req: ['howitzer', 'prod'] },
   { id: 'hhowitzer', name: 'Obuzier greu', cost: 330, time: 55, req: ['rhowitzer', 'titan'] },
   { id: 'plasma', name: 'Lansator plasmă', cost: 380, time: 60, req: ['howitzer', 'laser'] },
+  { id: 'ahowitzer', name: 'Obuzier cu antimaterie', cost: 520, time: 80, req: ['plasma', 'hhowitzer'] },
   { id: 'ballistic', name: 'Rachetă balistică', cost: 420, time: 65, req: ['salvo', 'hhowitzer'] },
   { id: 'flame', name: 'Aruncător de flăcări', cost: 120, time: 26, req: [] },
   { id: 'laser', name: 'Laser de luptă', cost: 240, time: 45, req: ['rockets'] },
@@ -727,10 +732,10 @@ const BRANCHES = [
   { name: 'Mobilitate', ids: ['halftrack', 'tracks', 'hover', 'engine'] },
   { name: 'Corp și blindaj', ids: ['scout', 'medium', 'assault', 'heavy', 'armor', 'titan', 'nova'] },
   { name: 'Armament', ids: ['cannon', 'flame', 'rockets', 'viper', 'laser'] },
-  { name: 'Artilerie', ids: ['rbattery', 'smissile', 'omissile', 'icbm', 'mortar', 'imortar', 'empmortar', 'salvo', 'howitzer', 'ihowitzer', 'chowitzer', 'rhowitzer', 'hhowitzer', 'plasma', 'ballistic'] },
+  { name: 'Artilerie', ids: ['rbattery', 'smissile', 'omissile', 'icbm', 'mortar', 'imortar', 'empmortar', 'salvo', 'howitzer', 'ihowitzer', 'chowitzer', 'ahowitzer', 'rhowitzer', 'hhowitzer', 'plasma', 'ballistic'] },
   { name: 'Sprijin', ids: ['radar', 'radar2', 'repair', 'repair2'] },
   { name: 'Apărare', ids: ['traps', 'tower2', 'bunker', 'hardpoint', 'fortress'] },
-  { name: 'Aviație și cyborgi', ids: ['cyborg', 'hcyborg', 'drone', 'vtol', 'bomb', 'fbomb', 'cbomb', 'hbomb'] },
+  { name: 'Aviație și cyborgi', ids: ['cyborg', 'hcyborg', 'drone', 'vtol', 'bomb', 'fbomb', 'cbomb', 'abomb', 'hbomb'] },
   { name: 'Industrie', ids: ['prod'] },
 ];
 // ---- upgrade lines Mk I-III (generated) ----
@@ -763,7 +768,7 @@ const TL_DEPTH = [0, 2, 4, 99], TL_ENERGY = [500, 1000, 1600, 2500], TL_NAME = [
 const RS_DEPTH = {}; { const dep = id => { if (RS_DEPTH[id]) return RS_DEPTH[id]; const r = RS.find(x => x.id === id); return RS_DEPTH[id] = 1 + Math.max(0, ...(r ? r.req : []).map(dep)); }; RS.forEach(r => dep(r.id)); }
 // ---- paid research packs (Google Play one-time purchases, about 2 $ each) ----
 const PACKS = {
-  pack_air: { name: 'Aviație avansată', ids: ['vtol', 'bomb', 'fbomb', 'cbomb', 'hbomb'] },
+  pack_air: { name: 'Aviație avansată', ids: ['vtol', 'bomb', 'fbomb', 'cbomb', 'abomb', 'hbomb'] },
   pack_artillery: { name: 'Artilerie cu bătaie lungă', ids: ['hhowitzer', 'plasma', 'ballistic'] },
   pack_missiles: { name: 'Rachete cu bătaie lungă', ids: ['smissile', 'omissile', 'icbm'] },
 };
@@ -808,6 +813,7 @@ const RICON = {
   vtol: SV(`<path d="M24 4l4 12 16 10v4l-16-4-1 10 6 5v3l-9-3-9 3v-3l6-5-1-10-16 4v-4l16-10z" fill="#71804e" stroke="#c9b48a" stroke-width="2"/><rect x="21" y="10" width="6" height="6" rx="2" fill="#3f9fe0"/><path d="M16 46l2-6M32 46l-2-6" stroke="#f0b44a" stroke-width="3"/>`),
   fbomb: SV(`<path d="M24 46c-9 0-13-6-11-12 2 3 4 3 5 1-1-5 2-9 6-11-1 4 2 6 4 7 1-2 1-4 0-6 5 3 8 8 7 13 0 5-4 8-11 8z" fill="#e0602a" stroke="#f0b44a" stroke-width="1.5"/><ellipse cx="24" cy="14" rx="6" ry="10" fill="#a83a26" stroke="#c9b48a" stroke-width="2"/><rect x="18" y="10" width="12" height="3" fill="#f0b44a"/>`),
   cbomb: SV(`<path d="M24 46c-9 0-13-6-11-12 2 3 4 3 5 1-1-5 2-9 6-11-1 4 2 6 4 7 1-2 1-4 0-6 5 3 8 8 7 13 0 5-4 8-11 8z" fill="#7fd6ff" stroke="#eaffff" stroke-width="1.5"/><ellipse cx="24" cy="14" rx="6" ry="10" fill="#3f8fd0" stroke="#c9b48a" stroke-width="2"/><rect x="18" y="10" width="12" height="3" fill="#eaffff"/>`),
+  abomb: SV(`<ellipse cx="24" cy="15" rx="7" ry="11" fill="#5a3a86" stroke="#c9b48a" stroke-width="2"/><rect x="17" y="12" width="14" height="3" fill="#e0c0ff"/><circle cx="24" cy="36" r="9" fill="none" stroke="#b060ff" stroke-width="3" stroke-dasharray="11 5"/><circle cx="24" cy="36" r="4" fill="#120820" stroke="#e0c0ff"/>`),
   hbomb: SV(`<ellipse cx="24" cy="22" rx="11" ry="16" fill="#2e3236" stroke="#c9b48a" stroke-width="2"/><path d="M24 38v7M15 45l9-7 9 7" stroke="#c9b48a" stroke-width="3"/><rect x="13" y="14" width="22" height="4" fill="#e0402a"/><rect x="13" y="24" width="22" height="2" fill="#f0b44a"/>`),
   bomb: SV(`<ellipse cx="24" cy="22" rx="8" ry="14" fill="#3d432f" stroke="#c9b48a" stroke-width="2"/><path d="M24 36v8M17 42l7-6 7 6" stroke="#c9b48a" stroke-width="2.5"/><rect x="16" y="16" width="16" height="3" fill="#f0b44a"/><path d="M24 2v4" stroke="#e0402a" stroke-width="3"/>`),
   halftrack: SV(`<rect x="10" y="14" width="30" height="9" rx="4" fill="#71804e" stroke="#c9b48a" stroke-width="2"/><circle cx="12" cy="32" r="7" fill="#2a2823" stroke="#c9b48a" stroke-width="2"/><circle cx="12" cy="32" r="2.5" fill="#3f9fe0"/><rect x="22" y="24" width="22" height="14" rx="7" fill="#2a2823" stroke="#c9b48a" stroke-width="2"/><circle cx="29" cy="31" r="3.5" fill="#6b6658"/><circle cx="37" cy="31" r="3.5" fill="#6b6658"/>`),
@@ -838,6 +844,7 @@ const RICON = {
   ihowitzer: SV(`<path d="M6 40l8-10h20l8 10z" fill="#3d432f"/><path d="M16 30l24-18" stroke="#3a3a36" stroke-width="5"/><path d="M18 31l12-9" stroke="#b8432c" stroke-width="7"/><path d="M38 8c3-5 6-1 8-5 0 5-2 6 0 9-3-1-5 1-8-1z" fill="#ff8a2a"/>`),
   chowitzer: SV(`<path d="M6 40l8-10h20l8 10z" fill="#3d432f"/><path d="M16 30l24-18" stroke="#3a3a36" stroke-width="5"/><path d="M18 31l12-9" stroke="#5fa8d8" stroke-width="7"/><path d="M38 8c3-5 6-1 8-5 0 5-2 6 0 9-3-1-5 1-8-1z" fill="#bfeaff"/>`),
   rhowitzer: SV(`<path d="M6 40l8-10h20l8 10z" fill="#3d432f"/><path d="M14 28l24-18M18 32l24-18" stroke="#3a3a36" stroke-width="4"/><path d="M18 31l10-7" stroke="#71804e" stroke-width="8"/><path d="M40 6l5-2M44 12l4-1" stroke="#ffcf5a" stroke-width="2"/>`),
+  ahowitzer: SV(`<path d="M6 40l8-10h20l8 10z" fill="#3d432f"/><path d="M16 30l20-15" stroke="#2e2a38" stroke-width="7"/><path d="M20 27l4-3M26 23l4-3" stroke="#b060ff" stroke-width="4"/><circle cx="39" cy="11" r="7" fill="none" stroke="#b060ff" stroke-width="2.5" stroke-dasharray="9 4"/><circle cx="39" cy="11" r="3.4" fill="#120820" stroke="#e0c0ff"/>`),
   hhowitzer: SV(`<path d="M3 42l8-12h26l8 12z" fill="#3d432f"/><path d="M14 30l30-22" stroke="#2e2e2a" stroke-width="7"/><path d="M16 32l14-10" stroke="#50565e" stroke-width="10"/><text x="10" y="18" font-size="9" fill="#f0b44a" font-family="sans-serif" font-weight="bold">XL</text>`),
   plasma: SV(`<path d="M6 40l8-10h20l8 10z" fill="#3d432f"/><path d="M16 30l22-16" stroke="#3a3a40" stroke-width="7"/><path d="M20 27l4-3M26 23l4-3M32 19l4-3" stroke="#60ff90" stroke-width="3"/><circle cx="41" cy="11" r="5" fill="#9affb8" stroke="#2eaa4a" stroke-width="2"/>`),
   rbattery: SV(`<rect x="6" y="34" width="36" height="7" rx="2" fill="#3d432f"/><g transform="rotate(-28 24 26)"><rect x="5" y="16" width="12" height="14" fill="#7b7f82" stroke="#c9b48a" stroke-width="1.2"/><rect x="18" y="16" width="12" height="14" fill="#7b7f82" stroke="#c9b48a" stroke-width="1.2"/><rect x="31" y="16" width="12" height="14" fill="#7b7f82" stroke="#c9b48a" stroke-width="1.2"/><g fill="#111"><circle cx="9" cy="20" r="1.5"/><circle cx="13" cy="20" r="1.5"/><circle cx="9" cy="26" r="1.5"/><circle cx="13" cy="26" r="1.5"/><circle cx="22" cy="20" r="1.5"/><circle cx="26" cy="20" r="1.5"/><circle cx="22" cy="26" r="1.5"/><circle cx="26" cy="26" r="1.5"/><circle cx="35" cy="20" r="1.5"/><circle cx="39" cy="20" r="1.5"/><circle cx="35" cy="26" r="1.5"/><circle cx="39" cy="26" r="1.5"/></g></g><path d="M8 34h32" stroke="#e0b020" stroke-width="3" stroke-dasharray="3 3"/>`),
@@ -899,13 +906,13 @@ for (const k in BD) if (BD[k].cls) BD[k].cost = DCLASS[BD[k].cls].cost + WP[BD[k
 for (const k in WP) WP[k].id = k;
 // new technologies: 3D pictures rendered from their models (assets/ricons)
 for (const id of NEWT) RICON[id] = '<img class="ric r3d" alt="" src="ricons/' + id + '.webp">';
-for (const [k, r] of [['aatower', 'aa'], ['rwall', 'rwall'], ['jammer', 'jam'], ['mine', 'mines'], ['minefield', 'minefield'], ['gate', 'gate'], ['domeart', 'domeart'], ['cybunker', 'cybunker'], ['twintower', 'twinmg'], ['biggen', 'biggen'], ['depot', 'depot'], ['modfab', 'modfab'], ['earthfab', 'earthfab'], ['rockfab', 'rockfab'], ['hangar', 'hangar'], ['hospital', 'hospital'], ['launchpad', 'launch']]) UIC[k] = RICON[r].replace('class="ric r3d"', 'class="ui r3d"');
+for (const [k, r] of [['aatower', 'aa'], ['rwall', 'rwall'], ['jammer', 'jam'], ['mine', 'mines'], ['minefield', 'minefield'], ['gate', 'gate'], ['domeart', 'domeart'], ['cybunker', 'cybunker'], ['twintower', 'twinmg'], ['biggen', 'biggen'], ['depot', 'depot'], ['modfab', 'modfab'], ['earthfab', 'earthfab'], ['rockfab', 'rockfab'], ['hangar', 'hangar'], ['hospital', 'hospital'], ['launchpad', 'launch'], ['zenit', 'lance']]) UIC[k] = RICON[r].replace('class="ric r3d"', 'class="ui r3d"');
 // air & cyborg rules
 const FACT_TYPES = new Set(['factory', 'airfactory', 'cybfactory', 'modfab', 'earthfab', 'rockfab']);
 const FT_ALIAS = { modfab: 'factory', earthfab: 'factory', rockfab: 'factory' }, FT = t => FT_ALIAS[t] || t;
-const CYB_WP = ['mg', 'cannon', 'flame', 'rockets', 'laser'], DRONE_WP = ['mg', 'rockets', 'laser'], VTOL_WP = ['mg', 'cannon', 'rockets', 'viper', 'laser', 'bomb', 'fbomb', 'cbomb', 'hbomb'];
+const CYB_WP = ['mg', 'cannon', 'flame', 'rockets', 'laser'], DRONE_WP = ['mg', 'rockets', 'laser'], VTOL_WP = ['mg', 'cannon', 'rockets', 'viper', 'laser', 'bomb', 'fbomb', 'cbomb', 'abomb', 'hbomb'];
 CYB_WP.push('sniper'); DRONE_WP.push('kamikaze');
-const VAMMO = { mg: 10, cannon: 4, rockets: 4, viper: 2, laser: 6, bomb: 2, fbomb: 2, cbomb: 2, hbomb: 1 }; // VTOL attack runs before it must return to a rearming pad
+const VAMMO = { mg: 10, cannon: 4, rockets: 4, viper: 2, laser: 6, bomb: 2, fbomb: 2, cbomb: 2, abomb: 1, hbomb: 1 }; // VTOL attack runs before it must return to a rearming pad
 const VTOL_ALT = 11, DRONE_ALT = 5.5;
 const facFor = d => d.pr === 'legs' ? 'cybfactory' : PR[d.pr] && PR[d.pr].air ? 'airfactory' : 'factory';
 function validDesign(d) { const c = CH[d.ch], p = PR[d.pr]; if (!c || !p || !WP[d.wp]) return false;
@@ -984,7 +991,7 @@ function unitGeo(d, team) {
   const hu = CH[d.ch].hue; const tn = (c, k) => new THREE.Color(c).lerp(new THREE.Color(hu), 0.65).multiplyScalar(k).getHex(); const tk = hu ? 1 : 1;
   const T = CH[d.ch].gold ? { ...TEAMC[team], body: 0xd4a832, dark: 0x5e4c1c } : hu ? { ...TEAMC[team], body: tn(TEAMC[team].body, 1), dark: tn(TEAMC[team].dark, 0.55) } : TEAMC[team], s = CH[d.ch].size, B = new Builder(), tb = new Builder(); B.uvScale = tb.uvScale = 1.1;
   if (d.pr === 'rotor' || d.pr === 'legs') return geoCache[key] = smallUnitGeo(d, T, s, B, tb);
-  const VT = d.pr === 'vtol'; const HULL_L = { omissile: 3.9, ballistic: 3.3, hhowitzer: 3.3, rbattery: 3.1, salvo: 3.0, smissile: 2.9, howitzer: 2.9, ihowitzer: 2.9, chowitzer: 2.9, rhowitzer: 2.9, plasma: 2.8 }; const L = (VT ? 3.5 : d.pr === 'wheels' || d.pr === 'tracks' || d.pr === 'halftrack' || d.pr === 'hover' ? (HULL_L[d.wp] || 2.4) : 2.4) * s * (d.pr === 'hover' ? 1.2 : 1), W = (VT ? 1.0 : 1.65) * s, H = (d.pr === 'tracks' || d.pr === 'halftrack' ? 0.6 : 0.72) * s; const PI2 = Math.PI / 2;
+  const VT = d.pr === 'vtol'; const HULL_L = { omissile: 3.9, ballistic: 3.3, hhowitzer: 3.3, rbattery: 3.1, salvo: 3.0, smissile: 2.9, howitzer: 2.9, ihowitzer: 2.9, chowitzer: 2.9, ahowitzer: 2.9, rhowitzer: 2.9, plasma: 2.8 }; const L = (VT ? 3.5 : d.pr === 'wheels' || d.pr === 'tracks' || d.pr === 'halftrack' || d.pr === 'hover' ? (HULL_L[d.wp] || 2.4) : 2.4) * s * (d.pr === 'hover' ? 1.2 : 1), W = (VT ? 1.0 : 1.65) * s, H = (d.pr === 'tracks' || d.pr === 'halftrack' ? 0.6 : 0.72) * s; const PI2 = Math.PI / 2;
   let by, msl = null;
   B.mute = d.only === 'ch' || d.only === 'wp';   // designer icons: 'ch' = body alone, 'pr' = running gear alone, 'wp' = weapon alone
   const wheel = (r, wd, x, y, z, sx) => { // chunky off-road tyre: tread rings, deep rim, coloured hub
@@ -1092,7 +1099,7 @@ function unitGeo(d, team) {
   for (const sx of [-1, 1]) B.box(0.1 * s, 0.06 * s, 0.03 * s, sx * W * 0.38, by + H * 0.1, -L * 0.5, 0xff3020); // tail lights
   const top = by + H / 2 + 0.05;
   if (WP[d.wp].kind === 'bomb') { // bombs hung under the belly on a pylon
-    const w = WP[d.wp], by2 = -H - 0.3 * s, n = w.big ? 1 : 3, r = (w.big ? 0.32 : 0.17) * s, len = (w.big ? 1.9 : 0.95) * s, col = w.fire ? 0xa83a26 : w.freeze ? 0x5fa8d8 : w.big ? 0x2e3236 : 0x3d432f;
+    const w = WP[d.wp], by2 = -H - 0.3 * s, n = w.big ? 1 : 3, r = (w.big ? 0.32 : 0.17) * s, len = (w.big ? 1.9 : 0.95) * s, col = w.fire ? 0xa83a26 : w.freeze ? 0x5fa8d8 : w.vortex ? 0x5a3a86 : w.big ? 0x2e3236 : 0x3d432f;
     tb.box(W * 0.5, 0.12 * s, L * 0.5, 0, by2 + r + 0.08 * s, 0, T.dark);
     for (let i = 0; i < n; i++) { const x = n === 1 ? 0 : (i - 1) * 0.42 * s;
       tb.add(G.cyl16, r, len, r, x, by2, 0, col, Math.PI / 2, 0, 0); tb.add(G.sph, r, r, r * 1.6, x, by2, len / 2, col); tb.add(G.cone, r * 0.8, r * 1.6, r * 0.8, x, by2, -len / 2 - r * 0.7, col, -Math.PI / 2, 0, 0);
@@ -1156,7 +1163,7 @@ function unitGeo(d, team) {
       for (const ox of [-0.13, 0.13]) for (const oy of [-0.13, 0.13]) tb.add(G.cyl16, 0.1 * s, 0.04 * s, 0.1 * s, x + ox * s, fy + oy * s * Math.cos(a), fz + 0.03 * s - oy * s * Math.sin(a), 0x111111, PI2 - a, 0, 0);
     }
   } else if (WP[d.wp].art && d.wp !== 'mortar') {
-    const w = WP[d.wp], A = w.art; const tint = w.fire ? 0xb8432c : w.freeze ? 0xd8e6ee : w.emp ? 0x3f9fe0 : w.plasma ? 0x2eaa4a : T.body;
+    const w = WP[d.wp], A = w.art; const tint = w.fire ? 0xb8432c : w.freeze ? 0xd8e6ee : w.emp ? 0x3f9fe0 : w.plasma ? 0x2eaa4a : w.vortex ? 0x5a3a86 : T.body;
     if (A === 'mortar') {
       tb.add(G.cyl16, 0.55 * s, 0.12 * s, 0.55 * s, 0, 0.06 * s, 0, 0x5a564f); tb.add(G.cyl16, 0.57 * s, 0.05 * s, 0.57 * s, 0, 0.14 * s, 0, T.acc); tb.box(1.0 * s, 0.32 * s, 0.34 * s, 0, 0.3 * s, -0.5 * s, 0x6f7a52); tb.camo(1.0 * s, 0.34 * s, 0.34 * s, 0, 0.3 * s, -0.5 * s, 0, 4); for (const sx of [-1, 1]) { tb.box(0.3 * s, 0.3 * s, 0.7 * s, sx * 0.55 * s, 0.25 * s, -0.1 * s, 0x6f7a52); tb.camo(0.3 * s, 0.32 * s, 0.7 * s, sx * 0.55 * s, 0.25 * s, -0.1 * s, 0, 3); }
       tb.add(G.cyl16, 0.17 * s, 1.1 * s, 0.17 * s, 0, 0.6 * s, 0.2 * s, 0x34342e, 0.75, 0, 0); for (let k = 0; k < 2; k++) tb.add(G.cyl16, 0.2 * s, 0.08 * s, 0.2 * s, 0, (0.45 + k * 0.3) * s, (0.08 + k * 0.28) * s, tint, 0.75, 0, 0);
@@ -1256,6 +1263,7 @@ function unitGeo(d, team) {
         { const [x, y, z] = along(0.6, o); tb.add(G.cyl16, rr * 1.45, L * 0.12, rr * 1.45, x, y, z, 0x3a3a36, R, 0, 0); }   // bore evacuator
         { const [x, y, z] = along(0.98, o); tb.box(rr * 3.2, rr * 2.2, L * 0.1, x, y, z, 0x262622, -ang, 0, 0); }          // muzzle brake
         { const [x, y, z] = along(0.98, o); for (const sx of [-1, 1]) tb.box(0.012 * s, rr * 1.6, L * 0.05, x + sx * rr * 1.62, y, z, 0x111111, -ang, 0, 0); } }
+      if (w.vortex) for (let k = 1; k <= 3; k++) { const [x, y, z] = along(k * 0.22, 0); tb.add(G.cyl16, rr * 1.9, 0.1 * s, rr * 1.9, x, y, z, 0xb060ff, R, 0, 0); }
       if (w.plasma) for (let k = 1; k <= 3; k++) { const [x, y, z] = along(k * 0.22, 0); tb.add(G.cyl16, rr * 1.8, 0.08 * s, rr * 1.8, x, y, z, 0x60ff90, R, 0, 0); }
       for (const sx of [-1, 1]) tb.box(0.12 * s, 0.26 * s, 0.5 * s, sx * 0.58 * s, 0.4 * s, -0.3 * s, 0x5a5a3a);                       // side stowage
       tb.box(0.8 * s, 0.22 * s, 0.25 * s, 0, 0.35 * s, -0.8 * s, 0x6a5a3a);
@@ -1662,6 +1670,15 @@ function bldGeo(type, team) {
       B.add(G.cyl16, 0.4, 2.2, 0.4, 2.2, 4.8, -2.0, 0x55524b); B.add(G.cyl16, 0.48, 0.2, 0.48, 2.2, 5.9, -2.0, T.acc);
       B.box(0.6, 0.6, 0.6, -1.4, 4.4, -1.4, 0x3a3833); for (let k = 0; k < 3; k++) B.box(0.05, 0.5, 0.55, -1.65 + k * 0.25, 4.5, -1.4, 0x22201d);
       break; }
+    case 'zenit': { // energy station: round plinth, six storage cells in a ring, tapering emitter spire with focusing rings
+      B.add(G.cyl16, 3.7, 0.7, 3.7, 0, -0.1, 0, conc); B.add(G.cyl16, 3.45, 0.1, 3.45, 0, 0.28, 0, conc2); B.add(G.cyl16, 2.0, 0.5, 2.0, 0, 0.5, 0, 0x4a4d50);
+      for (let k = 0; k < 6; k++) { const a = k / 6 * TAU, x = Math.sin(a) * 2.7, z = Math.cos(a) * 2.7; B.add(G.cyl16, 0.62, 0.35, 0.62, x, 0.45, z, 0x3a3d40); B.add(G.cyl16, 0.5, 0.3, 0.5, x, 2.55, z, 0x3a3d40); B.add(G.cyl16, 0.3, 0.25, 0.3, x, 2.8, z, T.acc); B.box(0.16, 0.16, 1.7, x * 0.62, 2.55, z * 0.62, 0x6a6e72, 0, a, 0); B.box(0.34, 0.12, 1.2, x * 0.6, 0.38, z * 0.6, 0x222426, 0, a, 0); }
+      B.add(G.cyl16, 1.25, 1.6, 1.25, 0, 1.4, 0, T.body); B.add(G.cyl16, 1.3, 0.16, 1.3, 0, 2.1, 0, T.acc); B.add(G.cyl16, 0.95, 1.5, 0.95, 0, 2.9, 0, 0x5b6064); B.add(G.cyl16, 0.68, 2.0, 0.68, 0, 4.5, 0, 0x4a4d50); B.add(G.cyl16, 0.45, 2.2, 0.45, 0, 6.4, 0, 0x3a3d40);
+      for (const [y, r] of [[3.8, 1.25], [5.1, 1.05], [6.3, 0.88], [7.3, 0.72]]) { B.add(G.cyl16, r, 0.14, r, 0, y, 0, 0x8d9398); B.add(G.cyl16, r * 0.86, 0.18, r * 0.86, 0, y, 0, 0x2a2d30); }
+      for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + 0.5; B.box(0.14, 4.2, 0.14, Math.sin(a) * 0.95, 5.3, Math.cos(a) * 0.95, 0x7b8085); }
+      B.add(G.cyl16, 0.6, 0.5, 0.6, 0, 7.75, 0, 0x55595d);
+      B.box(1.2, 1.0, 0.9, 0, 0.7, 3.3, T.body); B.box(0.7, 0.3, 0.06, 0, 0.85, 3.77, 0x3fb0ff);
+      break; }
     case 'launchpad': { // orbital launch pad: concrete apron, flame trench, steel launch ring, service gantry with arms, fuel tanks
       B.box(7.6, 0.6, 7.6, 0, -0.15, 0, conc); B.box(7.2, 0.06, 7.2, 0, 0.17, 0, conc2);
       B.box(1.6, 0.08, 7.4, 0, 0.2, 0, 0x151515); B.add(G.cyl16, 1.6, 0.35, 1.6, 0, 0.35, 0, 0x5a5a56); B.add(G.cyl16, 1.25, 0.37, 1.25, 0, 0.36, 0, 0x1a1a1a);
@@ -1818,6 +1835,8 @@ function createBuilding(team, type, x, z, complete, rotOverride, tier, pal) {
   const def = BD[type]; const m = makeBldMesh(type, pal);
   const y = (type === 'pump' || type === 'generator') ? heightAt(x, z) : bldY(x, z, def.size); m.grp.position.set(x, y, z);
   const rot = rotOverride !== undefined && rotOverride !== null ? rotOverride : Math.round(Math.atan2(-x, -z) / (Math.PI / 2)) * (Math.PI / 2); m.grp.rotation.y = rot;
+  if (type === 'zenit') { const mk = (g, x, y, z) => { const c = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x45d0ff, toneMapped: false })); c.position.set(x, y, z); m.grp.add(c); return c; };   // glowing cells show how full the station is
+    const cg = new THREE.CylinderGeometry(0.44, 0.44, 1.8, 14); m.grp.userData.cells = [0, 1, 2, 3, 4, 5].map(k => { const c = mk(cg, Math.sin(k / 6 * TAU) * 2.7, 1.5, Math.cos(k / 6 * TAU) * 2.7); c.visible = false; return c; }); mk(new THREE.SphereGeometry(0.42, 16, 12), 0, 8.15, 0); }
   if (type === 'launchpad') { const rk = rocketMesh(); rk.scale.setScalar(1.4); rk.position.y = 0.55; m.grp.add(rk); m.grp.userData.rk = rk; }   // the carrier rocket stands on the pad until launch
   scene.add(m.grp);
   const maxHp = Math.round(def.hp * TEAMS[team].shpMul * (tier !== undefined ? TIERS[tier].hp : 1));
@@ -1850,6 +1869,7 @@ const FXT = {
   gunflash: { life: 0.22, s0: 3.4, s1: 1.6, a: 1, color: 0xffffff, v: 0, vy: 0.4, tex: 'ball' },
   muzzle: { life: 0.06, s0: 0.7, s1: 1.1, a: 1, color: 0xfff3c0, v: 0, vy: 0 },
   snow: { life: 5, s0: 0.35, s1: 0.3, a: 0.9, color: 0xffffff, v: 0.6, vy: -5, wind: 0.8 },
+  anti: { life: 0.5, s0: 0.9, s1: 0.15, a: 1, color: 0xb060ff, v: 0.3, vy: 0.2 },
   frost: { life: 0.9, s0: 0.55, s1: 0.12, a: 1, color: 0xbdf0ff, v: 1.1, vy: 1.4, g: 2.5 },
   iceshard: { life: 1.3, s0: 0.32, s1: 0.1, a: 1, color: 0xe4faff, v: 4.5, vy: 5.5, g: 11 },
   icemist: { life: 2.2, s0: 0.9, s1: 3, a: 0.45, color: 0xd8f2ff, v: 0.4, vy: 0.6, wind: 0.2 },
@@ -2037,6 +2057,7 @@ function tracer(x1, y1, z1, x2, y2, z2) { const t = tracers[trIdx = (trIdx + 1) 
   Object.assign(t, { x: x1, y: y1, z: z1, dx: (x2 - x1) / d, dy: (y2 - y1) / d, dz: (z2 - z1) / d, d, p: 0, L: Math.min(3, 0.6 + d * 0.3) }); t.m.lookAt(x2, y2, z2); t.m.position.set(x1, y1, z1); t.m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(t.dx, t.dy, t.dz)); t.m.scale.set(1, 1, 0.01); t.m.visible = true; }
 function updTracers(dt) { for (const t of tracers) { if (!t.m.visible) continue; t.p += 150 * dt; const head = Math.min(t.p, t.d), tail = Math.max(0, t.p - t.L); if (tail >= t.d) { t.m.visible = false; continue; }
   const mid = (head + tail) / 2; t.m.position.set(t.x + t.dx * mid, t.y + t.dy * mid, t.z + t.dz * mid); t.m.scale.set(1, 1, Math.max(0.05, head - tail)); } }
+const antiMat = new THREE.MeshBasicMaterial({ color: 0xc070ff, toneMapped: false });
 const plasmaMat = new THREE.MeshBasicMaterial({ color: 0x9affb8 });
 const shellGeo = new THREE.SphereGeometry(0.2, 6, 4), rocketGeo = new THREE.ConeGeometry(0.18, 1.0, 6).rotateX(Math.PI / 2);
 const artShellGeo = (() => { const B = new Builder(); B.add(G.cyl16, 0.16, 0.5, 0.16, 0, 0, 0, 0x1c1c1c); B.add(G.cone, 0.16, 0.32, 0.16, 0, 0.41, 0, 0x262626); B.add(G.cyl16, 0.17, 0.06, 0.17, 0, -0.12, 0, 0x6a5a3a); B.add(G.cyl16, 0.12, 0.1, 0.12, 0, -0.3, 0, 0x111111); const g = B.build(); g.rotateX(Math.PI / 2); return g; })();
@@ -2051,8 +2072,8 @@ function spawnProj(kind, src, tgt, dmg, splash, ox, oy, oz, w, realT, mlen, lift
     m = new THREE.Mesh(missileGeo(mk), matVC); m.add(new THREE.Mesh(mslExh, exhMat)); m.add(new THREE.Mesh(mslExhCore, exhCoreMat));
     m.scale.setScalar(mlen || ({ rocket: 1.5, viper: 2.3, seeker: 2.0, orizont: 4.5, ballistic: 3, salvo: 1.4 })[mk]); }
   else if (kind === 'shell') { m = new THREE.Mesh(artShellGeo, matVC); m.scale.setScalar(1.5); const g = new THREE.Mesh(shellGeo, shellMat); g.scale.setScalar(0.9); g.position.z = -0.45; m.add(g); }
-  else if (kind === 'mortar' && !(w && w.plasma)) { m = new THREE.Mesh(artShellGeo, matVC); m.scale.setScalar(w && w.big ? 0.9 : w && w.art === 'how' ? 0.7 : 0.6); }
-  else { m = new THREE.Mesh(shellGeo, w && w.plasma ? plasmaMat : shellMat); if (kind === 'mortar') m.scale.setScalar(w && w.big ? 0.9 : w && w.plasma ? 1.4 : 0.6); }
+  else if (kind === 'mortar' && !(w && (w.plasma || w.vortex))) { m = new THREE.Mesh(artShellGeo, matVC); m.scale.setScalar(w && w.big ? 0.9 : w && w.art === 'how' ? 0.7 : 0.6); }
+  else { m = new THREE.Mesh(shellGeo, w && w.vortex ? antiMat : w && w.plasma ? plasmaMat : shellMat); if (kind === 'mortar') m.scale.setScalar(w && w.big ? 0.9 : w && w.vortex ? 2 : w && w.plasma ? 1.4 : 0.6); }
   scene.add(m); if (lift) m.position.set(ox, oy, oz);
   const tx = tgt.x, tz = tgt.z, ty = tgt.y + (tgt.kind === 'bld' ? 1.5 : 0.8); const d = Math.hypot(tx - ox, tz - oz); const spd = (kind === 'shell' ? 26 : kind === 'mortar' ? 26 : 22) * (kind === 'mortar' ? Math.sqrt(RNG_A) : PROJ_SPD);
   // artillery firing at a close target it can see itself shoots flat and fast (direct fire), not in a high arc
@@ -2072,14 +2093,14 @@ function updProjs(dt) {
     if (p.tgt.alive) { p.tx = p.tgt.x; p.tz = p.tgt.z; p.ty = p.tgt.y + (p.tgt.kind === 'bld' ? 1.5 : 0.8); }
     const k = Math.min(1, p.lift ? Math.pow(p.t, 1.6) : p.t); const x = lerp(p.ox, p.tx, k), z = lerp(p.oz, p.tz, k), y = lerp(p.oy, p.ty, k) + Math.sin(k * Math.PI) * p.arc;
     const px = p.m.position.x, py = p.m.position.y, pz = p.m.position.z;
-    p.m.position.set(x, y, z); if (p.w && p.w.plasma && Math.random() < 0.5) fx('spark', x, y, z, 0.6); if (p.kind === 'rocket' || (p.w && p.w.kind === 'salvo')) { p.m.lookAt(x + (x - px), y + (y - py), z + (z - pz)); p.smokeT -= dt; if (p.smokeT <= 0) { const hv = p.w && (p.w.heavy || p.w.big); p.smokeT = 0.035; fx('trail', x, y, z, p.big ? 1.8 : hv ? 0.75 : 0.55); fx('fire', x, y, z, p.big ? 1.0 : hv ? 0.45 : 0.32); if (p.big && Math.random() < 0.3) fx('blacksmoke', x, y, z, 0.8); } }
+    p.m.position.set(x, y, z); if (p.w && p.w.plasma && Math.random() < 0.5) fx('spark', x, y, z, 0.6); if (p.w && p.w.vortex) fx('anti', x, y, z, 1.1); if (p.kind === 'rocket' || (p.w && p.w.kind === 'salvo')) { p.m.lookAt(x + (x - px), y + (y - py), z + (z - pz)); p.smokeT -= dt; if (p.smokeT <= 0) { const hv = p.w && (p.w.heavy || p.w.big); p.smokeT = 0.035; fx('trail', x, y, z, p.big ? 1.8 : hv ? 0.75 : 0.55); fx('fire', x, y, z, p.big ? 1.0 : hv ? 0.45 : 0.32); if (p.big && Math.random() < 0.3) fx('blacksmoke', x, y, z, 0.8); } }
     else if (p.kind === 'shell') { p.m.lookAt(x + (x - px), y + (y - py), z + (z - pz)); p.smokeT -= dt; if (p.smokeT <= 0) { p.smokeT = 0.03; fx('trail', x, y, z, 0.5); fx('fire', x, y, z, 0.28); } }
-    else if (p.kind === 'mortar' && !(p.w && p.w.plasma)) { p.m.lookAt(x + (x - px), y + (y - py), z + (z - pz)); p.sd = (p.sd || 0) + Math.hypot(x - px, y - py, z - pz); const gap = p.w && p.w.big ? 2.2 : 1.7; if (p.sd >= gap && p.w.kind !== 'bomb') { p.sd = 0; fx('mtrail', x, y, z, p.w && p.w.big ? 1.25 : 1); } }
+    else if (p.kind === 'mortar' && !(p.w && (p.w.plasma || p.w.vortex))) { p.m.lookAt(x + (x - px), y + (y - py), z + (z - pz)); p.sd = (p.sd || 0) + Math.hypot(x - px, y - py, z - pz); const gap = p.w && p.w.big ? 2.2 : 1.7; if (p.sd >= gap && p.w.kind !== 'bomb') { p.sd = 0; fx('mtrail', x, y, z, p.w && p.w.big ? 1.25 : 1); } }
     if (p.kind === 'mortar' && !p.wh && p.dur > 1.2 && (1 - p.t) * p.dur < 0.95 && !(p.w && (p.w.plasma || p.w.kind === 'salvo' || p.w.id === 'ballistic'))) { p.wh = 1; sfx('whistle', p.tx, p.tz); }
     if (k >= 1) {
       scene.remove(p.m); projs.splice(i, 1);
       { const big = p.w && p.w.big; const base = p.kind === 'shell' ? 1 : p.kind === 'rocket' ? (p.w && p.w.heavy ? 1.3 : 1) : p.w && p.w.kind === 'salvo' ? (big ? 2.6 : 1.2) : big ? 2.6 : 1.5;
-        if (!(p.w && p.w.freeze)) impactFx(x, y, z, p.w && p.w.id === 'icbm' ? 11 : Math.min(6.5, base * EXPL), big, xstyle(p)); if (p.w && p.w.kind === 'bomb') bombFx(x, y, z, p.w); if (p.w && p.w.id === 'icbm') { for (let k = 0; k < 8; k++) fx('blacksmoke', x + rand(-4, 4), y + 4 + k * 2.2, z + rand(-4, 4), 4 + k * 0.4); fireball3D(x, y + 8, z, 7); } }
+        if (p.w && p.w.vortex) openVortex(x, z, p); else if (!(p.w && p.w.freeze)) impactFx(x, y, z, p.w && p.w.id === 'icbm' ? 11 : Math.min(6.5, base * EXPL), big, xstyle(p)); if (p.w && p.w.kind === 'bomb' && !p.w.vortex) bombFx(x, y, z, p.w); if (p.w && p.w.id === 'icbm') { for (let k = 0; k < 8; k++) fx('blacksmoke', x + rand(-4, 4), y + 4 + k * 2.2, z + rand(-4, 4), 4 + k * 0.4); fireball3D(x, y + 8, z, 7); } }
       sfx(p.kind === 'shell' ? 'imp_shell' : p.kind === 'rocket' ? 'imp_rocket' : (p.w && IMP_SND[p.w.id]) || 'imp_mortar', x, z); if (p.kind !== 'mortar' && p.tgt.alive) sfx('hit', x, z);
       if (p.w && p.w.fire) fireZones.push({ x, z, r: p.splash, t: 5, dps: p.w.fire, team: p.team, src: p.src, fxT: 0 });
       if (p.w && p.w.freeze) { for (const e of ents) if (e.alive && e.kind === 'unit' && e.team !== p.team && !flying(e) && Math.hypot(e.x - x, e.z - z) < p.splash) { e.frost = 1; e.iced = p.w.freeze; e.stun = p.w.freeze; e.slowT = p.w.freeze + 2.5; fx('icemist', e.x, e.y + 0.6, e.z, 2.2); }
@@ -2631,20 +2652,76 @@ function launchFrom(team, x, z, dy) {
   SATS.push({ team, rocket: r, t: 0, x, z, y0 }); }
 function addSat(team) { if (TEAMS[team]) TEAMS[team].satUp = 1; const m = satMesh(); m.scale.setScalar(1.4); scene.add(m); SATS.push({ team, sat: m, a: team * Math.PI, t: 0 });
   if (team === 0) { teamToast('🛰 Satelit de observare pe orbită: vezi toți inamicii', 'done'); const b = $('satB'); if (b) b.classList.remove('hidden'); } }
-function updSats(dt) { if ((satChk -= dt) < 0) { satChk = 1; for (let t = 0; t < TEAMS.length; t++) if (TEAMS[t] && TEAMS[t].tech.has('sat') && !TEAMS[t].satLaunched) launchSat(t); }
+// antimatter vortex: for a few seconds everything within its radius is dragged round and into the centre, then it collapses in a blast
+const VORT = [];
+const vortTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.translate(128, 128);
+  const gr = g.createRadialGradient(0, 0, 0, 0, 0, 126); gr.addColorStop(0, 'rgba(8,2,18,1)'); gr.addColorStop(0.18, 'rgba(30,8,60,.92)'); gr.addColorStop(0.55, 'rgba(70,25,130,.5)'); gr.addColorStop(1, 'rgba(90,40,160,0)'); g.fillStyle = gr; g.fillRect(-128, -128, 256, 256);
+  for (let a = 0; a < 7; a++) { let px = 0, py = 0; for (let i = 0; i <= 60; i++) { const f = i / 60, r = 8 + f * 114, an = a / 7 * TAU + f * 4.4, x = Math.cos(an) * r, y = Math.sin(an) * r; if (i) { g.strokeStyle = `rgba(${210 - f * 60 | 0},${150 - f * 70 | 0},255,${0.95 * (1 - f)})`; g.lineWidth = 2 + f * 7; g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke(); } px = x; py = y; } }
+  return new THREE.CanvasTexture(c); })();
+function openVortex(x, z, p) { const r = p.w.vortex, y = heightAt(x, z), g = new THREE.Group(); g.position.set(x, y, z);
+  // the disc follows the ground so that slopes do not hide it
+  const geo = new THREE.PlaneGeometry(2 * r, 2 * r, 28, 28).rotateX(-Math.PI / 2), base = geo.attributes.position.array.slice();
+  const disc = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: vortTex, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4 })); g.add(disc);
+  const core = new THREE.Mesh(new THREE.SphereGeometry(1.5, 24, 16), new THREE.MeshBasicMaterial({ color: 0x07020f })); core.position.y = 2.2; g.add(core);
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.16, 10, 40), new THREE.MeshBasicMaterial({ color: 0xc070ff, toneMapped: false })); halo.position.y = 2.2; halo.rotation.x = 1.2; g.add(halo);
+  scene.add(g); VORT.push({ x, z, y, r, g, disc, core, halo, base, t: 0, dur: 3.2, team: p.team, src: p.src, dmg: p.dmg, tick: 0 }); sfx('art_plasma', x, z); fx('flash', x, y + 2, z, 4); }
+function updVort(dt) { for (let i = VORT.length - 1; i >= 0; i--) { const v = VORT[i]; v.t += dt; const k = clamp(v.t / 0.4, 0, 1) * clamp((v.dur - v.t) / 0.25, 0.05, 1);
+    // spin the disc by moving its texture coordinates' vertices: rotate the grid and lay it on the terrain
+    const an = v.t * 5.5, ca = Math.cos(an), sa = Math.sin(an), P = v.disc.geometry.attributes.position; for (let j = 0; j < P.count; j++) { const bx = v.base[j * 3] * k, bz = v.base[j * 3 + 2] * k, wx = bx * ca - bz * sa, wz = bx * sa + bz * ca; P.setXYZ(j, wx, heightAt(v.x + wx, v.z + wz) - v.y + 0.35, wz); } P.needsUpdate = true;
+    v.core.scale.setScalar(k * (1 + 0.12 * Math.sin(v.t * 30))); v.halo.scale.setScalar(k); v.halo.rotation.z = v.t * 9; v.halo.rotation.y = v.t * 3;
+    for (const e of ents) { if (!e.alive || e.kind !== 'unit' || e.team === v.team || flying(e)) continue; const dx = v.x - e.x, dz = v.z - e.z, d = Math.hypot(dx, dz); if (d > v.r) continue;
+      e.stun = Math.max(e.stun || 0, 0.25); if (d < 1.2) continue; const pull = Math.min(d, (4 + 9 * (1 - d / v.r)) * dt), sw = Math.min(5 + 4 * (1 - d / v.r), d * 2.2) * dt;   // inwards + around
+      e.x = clamp(e.x + dx / d * pull - dz / d * sw, -EDGE, EDGE); e.z = clamp(e.z + dz / d * pull + dx / d * sw, -EDGE, EDGE); e.heading += 3.2 * dt * (1 - d / v.r); unitVisual(e, dt); }   // stunned units do not refresh their own model
+    v.tick -= dt; if (v.tick <= 0) { v.tick = 0.25; for (const e of ents) if (e.alive && e.team !== v.team && !flying(e)) { const d = Math.hypot(e.x - v.x, e.z - v.z); if (d < v.r) damage(e, 4 + 16 * (1 - d / v.r), v.src); } }
+    if (Math.abs(v.x - cam.x) < 130 && Math.abs(v.z - cam.z) < 130) for (let j = 0; j < 3; j++) { const f = (v.t * 0.9 + j / 3 + Math.random() * 0.1) % 1, r = v.r * (1 - f), a = f * 9 + j * 2.1 + Math.random() * 0.5, x = v.x + Math.cos(a) * r, z = v.z + Math.sin(a) * r; fx(j ? 'anti' : 'dust', x, heightAt(x, z) + 0.5 + f * 1.8, z, j ? 1.3 : 1.5); }
+    if (v.t >= v.dur) { scene.remove(v.g); v.disc.geometry.dispose(); v.disc.material.dispose(); VORT.splice(i, 1);
+      fx('flash', v.x, v.y + 2, v.z, 7); fireball3D(v.x, v.y + 2, v.z, 8, [0.72, 0.35, 1], 1.4); explosion(v.x, v.y + 1, v.z, 3.4); for (let j = 0; j < 30; j++) fx('anti', v.x + rand(-4, 4), v.y + rand(0.5, 5), v.z + rand(-4, 4), 2.4); shake = Math.max(shake, 0.4 * Math.max(0, 1 - Math.hypot(v.x - cam.x, v.z - cam.z) / 90)); sfx('bigboom', v.x, v.z);
+      for (const e of ents) if (e.alive && e.team !== v.team && !flying(e)) { const d = Math.hypot(e.x - v.x, e.z - v.z); if (d < 7 + e.r * 0.5) damage(e, v.dmg * 2 * (1 - 0.5 * Math.min(1, d / 7)), v.src); } } } }
+// "Zenit" orbital station: stores energy, then sends one thick beam straight up; the team's satellite turns a mirror and throws it on the chosen spot
+const ZEN = { full: 240, rate: 4, h: 8.6 }, ZST = []; let aiming = null;
+const zGeo = new THREE.CylinderGeometry(1, 1, 1, 20, 1, true).rotateX(Math.PI / 2);
+function zBeam() { const g = new THREE.Group(); for (const [r, c, o] of [[1.25, 0x1fa8ff, 0.32], [0.75, 0x45d0ff, 0.6], [0.32, 0xffffff, 1]]) { const m = new THREE.Mesh(zGeo, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide })); m.scale.set(r, r, 1); m.renderOrder = 5; m.frustumCulled = false; g.add(m); } g.visible = false; scene.add(g); return g; }
+function zSet(g, x1, y1, z1, x2, y2, z2, w) { g.visible = w > 0.01; if (!g.visible) return; g.position.set((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2); g.lookAt(x2, y2, z2); g.scale.set(w, w, Math.max(0.01, Math.hypot(x2 - x1, y2 - y1, z2 - z1))); }
+const zenSat = team => SATS.find(o => o.sat && o.team === team);
+function zenFire(b, x, z) { b.zc = 0; b.zr = 0; const m = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.25, 6), new THREE.MeshStandardMaterial({ color: 0xdff4ff, metalness: 1, roughness: 0.08, emissive: 0x2a88c0, emissiveIntensity: 0.6, fog: false })); m.visible = false; scene.add(m);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(6.4, 7, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x45d0ff, transparent: true, opacity: 0.9, depthTest: false, depthWrite: false, toneMapped: false })); ring.position.set(x, heightAt(x, z) + 0.6, z); scene.add(ring);
+  ZST.push({ b, team: b.team, x, z, t: 0, tick: 0, n: 0, up: zBeam(), dn: zBeam(), m, ring, sat: zenSat(b.team) }); sfx('art_plasma', b.x, b.z); }
+function updZen(dt) { for (let i = ZST.length - 1; i >= 0; i--) { const s = ZST[i], b = s.b; s.t += dt; const A = 1.8, B = A + 0.35, E = B + 2.6, sx = b.x, sz = b.z, by = b.y + ZEN.h, my = b.y + 62, ty = heightAt(s.x, s.z);
+    const end = () => { scene.remove(s.up, s.dn, s.m, s.ring); s.m.geometry.dispose(); if (s.sat) s.sat.hold = null; ZST.splice(i, 1); };
+    if (!b.alive && s.t < A) { end(); continue; }
+    if (s.sat) s.sat.hold = { x: sx, y: my + 1.6, z: sz };
+    s.ring.rotation.y = s.t * 1.5; s.ring.scale.setScalar(1 + 0.5 * Math.max(0, 1 - s.t / A));
+    if (s.t < A) { const a = rand(0, TAU), r = rand(2, 4) * (1 - s.t / A); fx('spark', sx + Math.cos(a) * r, by + rand(-3, 1), sz + Math.sin(a) * r, 1.4); if (Math.random() < 0.3) fx('flash', sx, by, sz, 0.8 + s.t); }
+    // mirror normal lies halfway between the way down to the station and the way to the target
+    const dx = s.x - sx, dy = ty - my, dz = s.z - sz, dl = Math.hypot(dx, dy, dz), n = new THREE.Vector3(dx / dl, dy / dl - 1, dz / dl).normalize(); s.m.visible = s.t > A - 0.9; s.m.position.set(sx, my, sz); s.m.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), n);
+    if (s.t >= A) { if (!s.f1) { s.f1 = 1; sfx('art_hhow', sx, sz); fx('flash', sx, by, sz, 5); shake = Math.max(shake, 0.3 * Math.max(0, 1 - Math.hypot(sx - cam.x, sz - cam.z) / 90)); }
+      const w = (s.t > E ? Math.max(0, 1 - (s.t - E) / 0.3) : 1) * (0.9 + 0.12 * Math.sin(s.t * 60)), k = clamp((s.t - A) / 0.35, 0, 1), q = clamp((s.t - B) / 0.25, 0, 1);
+      zSet(s.up, sx, by, sz, sx, lerp(by, my, k), sz, w); if (q > 0) { zSet(s.dn, sx, my, sz, sx + dx * q, my + dy * q, sz + dz * q, w * 1.25); }
+      if (q >= 1 && s.t < E) { fx('flash', s.x, ty + 1, s.z, 3); fx('fire', s.x + rand(-3, 3), ty + 0.6, s.z + rand(-3, 3), 2.2); fx('spark', s.x, ty + 1, s.z, 2); if (Math.random() < 0.4) fx('blacksmoke', s.x + rand(-3, 3), ty + 1.5, s.z + rand(-3, 3), 2);
+        s.tick -= dt; if (s.tick <= 0 && s.n < 8) { s.tick = 0.28; s.n++; if (s.n % 2) sfx('imp_how', s.x, s.z); for (const e of ents) if (e.alive && e.team !== s.team && !flying(e)) { const d = Math.max(0, Math.hypot(e.x - s.x, e.z - s.z) - e.r * 0.5); if (d < 7) damage(e, 210 * (1 - 0.5 * d / 7), b); } } }
+      if (s.t >= E && !s.f2) { s.f2 = 1; explosion(s.x, ty + 1, s.z, 4); fireball3D(s.x, ty + 2, s.z, 9, [0.4, 0.8, 1], 1.5); sfx('bigboom', s.x, s.z); } }
+    if (s.t > E + 0.3) end(); } }
+function zenTick(b, dt) { const T = TEAMS[b.team]; if (b.zc === undefined) b.zc = 0;
+  if (b.zc < ZEN.full && !ZST.some(s => s.b === b) && T.energy > 25) { const q = Math.min(ZEN.rate * dt, ZEN.full - b.zc); b.zc += q; T.energy -= q; }
+  if (b.zc >= ZEN.full && !b.zr) { b.zr = 1; if (b.team === 0) { teamToast('⚡ Stația Zenit e încărcată: alege ținta', 'done', b.x, b.z); panelSig = ''; } }
+  const c = b.mesh.userData.cells; if (c) for (let k = 0; k < 6; k++) c[k].visible = b.zc >= ZEN.full * (k + 1) / 6 - 0.01 || (b.zc > ZEN.full * k / 6 && (S.time * 3 % 1) < 0.5); }
+const aimRing = new THREE.Mesh(new THREE.RingGeometry(6.5, 7, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x45d0ff, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false, toneMapped: false })); aimRing.visible = false; aimRing.renderOrder = 6; scene.add(aimRing);
+function setAim(b) { aiming = b; panelSig = ''; aimRing.visible = false; if (b) toast('☄ Alege locul unde lovește raza'); }
+function moveAim(x, z) { aimRing.visible = true; aimRing.position.set(x, heightAt(x, z) + 0.6, z); }
+function updSats(dt) { updVort(dt); updZen(dt); if (aiming && !aiming.alive) setAim(null); if ((satChk -= dt) < 0) { satChk = 1; for (let t = 0; t < TEAMS.length; t++) if (TEAMS[t] && TEAMS[t].tech.has('sat') && !TEAMS[t].satLaunched) launchSat(t); }
   for (let i = SATS.length - 1; i >= 0; i--) { const o = SATS[i]; o.t += dt;
     if (o.rocket) { const r = o.rocket, h = o.t < 1.2 ? 0 : 1.6 * Math.pow(o.t - 1.2, 2.2); r.position.y = o.y0 + h; r.rotation.z = Math.min(0.35, h * 0.004);
       const by = r.position.y; if (Math.random() < 0.9) { fx('fire', o.x + rand(-0.3, 0.3), by - 0.3, o.z + rand(-0.3, 0.3), 1.3); fx(o.t < 1.2 ? 'dust' : 'smoke', o.x + rand(-1, 1), by - 1.5, o.z + rand(-1, 1), o.t < 1.2 ? 2.5 : 1.8); }
       if (o.t < 1.2 && Math.random() < 0.5) fx('smoke', o.x + rand(-4, 4), o.y0 + 0.5, o.z + rand(-4, 4), 3);
       if (h > 160 || o.t > 14) { scene.remove(r); SATS.splice(i, 1); addSat(o.team); } continue; }
-    const m = o.sat; o.a += dt * 0.05; const R = HALF * 0.55; m.position.set(Math.cos(o.a) * R, 30, Math.sin(o.a) * R); m.rotation.y = -o.a; m.rotation.x = 0.25;
+    const m = o.sat; o.a += dt * 0.05; const R = HALF * 0.55; { const h = o.hold, f = h || o.back > 0 ? 1 - Math.exp(-dt * (h ? 4.5 : 1.5)) : 1; if (h) o.back = 4; else o.back = (o.back || 0) - dt; m.position.set(lerp(m.position.x, h ? h.x : Math.cos(o.a) * R, f), lerp(m.position.y, h ? h.y : 30, f), lerp(m.position.z, h ? h.z : Math.sin(o.a) * R, f)); } m.rotation.y = -o.a; m.rotation.x = 0.25;
     m.userData.led.visible = (o.t % 1.2) < 0.2;
     const gl = m.userData.glow; if (o.charge > 0) { o.charge -= dt; m.lookAt(o.tx, 0, o.tz); m.rotateX(-Math.PI / 2); const k = 1 - Math.max(0, o.charge) / 1.4; gl.visible = true; gl.scale.setScalar(0.4 + k * 1.6 + Math.random() * 0.3); }
     else if (o.charge > -1.2) { o.charge -= dt; gl.visible = true; gl.scale.setScalar(2 + Math.random() * 0.6); m.lookAt(o.tx, 0, o.tz); m.rotateX(-Math.PI / 2); } else gl.visible = false; } }
 // orbital lance: about once a minute a beam from orbit hits the strongest enemy the side can see
 function lanceTick(T) { T.lanceT = (T.lanceT === undefined ? 20 : T.lanceT) - 1; if (T.lanceT > 0) return;
   let best = null; for (const e of SPOT[T.i] || []) if (e.alive && !flying(e) && (!best || e.maxHp > best.maxHp)) best = e; if (!best) { T.lanceT = 5; return; } T.lanceT = 60;
-  const o = SATS.find(o => o.sat && o.team === T.i); if (!o) { T.lanceT = 3; return; }   // the lance is fired by the team's satellite
+  const o = SATS.find(o => o.sat && o.team === T.i); if (!o || o.hold) { T.lanceT = 3; return; }   // the lance is fired by the team's satellite
   const t = best, x = t.x, z = t.z, y = heightAt(x, z); if (T.i === 0 || t.team === 0) teamToast('☄ Rază orbitală!', T.i === 0 ? 'done' : 'alert', x, z);
   o.charge = 1.4; o.tx = x; o.tz = z;   // satellite turns its dish to the target and charges up
   for (let k = 0; k < 6; k++) later(k * 0.2, () => fx('flash', x + rand(-1.5, 1.5), y + 0.4, z + rand(-1.5, 1.5), 1.2));   // aiming marks on the ground
@@ -2684,6 +2761,7 @@ function updBld(b, dt) {
       for (const e of ents) if (e.alive && e.kind === 'unit' && e.team === b.team && e.hp < e.maxHp && Math.hypot(e.x - b.x, e.z - b.z) < 11) { e.hp = Math.min(e.maxHp, e.hp + (fast ? 40 : 25) * 0.5); if (Math.random() < 0.6) { tracer(b.x + 0.8, b.y + 3.6, b.z, e.x, e.y + 0.8, e.z); fx('spark', e.x, e.y + 0.9, e.z, 0.8); } } }
   }
   if (b.type === 'silo' && b.parts.msl && b.complete) siloTick(b, dt);
+  if (b.type === 'zenit') zenTick(b, dt);
   if (b.def.gun) { const w = WP[b.def.gun]; b.acq -= dt; b.cd -= dt;
     if (b.acq <= 0) { b.acq = 0.4; if (!b.target || !b.target.alive || Math.hypot(b.target.x - b.x, b.target.z - b.z) - b.target.r > (w.art ? w.sight : w.range) + 2) { b.target = nearestEnemy(b.team, b.x, b.z, (w.art ? w.sight : w.range) + 2, w, b.y + b.def.gy); if (!b.target && w.art) b.target = nearestSpotted(b.team, b.x, b.z, w.range); } }
     if (b.target && b.target.alive && b.cd <= 0) { const a = Math.atan2(b.target.x - b.x, b.target.z - b.z); fireWeapon(b, b.target, w, b.x + Math.sin(a) * 1.4, b.y + b.def.gy, b.z + Math.cos(a) * 1.4, 1.3); b.cd = w.rof * (T.rof[wfam(w)] || 1); } }
@@ -2787,6 +2865,9 @@ function execCmd(c, pal) {
       if (T.energy < def.cost) { say('Energie insuficientă'); break; }
       T.energy -= def.cost; const wl = wallFor(type, x, z, 0); if (wl) { wl.alive = false; wl.hp = 0; scene.remove(wl.mesh); }
       const b = createBuilding(0, type, wl ? wl.x : x, wl ? wl.z : z, false, wl ? wl.rot : undefined, undefined, pal | 0); for (const u of U(ids)) if (u.isTruck) { u.state = 'build'; u.buildTarget = b; u.target = null; } break; }
+    case 'zf': { const b = byId(c[1]); if (!b || !b.alive || b.team !== 0 || b.type !== 'zenit' || !b.complete || !isFinite(c[2]) || !isFinite(c[3])) break;
+      if (!(b.zc >= ZEN.full)) { say('Stația încă strânge energie'); break; } const o = zenSat(0); if (!o) { say('Ai nevoie de satelitul de pe orbită'); break; } if (o.hold) { say('Satelitul e ocupat cu altă lovitură'); break; }
+      zenFire(b, clamp(c[2], -EDGE, EDGE), clamp(c[3], -EDGE, EDGE)); o.hold = { x: b.x, y: b.y + 63.6, z: b.z }; say('☄ Rază trimisă spre satelit!'); panelSig = ''; break; }
     case 'ra': { const f = byId(c[1]); if (f && f.team === 0) f.rally = { x: c[2], z: c[3] }; break; }
     case 'q': { const f = byId(c[1]); if (!f || !f.alive || f.team !== 0 || !FACT_TYPES.has(f.type)) break; const d = c[2]; if (!validDesign(d) || facFor(d) !== FT(f.type)) break;
       let k = 0; for (let i = 0; i < Math.min(QMAX, c[3] | 0); i++) { const cost = unitStats(d, 0).cost; if (T.energy < cost || f.queue.length >= QMAX) break; T.energy -= cost; f.queue.push({ ch: d.ch, pr: d.pr, wp: d.wp }); k++; }
@@ -3032,11 +3113,12 @@ function pickEntity(sx, sy) {
 let unitGroups = [];
 const unitIcon = d => d.wp === 'truck' ? UIC.truck : d.pr === 'legs' && RICON.cyborg ? RICON.cyborg.replace('class="ric"', 'class="ui"') : d.pr === 'rotor' && RICON.drone ? RICON.drone.replace('class="ric"', 'class="ui"') : RICON[d.wp] ? RICON[d.wp].replace('class="ric"', 'class="ui"') : UIC.tank;
 let sel = [], panelSig = '', placing = null, boxMode = false, amoveNext = false, patrolNext = false, ordOpen = false;
-function setSel(arr) { for (const e of sel) e.selected = false; sel = arr.filter(e => e && e.alive); for (const e of sel) e.selected = true; amoveNext = false; patrolNext = false; panelSig = ''; }
+function setSel(arr) { if (aiming && !arr.includes(aiming)) setAim(null); for (const e of sel) e.selected = false; sel = arr.filter(e => e && e.alive); for (const e of sel) e.selected = true; amoveNext = false; patrolNext = false; panelSig = ''; }
 
 const ptrs = new Map(); let gesture = null, lpTimer = null, lastTap = { t: 0, e: null };
 const DESK = !!window.IFDesktop;   // desktop: the ghost follows the mouse, left click builds at once, right click cancels
 canvas.addEventListener('pointermove', e => { if (DESK && placing && !gesture && e.pointerType === 'mouse' && S.running && !S.paused) { const g = screenToGround(e.clientX, e.clientY); if (g) movePlacing(g.x, g.z); } });
+canvas.addEventListener('pointermove', e => { if (aiming && e.pointerType === 'mouse' && S.running && !S.paused) { const g = screenToGround(e.clientX, e.clientY); if (g) moveAim(g.x, g.z); } });
 canvas.addEventListener('contextmenu', e => { e.preventDefault(); if (DESK && placing) { cancelPlacing(); sfx('click'); } });
 canvas.addEventListener('pointerdown', e => {
   if (!S.running || S.paused) return; if (DESK && placing && e.button === 2) return; canvas.setPointerCapture(e.pointerId);
@@ -3071,7 +3153,8 @@ function endPtr(e) {
   if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); clearTimeout(lpTimer);
   if (!gesture) return;
   if (ptrs.size === 0) {
-    if (gesture.type === 'tap' && gesture.mouse === 'R') { if (sel.length) { setSel([]); sfx('click'); } }   // desktop: a short right click deselects
+    if (aiming && gesture.type === 'tap' && gesture.mouse === 'R') { setAim(null); sfx('click'); }
+    else if (gesture.type === 'tap' && gesture.mouse === 'R') { if (sel.length) { setSel([]); sfx('click'); } }   // desktop: a short right click deselects
     else if (gesture.type === 'tap' || gesture.type === 'boxwait') handleTap(gesture.sx, gesture.sy);
     else if (gesture.type === 'box') boxSelect(gesture.sx, gesture.sy, gesture.x, gesture.y);
     gesture = null;
@@ -3081,7 +3164,7 @@ canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointerca
 canvas.addEventListener('wheel', e => { e.preventDefault(); cam.dist *= e.deltaY > 0 ? 1.1 : 0.9; }, { passive: false });
 addEventListener('keydown', e => { if (e.key === 'q') cam.yaw += 0.1; if (e.key === 'e') cam.yaw -= 0.1; });
 const KEYS = new Set();   // desktop: WASD / arrows pan the camera
-addEventListener('keydown', e => { if (e.target && e.target.tagName === 'INPUT') return; KEYS.add(e.key.toLowerCase()); if (e.key === 'Escape' && DESK && placing) cancelPlacing(); });
+addEventListener('keydown', e => { if (e.target && e.target.tagName === 'INPUT') return; KEYS.add(e.key.toLowerCase()); if (e.key === 'Escape' && DESK && placing) cancelPlacing(); if (e.key === 'Escape' && aiming) setAim(null); });
 addEventListener('keyup', e => KEYS.delete(e.key.toLowerCase())); addEventListener('blur', () => KEYS.clear());
 function keyPan(dt) { if (!KEYS.size || !S.running || S.paused) return; let x = 0, y = 0;
   if (KEYS.has('a') || KEYS.has('arrowleft')) x += 1; if (KEYS.has('d') || KEYS.has('arrowright')) x -= 1; if (KEYS.has('w') || KEYS.has('arrowup')) y += 1; if (KEYS.has('s') || KEYS.has('arrowdown')) y -= 1;
@@ -3098,6 +3181,7 @@ function boxSelect(x1, y1, x2, y2) {
   if (boxMode) { boxMode = false; $('bBox').classList.remove('on'); }
 }
 function handleTap(sx, sy) {
+  if (aiming) { const h = pickEntity(sx, sy), g = h && h.team === 1 ? h : screenToGround(sx, sy); if (g) { const b = aiming; setAim(null); doCmd(['zf', b.id, r1(g.x), r1(g.z)]); marker(g.x, g.z, 0x45d0ff); sfx('ack'); } return; }
   if (placing) { const g = screenToGround(sx, sy); if (g) { movePlacing(g.x, g.z); if (DESK) { if (placing.valid) confirmPlacing(); else sfx('click'); } } return; }
   const hit = pickEntity(sx, sy); const g = screenToGround(sx, sy);
   const units = sel.filter(e => e.kind === 'unit' && e.team === 0); const trucks = units.filter(u => u.isTruck);
@@ -3152,6 +3236,7 @@ function fmtTime(s) { s = Math.floor(s); return Math.floor(s / 60) + ':' + Strin
 function computeSig() {
   const T = TEAMS[0]; let s = (placing ? 'P' + placing.type + placing.valid : '') + '|' + sel.map(e => e.id).join(',') + '|' + T.tech.size + '|' + amoveNext + patrolNext + ordOpen + '|' + labCount() + '|' + billSig + '|' + sel.map(e => e.kind === 'unit' ? '' + e.fire + e.mvo + e.ret : '').join('');
   for (const e of sel) if (e.kind === 'bld') s += `|${e.complete}|${e.queue.length}|${e.res ? e.res.id : ''}|${[...T.researching].join()}`;
+  if (sel[0] && sel[0].type === 'zenit') s += '|Z' + (sel[0].zc >= ZEN.full) + !!aiming + !!zenSat(0) + ZST.length;
   if (sel[0] && sel[0].type === 'lab') s += '|L' + ents.filter(e => e.alive && e.team === 0 && e.type === 'lab').map(e => e.id + (e.complete ? 'c' : '') + (e.res ? e.res.id : '') + (e.lastRes || '')).join(',');
   const costs = [35, 50, 65, 75, 100, 120, 130, 140, 150, 160, 180, 200, 220, 250, 300]; s += '|' + costs.map(c => T.energy >= c ? 1 : 0).join('');
   return s;
@@ -3160,7 +3245,7 @@ let buildTab = 'base', defCls = 'tower', labBr = 0;
 function buildMenu(T) {
   let h = `<div class="tabs"><button data-act="btab" data-v="base" class="${buildTab === 'base' ? 'on' : ''}">${UIC.factory}Bază</button><button data-act="btab" data-v="def" class="${buildTab === 'def' ? 'on' : ''}">${UIC.tower}Apărare</button></div>`;
   if (buildTab === 'base') {
-    h += `<div class="grid">${bdBtn('generator')}${bdBtn('factory')}${bdBtn('lab')}${['repairbay', 'radartower', 'cybfactory', 'airfactory', 'vpad', 'silo', 'launchpad', 'aatower', 'rwall', 'jammer', 'mine', 'minefield', 'gate', 'domeart', 'cybunker', 'twintower', 'biggen', 'depot', 'modfab', 'earthfab', 'rockfab', 'hangar', 'hospital'].filter(k => !BD[k].req || T.tech.has(BD[k].req)).map(bdBtn).join('')}${ents.some(e => e.alive && e.team === 0 && e.type === 'hq') ? '' : bdBtn('hq')}</div>`;
+    h += `<div class="grid">${bdBtn('generator')}${bdBtn('factory')}${bdBtn('lab')}${['repairbay', 'radartower', 'cybfactory', 'airfactory', 'vpad', 'silo', 'launchpad', 'zenit', 'aatower', 'rwall', 'jammer', 'mine', 'minefield', 'gate', 'domeart', 'cybunker', 'twintower', 'biggen', 'depot', 'modfab', 'earthfab', 'rockfab', 'hangar', 'hospital'].filter(k => !BD[k].req || T.tech.has(BD[k].req)).map(bdBtn).join('')}${ents.some(e => e.alive && e.team === 0 && e.type === 'hq') ? '' : bdBtn('hq')}</div>`;
   } else {
     const cls = Object.keys(DCLASS).filter(c => !DCLASS[c].req || T.tech.has(DCLASS[c].req)); if (!cls.includes(defCls)) defCls = 'tower';
     h += `<div class="chips">${cls.map(c => `<button data-act="dcls" data-v="${c}" class="${defCls === c ? 'on' : ''}">${DCLASS[c].name}</button>`).join('')}</div>`;
@@ -3235,6 +3320,8 @@ function renderPanel() {
         h += `</div>`;
       }
     } else if (b.type === 'generator') { h += `<div class="hint">Extrage petrol din sondă și produce +${(4 * T.powMul).toFixed(1)} ⚡/s.</div>`; }
+    else if (b.type === 'zenit') { const full = b.zc >= ZEN.full, st = zenSat(0);
+      h += `<div class="lbl">Energie strânsă</div><div class="bar b"><i id="pZen"></i></div><button data-act="aim" class="${aiming ? 'on' : 'ok'}" style="width:100%;margin-top:5px" ${full && st && !ZST.length ? '' : 'disabled'}>☄ ${aiming ? 'Alege ținta pe hartă' : 'Lovește cu raza'}</button><div class="hint">${!st ? 'Ai nevoie de satelitul de pe orbită' : full ? 'Apasă butonul, apoi locul de pe hartă.' : 'Stația încă strânge energie'}</div>`; }
     else if (b.type === 'repairbay') h += `<div class="hint">Repară automat unitățile tale aflate la mai puțin de 11 m.</div>`;
     else if (b.type === 'radartower') h += `<div class="hint">Unitățile tale din jur (${T.tech.has('radar2') ? 44 : 34} m) trag mai departe și mai tare. Inamicii văzuți de radar (${T.tech.has('radar2') ? 80 : 60} m) pot fi loviți de artilerie de la distanță: toată artileria până la bătaia ei maximă (de 3× mai mare decât ce vede singură), iar armele cu rază lungă (obuzier greu, Tunet, Săgeată, balistică, Orizont) până la 2 km. Orice unitate de-a ta vede și ea inamicii din jurul ei.</div>`;
     else if (b.def.tw) h += `<div class="hint">${b.def.name}: ${WP[b.def.tw].name.toLowerCase()}, rază ${WP[b.def.tw].range + (b.def.rb || 0)} m. Atacă automat inamicii din apropiere.</div>`;
@@ -3252,6 +3339,7 @@ function updDyn() {
   const ht = $('pHpT'); if (ht) ht.textContent = Math.ceil(e.hp) + '/' + e.maxHp;
   const pb = $('pBuild'); if (pb) pb.style.width = (e.built * 100) + '%';
   const pp = $('pProd'); if (pp) pp.style.width = e.queue && e.queue.length ? (e.prod / unitStats(e.queue[0], 0).time * 100) + '%' : '0%';
+  const pz = $('pZen'); if (pz) pz.style.width = ((e.zc || 0) / ZEN.full * 100) + '%';
   const pr = $('pRes'); if (pr && e.res) pr.style.width = (e.resProg / e.res.time * 100) + '%';
   if (e.type === 'lab') for (const l of ents) if (l.alive && l.type === 'lab' && l.team === 0) { const bb = $('labB' + l.id), tt = $('labT' + l.id), lc = $('lc' + l.id), lt = $('lct' + l.id);
     if (lc) lc.style.setProperty('--p', (l.res ? l.resProg / l.res.time * 100 : !l.complete ? (l.built || 0) * 100 : 0) + '%');
@@ -3294,6 +3382,7 @@ panel.addEventListener('click', ev => {
   if (act === 'rbr') { labBr = +v; panelSig = ''; return; }
   if (act === 'btab') { buildTab = v; panelSig = ''; return; }
   if (act === 'dcls') { defCls = v; panelSig = ''; return; }
+  if (act === 'aim') { setAim(aiming ? null : e); return; }
   if (act === 'build') startPlacing(v);
   else if (act === 'place-ok') confirmPlacing();
   else if (act === 'place-cancel') cancelPlacing();
@@ -3398,12 +3487,12 @@ const ICON3D = {
   assault: { ch: 'assault', pr: 'tracks', wp: 'cannon' }, titan: { ch: 'titan', pr: 'tracks', wp: 'cannon' }, nova: { ch: 'nova', pr: 'tracks', wp: 'laser' },
   halftrack: { ch: 'medium', pr: 'halftrack', wp: 'mg' }, tracks: { ch: 'medium', pr: 'tracks', wp: 'mg' }, hover: { ch: 'medium', pr: 'hover', wp: 'mg' },
   cyborg: { ch: 'cyborg', pr: 'legs', wp: 'mg' }, hcyborg: { ch: 'hcyborg', pr: 'legs', wp: 'cannon' }, drone: { ch: 'drone', pr: 'rotor', wp: 'mg' },
-  vtol: { ch: 'medium', pr: 'vtol', wp: 'rockets' }, bomb: { ch: 'medium', pr: 'vtol', wp: 'bomb' }, fbomb: { ch: 'medium', pr: 'vtol', wp: 'fbomb' }, cbomb: { ch: 'medium', pr: 'vtol', wp: 'cbomb' }, hbomb: { ch: 'heavy', pr: 'vtol', wp: 'hbomb' },
+  vtol: { ch: 'medium', pr: 'vtol', wp: 'rockets' }, bomb: { ch: 'medium', pr: 'vtol', wp: 'bomb' }, fbomb: { ch: 'medium', pr: 'vtol', wp: 'fbomb' }, cbomb: { ch: 'medium', pr: 'vtol', wp: 'cbomb' }, abomb: { ch: 'heavy', pr: 'vtol', wp: 'abomb' }, hbomb: { ch: 'heavy', pr: 'vtol', wp: 'hbomb' },
   mg: { ch: 'light', pr: 'wheels', wp: 'mg' }, truck: { ch: 'light', pr: 'wheels', wp: 'truck' }, engine: { ch: 'scout', pr: 'hover', wp: 'mg' }, _gen: 'generator', _lab: 'lab', wheels: { ch: 'medium', pr: 'wheels', wp: 'mg' }, light: { ch: 'light', pr: 'wheels', wp: 'cannon' }, tower2: 'tower', bunker: 'd_bunker_cannon', hardpoint: 'd_hard_cannon', fortress: 'd_fort_laser', traps: 'ptrap', icbm: 'silo', radar2: 'radartower', repair2: 'repairbay', prod: 'factory', armor: { ch: 'heavy', pr: 'tracks', wp: 'mg' }
 };
 Object.assign(ICON3D, { stealth: { ch: 'stealth', pr: 'tracks', wp: 'cannon' }, spider: { ch: 'medium', pr: 'spider', wp: 'mg' }, amph: { ch: 'medium', pr: 'amph', wp: 'mg' }, ltracks: { ch: 'light', pr: 'ltracks', wp: 'mg' } });
 for (const w of ['mg', 'rail', 'gatling', 'cryo', 'emp', 'sonic', 'atgm', 'frag', 'siege', 'apc', 'command', 'engineer', 'tanker', 'truck', ...ART_W]) if (WP[w] && !ICON3D[w]) ICON3D[w] = { ch: 'medium', pr: 'tracks', wp: w };
-for (const w of ['cannon', 'rockets', 'mortar', 'imortar', 'empmortar', 'salvo', 'howitzer', 'ihowitzer', 'chowitzer', 'rhowitzer', 'hhowitzer', 'plasma', 'ballistic', 'flame', 'laser', 'rbattery', 'smissile', 'omissile', 'viper', 'radar', 'repair']) if (!ICON3D[w]) ICON3D[w] = { ch: 'medium', pr: 'tracks', wp: w };
+for (const w of ['cannon', 'rockets', 'mortar', 'imortar', 'empmortar', 'salvo', 'howitzer', 'ihowitzer', 'chowitzer', 'ahowitzer', 'rhowitzer', 'hhowitzer', 'plasma', 'ballistic', 'flame', 'laser', 'rbattery', 'smissile', 'omissile', 'viper', 'radar', 'repair']) if (!ICON3D[w]) ICON3D[w] = { ch: 'medium', pr: 'tracks', wp: w };
 function unitModel(d, pal) {
   const grp = new THREE.Group(); const g = unitGeo(d, pal); grp.add(new THREE.Mesh(g.body, matUnit)); const t = new THREE.Mesh(g.tur, matUnit); t.position.y = g.turY; grp.add(t); attachMissile(t, g);
   if (g.legGeo) for (const h of g.hips) { const l = new THREE.Mesh(g.legGeo, matUnit); l.position.set(h[0], h[1], h[2]); grp.add(l); }
@@ -4075,7 +4164,7 @@ function saveData() {
   const OI = new Map(OUTPOSTS.map((o, i) => [o, i]));
   const blds = [], units = [];
   for (const e of ents) { if (!e.alive) continue;
-    if (e.kind === 'bld') blds.push([e.id, e.type, e.team, +e.x.toFixed(2), +e.z.toFixed(2), +e.rot.toFixed(4), Math.round(e.hp), e.maxHp, e.complete ? 1 : 0, +e.built.toFixed(3), e.tier === undefined ? -1 : e.tier, e.pal, e.queue, +(e.prod || 0).toFixed(2), e.res || null, +(e.resProg || 0).toFixed(2), e.rally ? [Math.round(e.rally.x), Math.round(e.rally.z)] : null]);
+    if (e.kind === 'bld') blds.push([e.id, e.type, e.team, +e.x.toFixed(2), +e.z.toFixed(2), +e.rot.toFixed(4), Math.round(e.hp), e.maxHp, e.complete ? 1 : 0, +e.built.toFixed(3), e.tier === undefined ? -1 : e.tier, e.pal, e.queue, +(e.prod || 0).toFixed(2), e.res || null, +(e.resProg || 0).toFixed(2), e.rally ? [Math.round(e.rally.x), Math.round(e.rally.z)] : null, Math.round(e.zc || 0)]);
     else units.push([e.id, e.team, e.d, +e.x.toFixed(2), +e.z.toFixed(2), +e.heading.toFixed(3), Math.round(e.hp), e.maxHp, e.tier === undefined ? -1 : e.tier, e.pal, e.kills || 0, e.rank || 0, e.post ? OI.get(e.post) : -1, e.state === 'move' || e.state === 'amove' ? [e.state, Math.round(e.tx), Math.round(e.tz)] : null, e.ammo || 0]); }
   return { v: 1, mission: MISSION, diff: S.diff, time: +S.time.toFixed(1), stats: S.stats, uid, srs: SRS,
     teams: TEAMS.map(T => ({ energy: Math.round(T.energy), tech: [...T.tech] })),
@@ -4091,9 +4180,9 @@ function loadSaved(d) {   // called right after setupForces() for the same missi
   ents.length = 0; EID.clear();
   for (let i = 0; i < TEAMS.length; i++) { const T = mkTeam(i); Object.assign(TEAMS[i], T); for (const id of (d.teams[i] || {}).tech || []) finishResearch(i, id); TEAMS[i].energy = (d.teams[i] || {}).energy || 0; TEAMS[i].units = 0; }
   const relabel = (e, id) => { EID.delete(e.id); e.id = id; EID.set(id, e); };
-  for (const b of d.blds) { const [id, type, team, x, z, rot, hp, maxHp, comp, built, tier, pal, queue, prod, res, resProg, rally] = b; if (!BD[type]) continue;
+  for (const b of d.blds) { const [id, type, team, x, z, rot, hp, maxHp, comp, built, tier, pal, queue, prod, res, resProg, rally, zc] = b; if (!BD[type]) continue;
     const e = createBuilding(team, type, x, z, !!comp, rot, tier < 0 ? undefined : tier, pal); relabel(e, id);
-    e.hp = hp; e.maxHp = maxHp; e.built = built; if (!comp) e.mesh.scale.y = 0.12 + 0.88 * built; e.queue = queue || []; e.prod = prod || 0; e.rally = rally ? { x: rally[0], z: rally[1] } : null;
+    if (zc) e.zc = zc; e.hp = hp; e.maxHp = maxHp; e.built = built; if (!comp) e.mesh.scale.y = 0.12 + 0.88 * built; e.queue = queue || []; e.prod = prod || 0; e.rally = rally ? { x: rally[0], z: rally[1] } : null;
     if (res) { e.res = res; e.resProg = resProg || 0; TEAMS[team].researching.add(res); } }
   for (const u of d.units) { const [id, team, des, x, z, heading, hp, maxHp, tier, pal, kills, rank, post, mv, ammo] = u;
     const e = createUnit(team, des, x, z, tier < 0 ? undefined : tier, pal); relabel(e, id);
@@ -4260,6 +4349,7 @@ window.onBack = () => {
   if (!$('help').classList.contains('hidden')) { $('help').classList.add('hidden'); return true; }
   if (!$('designer').classList.contains('hidden')) { $('designer').classList.add('hidden'); return true; }
   if (placing) { cancelPlacing(); return true; }
+  if (aiming) { setAim(null); return true; }
   if (!S.running || S.over) return false;
   if (S.paused || !$('pause').classList.contains('hidden')) return false;
   S.paused = !NET.on; $('pause').classList.remove('hidden'); return true;

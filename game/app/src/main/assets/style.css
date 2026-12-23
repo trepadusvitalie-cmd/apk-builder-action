@@ -484,3 +484,6 @@ img.ui { width: 18px; height: 18px; flex: none; vertical-align: -4px; object-fit
   .pgnav button { min-width: 26px; padding: 0 6px; font-size: 11px; line-height: 16px; } .pgnav { gap: 4px; }
   .dcard { padding: 2px 2px 3px; } .dcard .ric { width: 24px; height: 24px; } .dcard .rm { font-size: 8px; }
 }
+
+#bSat.ready { border-color: #45d0ff; animation: satrdy 1.4s ease-in-out infinite; }
+@keyframes satrdy { 50% { box-shadow: 0 0 12px #45d0ffb0; } }

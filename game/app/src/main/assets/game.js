@@ -2677,20 +2677,22 @@ function updVort(dt) { for (let i = VORT.length - 1; i >= 0; i--) { const v = VO
     if (v.t >= v.dur) { scene.remove(v.g); v.disc.geometry.dispose(); v.disc.material.dispose(); VORT.splice(i, 1);
       fx('flash', v.x, v.y + 2, v.z, 7); fireball3D(v.x, v.y + 2, v.z, 8, [0.72, 0.35, 1], 1.4); explosion(v.x, v.y + 1, v.z, 3.4); for (let j = 0; j < 30; j++) fx('anti', v.x + rand(-4, 4), v.y + rand(0.5, 5), v.z + rand(-4, 4), 2.4); shake = Math.max(shake, 0.4 * Math.max(0, 1 - Math.hypot(v.x - cam.x, v.z - cam.z) / 90)); sfx('bigboom', v.x, v.z);
       for (const e of ents) if (e.alive && e.team !== v.team && !flying(e)) { const d = Math.hypot(e.x - v.x, e.z - v.z); if (d < 7 + e.r * 0.5) damage(e, v.dmg * 2 * (1 - 0.5 * Math.min(1, d / 7)), v.src); } } } }
-// "Zenit" orbital station: stores energy, then sends one thick beam straight up; the team's satellite turns a mirror and throws it on the chosen spot
-const ZEN = { full: 240, rate: 4, h: 8.6 }, ZST = []; let aiming = null;
+// "Zenit" orbital station: stores energy, then sends one thick beam straight up; the team's satellite turns a mirror and throws it on the chosen spot.
+// While it burns the commander steers it: the spot runs after the mouse (or the last tap) at ZEN.spd
+const ZEN = { full: 240, rate: 4, h: 8.6, burn: 9, spd: 15 }, ZST = []; let aiming = null;
 const zGeo = new THREE.CylinderGeometry(1, 1, 1, 20, 1, true).rotateX(Math.PI / 2);
 function zBeam() { const g = new THREE.Group(); for (const [r, c, o] of [[1.25, 0x1fa8ff, 0.32], [0.75, 0x45d0ff, 0.6], [0.32, 0xffffff, 1]]) { const m = new THREE.Mesh(zGeo, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide })); m.scale.set(r, r, 1); m.renderOrder = 5; m.frustumCulled = false; g.add(m); } g.visible = false; scene.add(g); return g; }
 function zSet(g, x1, y1, z1, x2, y2, z2, w) { g.visible = w > 0.01; if (!g.visible) return; g.position.set((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2); g.lookAt(x2, y2, z2); g.scale.set(w, w, Math.max(0.01, Math.hypot(x2 - x1, y2 - y1, z2 - z1))); }
 const zenSat = team => SATS.find(o => o.sat && o.team === team);
 function zenFire(b, x, z) { b.zc = 0; b.zr = 0; const m = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.25, 6), new THREE.MeshStandardMaterial({ color: 0xdff4ff, metalness: 1, roughness: 0.08, emissive: 0x2a88c0, emissiveIntensity: 0.6, fog: false })); m.visible = false; scene.add(m);
   const ring = new THREE.Mesh(new THREE.RingGeometry(6.4, 7, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x45d0ff, transparent: true, opacity: 0.9, depthTest: false, depthWrite: false, toneMapped: false })); ring.position.set(x, heightAt(x, z) + 0.6, z); scene.add(ring);
-  ZST.push({ b, team: b.team, x, z, t: 0, tick: 0, n: 0, up: zBeam(), dn: zBeam(), m, ring, sat: zenSat(b.team) }); sfx('art_plasma', b.x, b.z); }
-function updZen(dt) { for (let i = ZST.length - 1; i >= 0; i--) { const s = ZST[i], b = s.b; s.t += dt; const A = 1.8, B = A + 0.35, E = B + 2.6, sx = b.x, sz = b.z, by = b.y + ZEN.h, my = b.y + 62, ty = heightAt(s.x, s.z);
+  ZST.push({ b, team: b.team, x, z, gx: x, gz: z, t: 0, tick: 0, n: 0, up: zBeam(), dn: zBeam(), m, ring, sat: zenSat(b.team) }); sfx('art_plasma', b.x, b.z); }
+function updZen(dt) { for (let i = ZST.length - 1; i >= 0; i--) { const s = ZST[i], b = s.b; s.t += dt; const A = 1.8, B = A + 0.35, E = B + ZEN.burn, sx = b.x, sz = b.z, by = b.y + ZEN.h, my = b.y + 62, mv = s.t < E ? Math.hypot(s.gx - s.x, s.gz - s.z) : 0; if (mv > 0.05) { const q = Math.min(1, ZEN.spd * dt / mv); s.x += (s.gx - s.x) * q; s.z += (s.gz - s.z) * q; }
+    const ty = heightAt(s.x, s.z);
     const end = () => { scene.remove(s.up, s.dn, s.m, s.ring); s.m.geometry.dispose(); if (s.sat) s.sat.hold = null; ZST.splice(i, 1); };
     if (!b.alive && s.t < A) { end(); continue; }
     if (s.sat) s.sat.hold = { x: sx, y: my + 1.6, z: sz };
-    s.ring.rotation.y = s.t * 1.5; s.ring.scale.setScalar(1 + 0.5 * Math.max(0, 1 - s.t / A));
+    s.ring.position.set(s.x, ty + 0.6, s.z); s.ring.rotation.y = s.t * 1.5; s.ring.scale.setScalar(1 + 0.5 * Math.max(0, 1 - s.t / A));
     if (s.t < A) { const a = rand(0, TAU), r = rand(2, 4) * (1 - s.t / A); fx('spark', sx + Math.cos(a) * r, by + rand(-3, 1), sz + Math.sin(a) * r, 1.4); if (Math.random() < 0.3) fx('flash', sx, by, sz, 0.8 + s.t); }
     // mirror normal lies halfway between the way down to the station and the way to the target
     const dx = s.x - sx, dy = ty - my, dz = s.z - sz, dl = Math.hypot(dx, dy, dz), n = new THREE.Vector3(dx / dl, dy / dl - 1, dz / dl).normalize(); s.m.visible = s.t > A - 0.9; s.m.position.set(sx, my, sz); s.m.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), n);
@@ -2698,7 +2700,7 @@ function updZen(dt) { for (let i = ZST.length - 1; i >= 0; i--) { const s = ZST[
       const w = (s.t > E ? Math.max(0, 1 - (s.t - E) / 0.3) : 1) * (0.9 + 0.12 * Math.sin(s.t * 60)), k = clamp((s.t - A) / 0.35, 0, 1), q = clamp((s.t - B) / 0.25, 0, 1);
       zSet(s.up, sx, by, sz, sx, lerp(by, my, k), sz, w); if (q > 0) { zSet(s.dn, sx, my, sz, sx + dx * q, my + dy * q, sz + dz * q, w * 1.25); }
       if (q >= 1 && s.t < E) { fx('flash', s.x, ty + 1, s.z, 3); fx('fire', s.x + rand(-3, 3), ty + 0.6, s.z + rand(-3, 3), 2.2); fx('spark', s.x, ty + 1, s.z, 2); if (Math.random() < 0.4) fx('blacksmoke', s.x + rand(-3, 3), ty + 1.5, s.z + rand(-3, 3), 2);
-        s.tick -= dt; if (s.tick <= 0 && s.n < 8) { s.tick = 0.28; s.n++; if (s.n % 2) sfx('imp_how', s.x, s.z); for (const e of ents) if (e.alive && e.team !== s.team && !flying(e)) { const d = Math.max(0, Math.hypot(e.x - s.x, e.z - s.z) - e.r * 0.5); if (d < 7) damage(e, 210 * (1 - 0.5 * d / 7), b); } } }
+        s.tick -= dt; if (s.tick <= 0) { s.tick = 0.28; s.n++; scorch(s.x, s.z, 2.2); if (s.n % 2) sfx('imp_how', s.x, s.z); for (const e of ents) if (e.alive && e.team !== s.team && !flying(e)) { const d = Math.max(0, Math.hypot(e.x - s.x, e.z - s.z) - e.r * 0.5); if (d < 7) damage(e, 130 * (1 - 0.5 * d / 7), b); } } }
       if (s.t >= E && !s.f2) { s.f2 = 1; explosion(s.x, ty + 1, s.z, 4); fireball3D(s.x, ty + 2, s.z, 9, [0.4, 0.8, 1], 1.5); sfx('bigboom', s.x, s.z); } }
     if (s.t > E + 0.3) end(); } }
 function zenTick(b, dt) { const T = TEAMS[b.team]; if (b.zc === undefined) b.zc = 0;
@@ -2706,8 +2708,11 @@ function zenTick(b, dt) { const T = TEAMS[b.team]; if (b.zc === undefined) b.zc 
   if (b.zc >= ZEN.full && !b.zr) { b.zr = 1; if (b.team === 0) { teamToast('⚡ Stația Zenit e încărcată: alege ținta', 'done', b.x, b.z); panelSig = ''; } }
   const c = b.mesh.userData.cells; if (c) for (let k = 0; k < 6; k++) c[k].visible = b.zc >= ZEN.full * (k + 1) / 6 - 0.01 || (b.zc > ZEN.full * k / 6 && (S.time * 3 % 1) < 0.5); }
 const aimRing = new THREE.Mesh(new THREE.RingGeometry(6.5, 7, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x45d0ff, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false, toneMapped: false })); aimRing.visible = false; aimRing.renderOrder = 6; scene.add(aimRing);
+const zSteer = () => ZST.find(s => s.team === 0 && s.t < 2.15 + ZEN.burn); let steerT = 0, steerP = null;
+function steerTo(x, z) { steerP = [r1(clamp(x, -EDGE, EDGE)), r1(clamp(z, -EDGE, EDGE))]; }
+function steerSend() { if (!zSteer()) { steerP = null; return; } const n = performance.now(); if (!steerP || n - steerT < 90) return; steerT = n; doCmd(['zs', steerP[0], steerP[1]]); steerP = null; }   // a few orders a second are enough, also online
 function setAim(b) { aiming = b; panelSig = ''; aimRing.visible = false; if (b) toast('☄ Alege locul unde lovește raza'); }
-function moveAim(x, z) { aimRing.visible = true; aimRing.position.set(x, heightAt(x, z) + 0.6, z); }
+function moveAim(x, z) { aimRing.visible = true; aimRing.scale.setScalar(aiming && aiming.lance ? 5 / 7 : 1); aimRing.position.set(x, heightAt(x, z) + 0.6, z); }
 function updSats(dt) { updVort(dt); updZen(dt); if (aiming && !aiming.alive) setAim(null); if ((satChk -= dt) < 0) { satChk = 1; for (let t = 0; t < TEAMS.length; t++) if (TEAMS[t] && TEAMS[t].tech.has('sat') && !TEAMS[t].satLaunched) launchSat(t); }
   for (let i = SATS.length - 1; i >= 0; i--) { const o = SATS[i]; o.t += dt;
     if (o.rocket) { const r = o.rocket, h = o.t < 1.2 ? 0 : 1.6 * Math.pow(o.t - 1.2, 2.2); r.position.y = o.y0 + h; r.rotation.z = Math.min(0.35, h * 0.004);
@@ -2720,13 +2725,15 @@ function updSats(dt) { updVort(dt); updZen(dt); if (aiming && !aiming.alive) set
     else if (o.charge > -1.2) { o.charge -= dt; gl.visible = true; gl.scale.setScalar(2 + Math.random() * 0.6); m.lookAt(o.tx, 0, o.tz); m.rotateX(-Math.PI / 2); } else gl.visible = false; } }
 // orbital lance: about once a minute a beam from orbit hits the strongest enemy the side can see
 function lanceTick(T) { T.lanceT = (T.lanceT === undefined ? 20 : T.lanceT) - 1; if (T.lanceT > 0) return;
+  if (T.i === 0) { T.lanceT = 0; if (!T.lanceOk && zenSat(0)) { T.lanceOk = 1; teamToast('☄ Satelitul e gata de atac: apasă „Satelit”', 'done'); } return; }   // the player aims it by hand
   let best = null; for (const e of SPOT[T.i] || []) if (e.alive && !flying(e) && (!best || e.maxHp > best.maxHp)) best = e; if (!best) { T.lanceT = 5; return; } T.lanceT = 60;
   const o = SATS.find(o => o.sat && o.team === T.i); if (!o || o.hold) { T.lanceT = 3; return; }   // the lance is fired by the team's satellite
-  const t = best, x = t.x, z = t.z, y = heightAt(x, z); if (T.i === 0 || t.team === 0) teamToast('☄ Rază orbitală!', T.i === 0 ? 'done' : 'alert', x, z);
+  lanceStrike(T, o, best.x, best.z); }
+function lanceStrike(T, o, x, z) { const y = heightAt(x, z), hitsUs = T.i !== 0 && ents.some(e => e.alive && e.team === 0 && Math.hypot(e.x - x, e.z - z) < 8); if (T.i === 0 || hitsUs) teamToast('☄ Rază orbitală!', T.i === 0 ? 'done' : 'alert', x, z);
   o.charge = 1.4; o.tx = x; o.tz = z;   // satellite turns its dish to the target and charges up
   for (let k = 0; k < 6; k++) later(k * 0.2, () => fx('flash', x + rand(-1.5, 1.5), y + 0.4, z + rand(-1.5, 1.5), 1.2));   // aiming marks on the ground
   for (let k = 0; k < 10; k++) later(1.4 + k * 0.1, () => { const p = o.sat.position; beam(p.x, p.y - 1, p.z, x + rand(-0.3, 0.3), y + 0.5, z + rand(-0.3, 0.3)); fx('flash', x, y + 1, z, 2.4); });
-  later(2.0, () => { explosion(x, y + 1, z, 3.2); sfx('art_hhow', x, z); for (const e of ents) if (e.alive && e.team !== T.i && !flying(e)) { const d = Math.hypot(e.x - x, e.z - z); if (d < 5 + e.r * 0.5) damage(e, e === t ? 650 : 260, null); } }); }
+  later(2.0, () => { explosion(x, y + 1, z, 3.2); sfx('art_hhow', x, z); for (const e of ents) if (e.alive && e.team !== T.i && !flying(e)) { const d = Math.hypot(e.x - x, e.z - z); if (d < 5 + e.r * 0.5) damage(e, d < 2.2 + e.r * 0.5 ? 650 : 260, null); } }); }
 function siloTick(b, dt) { const P = b.parts, L = P.mslL, w = WP.icbm; if (b.sPh === undefined) { b.sPh = 'idle'; b.sT = 6; }
   b.sT -= dt; const lid = k => { P.lidL.position.x = -1.45 - 2.7 * k; P.lidR.position.x = 1.45 + 2.7 * k; };
   if (b.sPh === 'idle') { if (b.sT <= 0) { const t = siloTarget(b); if (t) { b.sTarget = t; b.sPh = 'open'; b.sT = 1.4; sfx('art_hhow', b.x, b.z); } else b.sT = 2; } }
@@ -2865,9 +2872,12 @@ function execCmd(c, pal) {
       if (T.energy < def.cost) { say('Energie insuficientă'); break; }
       T.energy -= def.cost; const wl = wallFor(type, x, z, 0); if (wl) { wl.alive = false; wl.hp = 0; scene.remove(wl.mesh); }
       const b = createBuilding(0, type, wl ? wl.x : x, wl ? wl.z : z, false, wl ? wl.rot : undefined, undefined, pal | 0); for (const u of U(ids)) if (u.isTruck) { u.state = 'build'; u.buildTarget = b; u.target = null; } break; }
+    case 'zs': { const z = ZST.find(z => z.team === 0); if (z && isFinite(c[1]) && isFinite(c[2])) { z.gx = clamp(c[1], -EDGE, EDGE); z.gz = clamp(c[2], -EDGE, EDGE); } break; }
+    case 'lf': { if (!T.tech.has('lance') || !isFinite(c[1]) || !isFinite(c[2])) break; const o = zenSat(0); if (!o) { say('Ai nevoie de satelitul de pe orbită'); break; } if (o.hold) { say('Satelitul e ocupat cu altă lovitură'); break; }
+      if (T.lanceT === undefined || T.lanceT > 0) { say('Satelitul se reîncarcă'); break; } T.lanceT = 60; T.lanceOk = 0; lanceStrike(T, o, clamp(c[1], -EDGE, EDGE), clamp(c[2], -EDGE, EDGE)); break; }
     case 'zf': { const b = byId(c[1]); if (!b || !b.alive || b.team !== 0 || b.type !== 'zenit' || !b.complete || !isFinite(c[2]) || !isFinite(c[3])) break;
       if (!(b.zc >= ZEN.full)) { say('Stația încă strânge energie'); break; } const o = zenSat(0); if (!o) { say('Ai nevoie de satelitul de pe orbită'); break; } if (o.hold) { say('Satelitul e ocupat cu altă lovitură'); break; }
-      zenFire(b, clamp(c[2], -EDGE, EDGE), clamp(c[3], -EDGE, EDGE)); o.hold = { x: b.x, y: b.y + 63.6, z: b.z }; say('☄ Rază trimisă spre satelit!'); panelSig = ''; break; }
+      zenFire(b, clamp(c[2], -EDGE, EDGE), clamp(c[3], -EDGE, EDGE)); o.hold = { x: b.x, y: b.y + 63.6, z: b.z }; say('☄ Condu raza cu mouse-ul sau cu degetul!'); panelSig = ''; break; }
     case 'ra': { const f = byId(c[1]); if (f && f.team === 0) f.rally = { x: c[2], z: c[3] }; break; }
     case 'q': { const f = byId(c[1]); if (!f || !f.alive || f.team !== 0 || !FACT_TYPES.has(f.type)) break; const d = c[2]; if (!validDesign(d) || facFor(d) !== FT(f.type)) break;
       let k = 0; for (let i = 0; i < Math.min(QMAX, c[3] | 0); i++) { const cost = unitStats(d, 0).cost; if (T.energy < cost || f.queue.length >= QMAX) break; T.energy -= cost; f.queue.push({ ch: d.ch, pr: d.pr, wp: d.wp }); k++; }
@@ -3118,7 +3128,7 @@ function setSel(arr) { if (aiming && !arr.includes(aiming)) setAim(null); for (c
 const ptrs = new Map(); let gesture = null, lpTimer = null, lastTap = { t: 0, e: null };
 const DESK = !!window.IFDesktop;   // desktop: the ghost follows the mouse, left click builds at once, right click cancels
 canvas.addEventListener('pointermove', e => { if (DESK && placing && !gesture && e.pointerType === 'mouse' && S.running && !S.paused) { const g = screenToGround(e.clientX, e.clientY); if (g) movePlacing(g.x, g.z); } });
-canvas.addEventListener('pointermove', e => { if (aiming && e.pointerType === 'mouse' && S.running && !S.paused) { const g = screenToGround(e.clientX, e.clientY); if (g) moveAim(g.x, g.z); } });
+canvas.addEventListener('pointermove', e => { if (aiming && e.pointerType === 'mouse' && S.running && !S.paused) { const g = screenToGround(e.clientX, e.clientY); if (g) moveAim(g.x, g.z); } else if (e.pointerType === 'mouse' && S.running && !S.paused && zSteer()) { const g = screenToGround(e.clientX, e.clientY); if (g) steerTo(g.x, g.z); } });
 canvas.addEventListener('contextmenu', e => { e.preventDefault(); if (DESK && placing) { cancelPlacing(); sfx('click'); } });
 canvas.addEventListener('pointerdown', e => {
   if (!S.running || S.paused) return; if (DESK && placing && e.button === 2) return; canvas.setPointerCapture(e.pointerId);
@@ -3181,8 +3191,9 @@ function boxSelect(x1, y1, x2, y2) {
   if (boxMode) { boxMode = false; $('bBox').classList.remove('on'); }
 }
 function handleTap(sx, sy) {
-  if (aiming) { const h = pickEntity(sx, sy), g = h && h.team === 1 ? h : screenToGround(sx, sy); if (g) { const b = aiming; setAim(null); doCmd(['zf', b.id, r1(g.x), r1(g.z)]); marker(g.x, g.z, 0x45d0ff); sfx('ack'); } return; }
+  if (aiming) { const h = pickEntity(sx, sy), g = h && h.team === 1 ? h : screenToGround(sx, sy); if (g) { const b = aiming; setAim(null); doCmd(b.lance ? ['lf', r1(g.x), r1(g.z)] : ['zf', b.id, r1(g.x), r1(g.z)]); marker(g.x, g.z, 0x45d0ff); sfx('ack'); } return; }
   if (placing) { const g = screenToGround(sx, sy); if (g) { movePlacing(g.x, g.z); if (DESK) { if (placing.valid) confirmPlacing(); else sfx('click'); } } return; }
+  if (zSteer() && !(gesture && gesture.mouse)) { const g = screenToGround(sx, sy); if (g) { steerTo(g.x, g.z); marker(g.x, g.z, 0x45d0ff); return; } }   // touch: tap where the beam should go
   const hit = pickEntity(sx, sy); const g = screenToGround(sx, sy);
   const units = sel.filter(e => e.kind === 'unit' && e.team === 0); const trucks = units.filter(u => u.isTruck);
   if (hit) {
@@ -3331,6 +3342,14 @@ function renderPanel() {
   panel.innerHTML = h.replace('<div class="ph">', '<div class="ph"><button class="pmin" data-act="pmin">' + (panelMini ? '▴' : '▾') + '</button>');
   panel.classList.toggle('mini', panelMini);
 }
+// the "Satelit" button: a charged Zenit station first, otherwise the satellite's own lance
+const LANCE_AIM = { lance: 1, alive: true };
+function satState() { const T = TEAMS[0], o = zenSat(0); if (!o) return { msg: 'Ai nevoie de satelitul de pe orbită', w: '—' }; if (o.hold) return { msg: '☄ Condu raza cu mouse-ul sau cu degetul!', w: '☄' };
+  const zs = ents.filter(e => e.alive && e.team === 0 && e.type === 'zenit' && e.complete), z = zs.find(e => e.zc >= ZEN.full); if (z) return { b: z }; const L = T.tech.has('lance'); if (L && T.lanceT <= 0) return { b: LANCE_AIM };
+  const w = Math.min(L ? (T.lanceT === undefined ? 20 : T.lanceT) : 1e9, ...zs.map(e => (ZEN.full - (e.zc || 0)) / ZEN.rate)); return { msg: L ? 'Satelitul se reîncarcă' : 'Cercetează „Raza orbitală” ca să ataci', w: w < 1e9 ? Math.ceil(w) + ' s' : '🔒' }; }
+let satBtn = '';
+function updSatBtn() { steerSend(); const b = $('bSat'), on = !!zenSat(0); let k = ''; if (on) { const s = satState(); k = (aiming ? 'on|' : s.b ? 'ok|' : '|') + (s.b ? 'Satelit' : s.w); } if (k === satBtn) return; satBtn = k; b.classList.toggle('hidden', !on); if (!on) return;
+  const [c, t] = k.split('|'); b.classList.toggle('on', c === 'on'); b.classList.toggle('ready', c === 'ok'); $('bSatT').textContent = t; }
 function updDyn() {
   labColPos();
   const e = sel[0]; if (!e) return;
@@ -3370,7 +3389,7 @@ function labColPos() {
   lc.style.setProperty('--s', sz + 'px'); lc.style.left = Math.max(2, r.left - sz - 7) + 'px'; lc.style.top = (r.top + 4) + 'px';
 }
 $('labCol').addEventListener('click', ev => { const b = ev.target.closest('[data-lab]'); if (!b) return; const l = byId(+b.dataset.lab); if (l && l.alive) { sfx('click'); setSel([l]); } });
-function updatePanel() { const s = computeSig(); if (s !== panelSig) { panelSig = s; renderPanel();
+function updatePanel() { updSatBtn(); const s = computeSig(); if (s !== panelSig) { panelSig = s; renderPanel();
     const lc = $('labCol'), on = !placing && sel.length === 1 && sel[0].type === 'lab' && sel[0].team === 0;
     lc.classList.toggle('hidden', !on); if (on) lc.innerHTML = labColHtml(); }
   updDyn(); }
@@ -4336,9 +4355,10 @@ $('mapEd').addEventListener('click', ev => { const b = ev.target.closest('[data-
   else if (a === 'imp') meAdd(mapFromCode($('meCode').value));
   else if (a === 'save') meAdd(cleanMap({ name: $('meName').value, size: ME.size, nr: ME.nr, dens: ME.dens, oil: ME.oil, seed: ME.fixed ? +$('meSeed').value : null })); });
 $('bAll').innerHTML = UIC.army + '<span>Armata</span>'; $('bTrucks').innerHTML = UIC.truck + '<span>Constr.</span>';
-$('bBox').innerHTML = UIC.box + '<span>Selecție</span>'; $('bBase').innerHTML = UIC.base + '<span>Baza</span>'; $('bPause').innerHTML = UIC.pause;
+$('bBox').innerHTML = UIC.box + '<span>Selecție</span>'; $('bSat').innerHTML = '<svg class="ui" viewBox="0 0 48 48"><g transform="rotate(-35 24 18)"><rect x="1" y="12" width="14" height="12" rx="1" fill="#3f7fe0" stroke="#bcd8ff" stroke-width="1.6"/><rect x="33" y="12" width="14" height="12" rx="1" fill="#3f7fe0" stroke="#bcd8ff" stroke-width="1.6"/><path d="M15 18h18" stroke="#ddd" stroke-width="2.5"/><rect x="18" y="11" width="12" height="14" rx="2" fill="#e8c46a" stroke="#fff3cf" stroke-width="1.6"/></g><path d="M29 27l9 17" stroke="#45d0ff" stroke-width="4" stroke-linecap="round"/></svg>' + '<span id="bSatT"></span>'; $('bBase').innerHTML = UIC.base + '<span>Baza</span>'; $('bPause').innerHTML = UIC.pause;
 document.querySelectorAll('#top .ri').forEach(el => el.innerHTML = UIC[el.dataset.i]);
 $('bAll').addEventListener('click', () => { setSel(ents.filter(e => e.alive && e.team === 0 && e.kind === 'unit' && !e.isTruck)); sfx('click'); });
+$('bSat').addEventListener('click', () => { sfx('click'); if (aiming) { setAim(null); return; } const s = satState(); if (s.b) setAim(s.b); else toast(s.msg); });
 $('bTrucks').addEventListener('click', () => { setSel(ents.filter(e => e.alive && e.team === 0 && e.isTruck)); sfx('click'); });
 $('bBox').addEventListener('click', () => { boxMode = !boxMode; $('bBox').classList.toggle('on', boxMode); sfx('click'); });
 $('bBase').addEventListener('click', () => { const hq = ents.find(e => e.alive && e.team === 0 && e.kind === 'bld') || { x: BASES[0].x, z: BASES[0].z }; cam.x = hq.x; cam.z = hq.z; sfx('click'); });

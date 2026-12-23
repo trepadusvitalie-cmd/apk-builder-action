@@ -547,7 +547,7 @@ const PR = {
   legs: { name: 'Picioare', hp: 1, spd: 0.62, cost: 0 },
   rotor: { name: 'Rotoare', hp: 0.8, spd: 1.55, cost: 20, air: 'rotor' },
   vtol: { name: 'Reactor VTOL', hp: 0.8, spd: 2.4, cost: 70, air: 'vtol' },
-  spider: { name: 'Păianjen', hp: 1.25, spd: 0.8, cost: 40, look: 'tracks' },
+  spider: { name: 'Păianjen', hp: 1.25, spd: 0.8, cost: 40 },
   amph: { name: 'Amfibiu', hp: 1.1, spd: 1.1, cost: 35, look: 'hover' },
   ltracks: { name: 'Șenile ușoare', hp: 1.2, spd: 0.95, cost: 25, look: 'tracks' },
 };
@@ -622,6 +622,7 @@ const BD = {
   ptrap: { name: 'Arici antitanc', icon: '', hp: 380, cost: 15, size: 2.2, time: 5, h: 1.5, req: 'traps' },
   pwall: { name: 'Zid beton', icon: '', hp: 1400, cost: 40, size: 5, time: 10, h: 3, r: 2.7, req: 'traps' },
   repairbay: { name: 'Atelier reparații', icon: '', hp: 800, cost: 160, size: 5.5, time: 24, h: 4, req: 'repair' },
+  launchpad: { name: 'Rampă de lansare orbitală', short: 'Rampă orbitală', icon: '', hp: 1800, cost: 600, size: 7, time: 40, h: 1, req: 'launch' },
   silo: { name: 'Siloz rachetă balistică', short: 'Siloz', icon: '', hp: 3200, cost: 900, size: 8, time: 60, h: 0.8, req: 'icbm' },
   airfactory: { name: 'Fabrică de aeronave', short: 'Fabr. aeronave', icon: '', hp: 1000, cost: 280, size: 8, time: 40, h: 5, req: 'drone' },
   cybfactory: { name: 'Fabrică de cyborgi', short: 'Fabr. cyborgi', icon: '', hp: 900, cost: 180, size: 6, time: 30, h: 4.5, req: 'cyborg' },
@@ -898,7 +899,7 @@ for (const k in BD) if (BD[k].cls) BD[k].cost = DCLASS[BD[k].cls].cost + WP[BD[k
 for (const k in WP) WP[k].id = k;
 // new technologies: 3D pictures rendered from their models (assets/ricons)
 for (const id of NEWT) RICON[id] = '<img class="ric r3d" alt="" src="ricons/' + id + '.webp">';
-for (const [k, r] of [['aatower', 'aa'], ['rwall', 'rwall'], ['jammer', 'jam'], ['mine', 'mines'], ['minefield', 'minefield'], ['gate', 'gate'], ['domeart', 'domeart'], ['cybunker', 'cybunker'], ['twintower', 'twinmg'], ['biggen', 'biggen'], ['depot', 'depot'], ['modfab', 'modfab'], ['earthfab', 'earthfab'], ['rockfab', 'rockfab'], ['hangar', 'hangar'], ['hospital', 'hospital']]) UIC[k] = RICON[r].replace('class="ric r3d"', 'class="ui r3d"');
+for (const [k, r] of [['aatower', 'aa'], ['rwall', 'rwall'], ['jammer', 'jam'], ['mine', 'mines'], ['minefield', 'minefield'], ['gate', 'gate'], ['domeart', 'domeart'], ['cybunker', 'cybunker'], ['twintower', 'twinmg'], ['biggen', 'biggen'], ['depot', 'depot'], ['modfab', 'modfab'], ['earthfab', 'earthfab'], ['rockfab', 'rockfab'], ['hangar', 'hangar'], ['hospital', 'hospital'], ['launchpad', 'launch']]) UIC[k] = RICON[r].replace('class="ric r3d"', 'class="ui r3d"');
 // air & cyborg rules
 const FACT_TYPES = new Set(['factory', 'airfactory', 'cybfactory', 'modfab', 'earthfab', 'rockfab']);
 const FT_ALIAS = { modfab: 'factory', earthfab: 'factory', rockfab: 'factory' }, FT = t => FT_ALIAS[t] || t;
@@ -1010,6 +1011,17 @@ function unitGeo(d, team) {
       B.add(G.cyl16, 0.3 * s, L * 0.98, 0.16 * s, x, Math.max(th, r * 1.6) * 0.9 + 0.02, 0, T.dark, PI2, 0, 0);
       B.box(0.05 * s, 0.05 * s, L * 0.9, sx * (W / 2 + 0.33 * s), by - H * 0.05, 0, T.acc);
     }
+  } else if (d.pr === 'spider') { // six armoured walking legs: hip joints on the hull sides, thigh rising to a knee, shin down to a spiked foot
+    const hipY = 0.95 * s, kx = 0.75 * s, ky = 0.5 * s, fx2 = 0.45 * s; by = hipY + 0.1 * s;
+    B.box(W * 0.8, 0.3 * s, L * 0.7, 0, hipY - 0.05 * s, 0, T.dark);   // belly plate carrying the leg joints
+    for (const sx of [-1, 1]) for (const [zk, sp] of [[-0.36, 1.08], [0, 1], [0.36, 1.08]]) {
+      const z = zk * L, hx = sx * (W / 2 - 0.05 * s), kX = hx + sx * kx * sp, kY = hipY + ky, fX = kX + sx * fx2 * sp;
+      const l1 = Math.hypot(kx * sp, ky), a1 = Math.atan2(ky, kx * sp) * sx, l2 = Math.hypot(fx2 * sp, kY), a2 = -Math.atan2(kY, fx2 * sp) * sx;
+      B.add(G.sph, 0.2 * s, 0.2 * s, 0.2 * s, hx, hipY, z, 0x3a3a36);                                  // hip joint
+      B.box(l1, 0.2 * s, 0.22 * s, (hx + kX) / 2, (hipY + kY) / 2, z, T.body, 0, 0, a1);                 // thigh (armoured)
+      B.add(G.sph, 0.15 * s, 0.15 * s, 0.15 * s, kX, kY, z, 0x3a3a36);                                  // knee
+      B.box(l2, 0.13 * s, 0.15 * s, (kX + fX) / 2, kY / 2, z, 0x4a4a46, 0, 0, a2);                        // shin
+      B.add(G.cyl10, 0.09 * s, 0.22 * s, 0.09 * s, fX, 0.1 * s, z, 0x222222); }                          // foot pad
   } else if (d.pr === 'tracks') {
     const th = 0.62 * s, tr = th / 2; by = th * 0.75 + H / 2;
     for (const sx of [-1, 1]) {
@@ -1650,6 +1662,17 @@ function bldGeo(type, team) {
       B.add(G.cyl16, 0.4, 2.2, 0.4, 2.2, 4.8, -2.0, 0x55524b); B.add(G.cyl16, 0.48, 0.2, 0.48, 2.2, 5.9, -2.0, T.acc);
       B.box(0.6, 0.6, 0.6, -1.4, 4.4, -1.4, 0x3a3833); for (let k = 0; k < 3; k++) B.box(0.05, 0.5, 0.55, -1.65 + k * 0.25, 4.5, -1.4, 0x22201d);
       break; }
+    case 'launchpad': { // orbital launch pad: concrete apron, flame trench, steel launch ring, service gantry with arms, fuel tanks
+      B.box(7.6, 0.6, 7.6, 0, -0.15, 0, conc); B.box(7.2, 0.06, 7.2, 0, 0.17, 0, conc2);
+      B.box(1.6, 0.08, 7.4, 0, 0.2, 0, 0x151515); B.add(G.cyl16, 1.6, 0.35, 1.6, 0, 0.35, 0, 0x5a5a56); B.add(G.cyl16, 1.25, 0.37, 1.25, 0, 0.36, 0, 0x1a1a1a);
+      for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + 0.785; B.box(0.3, 0.9, 0.3, Math.sin(a) * 1.35, 0.8, Math.cos(a) * 1.35, 0x8a8a86); }
+      for (let y = 0; y < 7; y++) { B.box(0.12, 1.3, 0.12, 2.4, 0.95 + y * 1.3, 0.55, 0xc8321e); B.box(0.12, 1.3, 0.12, 3.4, 0.95 + y * 1.3, 0.55, 0xc8321e); B.box(0.12, 1.3, 0.12, 2.4, 0.95 + y * 1.3, -0.55, 0xc8321e); B.box(0.12, 1.3, 0.12, 3.4, 0.95 + y * 1.3, -0.55, 0xc8321e);
+        B.box(1.1, 0.1, 1.2, 2.9, 0.35 + (y + 1) * 1.3, 0, 0x8a2418); }
+      for (const ay of [4.2, 7.4]) B.box(1.6, 0.18, 0.3, 1.5, ay, 0, 0x4a4a46);
+      B.add(G.cyl6, 0.05, 1.4, 0.05, 2.9, 10.2, 0, 0x222222); B.box(0.18, 0.18, 0.18, 2.9, 10.95, 0, 0xff3020);
+      for (const tz of [-2.6, 2.6]) { B.add(G.cyl16, 0.6, 1.8, 0.6, -2.6, 0.9, tz, 0xe8e8e2, Math.PI / 2, 0, 0); B.add(G.cyl16, 0.62, 0.12, 0.62, -2.6, 0.9, tz + 0.9 * Math.sign(tz), 0x3fb0ff, Math.PI / 2, 0, 0); }
+      B.hazard(7.2, 0.12, 0, 0.12, 3.62, 'z', 1); B.hazard(7.2, 0.12, 0, 0.12, -3.62, 'z', -1);
+      break; }
     case 'vpad': { // rearming pad: concrete disc, amber ring, H marking, edge lights, fuel bowser
       B.add(G.cyl16, 2.2, 0.5, 2.2, 0, 0.0, 0, 0x6f6a61); B.add(G.cyl16, 1.9, 0.04, 1.9, 0, 0.27, 0, 0xf0b44a); B.add(G.cyl16, 1.72, 0.05, 1.72, 0, 0.28, 0, 0x55524b);
       B.box(0.18, 0.04, 1.3, -0.45, 0.31, 0, 0xf0f0e8); B.box(0.18, 0.04, 1.3, 0.45, 0.31, 0, 0xf0f0e8); B.box(0.9, 0.04, 0.18, 0, 0.31, 0, 0xf0f0e8);
@@ -1795,6 +1818,7 @@ function createBuilding(team, type, x, z, complete, rotOverride, tier, pal) {
   const def = BD[type]; const m = makeBldMesh(type, pal);
   const y = (type === 'pump' || type === 'generator') ? heightAt(x, z) : bldY(x, z, def.size); m.grp.position.set(x, y, z);
   const rot = rotOverride !== undefined && rotOverride !== null ? rotOverride : Math.round(Math.atan2(-x, -z) / (Math.PI / 2)) * (Math.PI / 2); m.grp.rotation.y = rot;
+  if (type === 'launchpad') { const rk = rocketMesh(); rk.scale.setScalar(1.4); rk.position.y = 0.55; m.grp.add(rk); m.grp.userData.rk = rk; }   // the carrier rocket stands on the pad until launch
   scene.add(m.grp);
   const maxHp = Math.round(def.hp * TEAMS[team].shpMul * (tier !== undefined ? TIERS[tier].hp : 1));
   const b = { kind: 'bld', type, team, x, z, y, rot, def, hp: complete ? maxHp : maxHp * 0.1, maxHp, r: def.r || def.size * 0.55, h: def.h, tier, mesh: m.grp, parts: m.parts, complete: !!complete, built: complete ? 1 : 0, queue: [], prod: 0, rally: null, res: null, resProg: 0, cd: 0, acq: 0, target: null, turYaw: 0, alive: true, id: uid++, smokeT: 0, lastHit: -99, anim: Math.random() * 6, pal };
@@ -2141,8 +2165,8 @@ function updSpot(dt) { spotT -= dt; if (spotT > 0) return; spotT = 0.5;
       else if (e.kind === 'bld' && e.complete) r = 22; else continue;
       maxR = Math.max(maxR, r); const k = Math.floor(e.x / C) + ',' + Math.floor(e.z / C); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(e.x, e.z, r); }
     const out = [], set = new Set(), reach = Math.ceil(maxR / C);
-    if (grid.size || TEAMS[t].tech.has('sat')) for (const e of ents) { if (!e.alive || e.team === t || (e.team !== 0 && e.team !== 1)) continue;
-      const cx = Math.floor(e.x / C), cz = Math.floor(e.z / C); let seen = TEAMS[t].tech.has('sat') && !(e.kind === 'bld' && e.def.cam);
+    if (grid.size || TEAMS[t].satUp) for (const e of ents) { if (!e.alive || e.team === t || (e.team !== 0 && e.team !== 1)) continue;
+      const cx = Math.floor(e.x / C), cz = Math.floor(e.z / C); let seen = TEAMS[t].satUp && !(e.kind === 'bld' && e.def.cam);
       for (let i = -reach; i <= reach && !seen; i++) for (let j = -reach; j <= reach && !seen; j++) { const a = grid.get((cx + i) + ',' + (cz + j)); if (!a) continue;
         const hid = t === 1 && e.kind === 'bld' && inBerm(e.x, e.z);
         for (let q = 0; q < a.length; q += 3) { const dx = e.x - a[q], dz = e.z - a[q + 1], r = hid ? Math.min(a[q + 2], 30) : a[q + 2]; if (dx * dx + dz * dz < r * r && (t !== 1 || e.kind !== 'bld' || losClear(a[q], heightAt(a[q], a[q + 1]) + 3, a[q + 1], e))) { seen = true; break; } } }
@@ -2553,6 +2577,7 @@ function unitVisual(u, dt) {
   if (u.rotors) for (let i = 0; i < u.rotors.length; i++) u.rotors[i].rotation.y += dt * (i % 2 ? 38 : -38);
   if (u.legs) { const v = Math.hypot(u.vx, u.vz); u.walk += dt * v * 3.4; const a = Math.sin(u.walk) * 0.6 * Math.min(1, v / 1.2); u.legs[0].rotation.x = a; u.legs[1].rotation.x = -a; yy += Math.abs(Math.cos(u.walk)) * 0.06 * Math.min(1, v); }
   if (u.air === 'vtol' && u.alt > 0.3) { if (Math.random() < dt * 14) { const sh = Math.sin(u.heading), ch = Math.cos(u.heading); for (const sx of [-1, 1]) fx('trail', u.x - ch * sx * 1.6 - sh * 1.4, yy + 0.6, u.z + sh * sx * 1.6 - ch * 1.4, 0.35); } if (u.alt < 4 && Math.random() < dt * 10) fx('dust', u.x + rand(-1.5, 1.5), heightAt(u.x, u.z) + 0.2, u.z + rand(-1.5, 1.5), 1.2); }
+  if (u.d.pr === 'spider') { u.bob = (u.bob || 0) + dt * Math.hypot(u.vx, u.vz) * 3; yy += Math.abs(Math.sin(u.bob)) * 0.07; }
   if (u.d.pr === 'hover') { u.bob += dt * 3; yy += 0.2 + Math.sin(u.bob) * 0.08; }
   const sp = Math.hypot(u.vx, u.vz);
   const sh = Math.sin(u.heading), ch = Math.cos(u.heading);
@@ -2582,7 +2607,7 @@ function localToWorld(b, lx, lz) { const c = Math.cos(b.rot), s = Math.sin(b.rot
 function siloTarget(b) { let t = nearestSpotted(b.team, b.x, b.z, 1e9); if (t) return t; let best = null, bd = 1e9;
   for (const e of ents) if (e.alive && e.team !== b.team && e.kind === 'bld' && (e.team === 0 || e.team === 1)) { const d = Math.hypot(e.x - b.x, e.z - b.z); if (d < bd) { bd = d; best = e; } } return best; }
 // observation satellite: a carrier rocket lifts off next to the HQ, then the satellite circles high above the map
-const SATS = [];
+const SATS = []; let satChk = 1;
 function satMesh() { const g = new THREE.Group(), M = (c, e = 0) => new THREE.MeshStandardMaterial({ color: c, emissive: e, roughness: 0.4, metalness: 0.6 });
   const body = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.2, 1.2), M(0xd8c27a)); g.add(body);
   for (const sd of [-1, 1]) { const arm = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 0.12), M(0x999999)); arm.position.x = sd * 1.1; g.add(arm);
@@ -2594,13 +2619,19 @@ function rocketMesh() {   // carrier rocket: one smooth oval body, single colour
   for (let i = 0; i <= 24; i++) { const k = i / 24, y = 0.5 + k * (H - 0.5); pts.push(new THREE.Vector2(R * Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, (y - 5.2) / (H - 5.2)), 2.2))) * (y < 1.2 ? 0.95 + (y - 0.5) * 0.07 : 1), y)); }
   const g = new THREE.Group(), body = new THREE.Mesh(new THREE.LatheGeometry(pts, 32), new THREE.MeshStandardMaterial({ color: 0xeef0f2, roughness: 0.25, metalness: 0.35 }));
   body.castShadow = true; g.add(body); return g; }
-function launchSat(team) { const hq = ents.find(e => e.alive && e.team === team && e.type === 'hq') || ents.find(e => e.alive && e.team === team && e.kind === 'bld'); if (!hq) return addSat(team);
-  const x = hq.x + 6, z = hq.z + 6, y0 = heightAt(x, z), r = rocketMesh(); r.scale.setScalar(1.4); r.position.set(x, y0, z); scene.add(r);
+function launchSat(team) { const T = TEAMS[team]; if (!T || T.satLaunched) return;
+  const pad = ents.find(e => e.alive && e.team === team && e.type === 'launchpad' && e.complete);
+  if (!pad) { if (team === 0) { if (!T.satAsk) { T.satAsk = 1; teamToast('🛰 Satelit gata: construiește Rampa de lansare orbitală', 'done'); } return; }   // the player launches from a pad
+    const hq = ents.find(e => e.alive && e.team === team && e.type === 'hq') || ents.find(e => e.alive && e.team === team && e.kind === 'bld'); T.satLaunched = 1; if (!hq) return addSat(team); return launchFrom(team, hq.x + 6, hq.z + 6); }
+  T.satLaunched = 1; const rk = pad.mesh && pad.mesh.userData && pad.mesh.userData.rk; if (rk) rk.visible = false; launchFrom(team, pad.x, pad.z, 0.55); }
+function launchFrom(team, x, z, dy) {
+  const y0 = heightAt(x, z) + (dy || 0), r = rocketMesh(); r.scale.setScalar(1.4); r.position.set(x, y0, z); scene.add(r);
   if (team === 0) { teamToast('🚀 Lansare: satelitul pleacă pe orbită!', 'done', x, z); shake = Math.max(shake, 0.25); }
   SATS.push({ team, rocket: r, t: 0, x, z, y0 }); }
-function addSat(team) { const m = satMesh(); m.scale.setScalar(1.4); scene.add(m); SATS.push({ team, sat: m, a: team * Math.PI, t: 0 });
+function addSat(team) { if (TEAMS[team]) TEAMS[team].satUp = 1; const m = satMesh(); m.scale.setScalar(1.4); scene.add(m); SATS.push({ team, sat: m, a: team * Math.PI, t: 0 });
   if (team === 0) { teamToast('🛰 Satelit de observare pe orbită: vezi toți inamicii', 'done'); const b = $('satB'); if (b) b.classList.remove('hidden'); } }
-function updSats(dt) { for (let i = SATS.length - 1; i >= 0; i--) { const o = SATS[i]; o.t += dt;
+function updSats(dt) { if ((satChk -= dt) < 0) { satChk = 1; for (let t = 0; t < TEAMS.length; t++) if (TEAMS[t] && TEAMS[t].tech.has('sat') && !TEAMS[t].satLaunched) launchSat(t); }
+  for (let i = SATS.length - 1; i >= 0; i--) { const o = SATS[i]; o.t += dt;
     if (o.rocket) { const r = o.rocket, h = o.t < 1.2 ? 0 : 1.6 * Math.pow(o.t - 1.2, 2.2); r.position.y = o.y0 + h; r.rotation.z = Math.min(0.35, h * 0.004);
       const by = r.position.y; if (Math.random() < 0.9) { fx('fire', o.x + rand(-0.3, 0.3), by - 0.3, o.z + rand(-0.3, 0.3), 1.3); fx(o.t < 1.2 ? 'dust' : 'smoke', o.x + rand(-1, 1), by - 1.5, o.z + rand(-1, 1), o.t < 1.2 ? 2.5 : 1.8); }
       if (o.t < 1.2 && Math.random() < 0.5) fx('smoke', o.x + rand(-4, 4), o.y0 + 0.5, o.z + rand(-4, 4), 3);
@@ -3123,7 +3154,7 @@ let buildTab = 'base', defCls = 'tower', labBr = 0;
 function buildMenu(T) {
   let h = `<div class="tabs"><button data-act="btab" data-v="base" class="${buildTab === 'base' ? 'on' : ''}">${UIC.factory}Bază</button><button data-act="btab" data-v="def" class="${buildTab === 'def' ? 'on' : ''}">${UIC.tower}Apărare</button></div>`;
   if (buildTab === 'base') {
-    h += `<div class="grid">${bdBtn('generator')}${bdBtn('factory')}${bdBtn('lab')}${['repairbay', 'radartower', 'cybfactory', 'airfactory', 'vpad', 'silo', 'aatower', 'rwall', 'jammer', 'mine', 'minefield', 'gate', 'domeart', 'cybunker', 'twintower', 'biggen', 'depot', 'modfab', 'earthfab', 'rockfab', 'hangar', 'hospital'].filter(k => !BD[k].req || T.tech.has(BD[k].req)).map(bdBtn).join('')}${ents.some(e => e.alive && e.team === 0 && e.type === 'hq') ? '' : bdBtn('hq')}</div>`;
+    h += `<div class="grid">${bdBtn('generator')}${bdBtn('factory')}${bdBtn('lab')}${['repairbay', 'radartower', 'cybfactory', 'airfactory', 'vpad', 'silo', 'launchpad', 'aatower', 'rwall', 'jammer', 'mine', 'minefield', 'gate', 'domeart', 'cybunker', 'twintower', 'biggen', 'depot', 'modfab', 'earthfab', 'rockfab', 'hangar', 'hospital'].filter(k => !BD[k].req || T.tech.has(BD[k].req)).map(bdBtn).join('')}${ents.some(e => e.alive && e.team === 0 && e.type === 'hq') ? '' : bdBtn('hq')}</div>`;
   } else {
     const cls = Object.keys(DCLASS).filter(c => !DCLASS[c].req || T.tech.has(DCLASS[c].req)); if (!cls.includes(defCls)) defCls = 'tower';
     h += `<div class="chips">${cls.map(c => `<button data-act="dcls" data-v="${c}" class="${defCls === c ? 'on' : ''}">${DCLASS[c].name}</button>`).join('')}</div>`;

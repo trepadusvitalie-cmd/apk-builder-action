@@ -2571,6 +2571,32 @@ function localToWorld(b, lx, lz) { const c = Math.cos(b.rot), s = Math.sin(b.rot
 // strategic missile silo: lids slide open, missile rises out of the shaft, hot launch, lids close, long reload
 function siloTarget(b) { let t = nearestSpotted(b.team, b.x, b.z, 1e9); if (t) return t; let best = null, bd = 1e9;
   for (const e of ents) if (e.alive && e.team !== b.team && e.kind === 'bld' && (e.team === 0 || e.team === 1)) { const d = Math.hypot(e.x - b.x, e.z - b.z); if (d < bd) { bd = d; best = e; } } return best; }
+// observation satellite: a carrier rocket lifts off next to the HQ, then the satellite circles high above the map
+const SATS = [];
+function satMesh() { const g = new THREE.Group(), M = (c, e = 0) => new THREE.MeshStandardMaterial({ color: c, emissive: e, roughness: 0.4, metalness: 0.6 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.2, 1.2), M(0xd8c27a)); g.add(body);
+  for (const sd of [-1, 1]) { const arm = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 0.12), M(0x999999)); arm.position.x = sd * 1.1; g.add(arm);
+    const pan = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.06, 1.5), M(0x1b3a8a, 0x0a1a44)); pan.position.x = sd * 3.1; g.add(pan); }
+  const dish = new THREE.Mesh(new THREE.ConeGeometry(0.7, 0.4, 16, 1, true), M(0xeeeeee)); dish.rotation.x = Math.PI; dish.position.y = -0.85; g.add(dish);
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff3030 })); led.position.y = 0.7; g.add(led); g.userData.led = led; return g; }
+function rocketMesh() {   // carrier rocket: one smooth oval body, single colour, no fins
+  const pts = [], R = 0.75, H = 11; pts.push(new THREE.Vector2(0, 0), new THREE.Vector2(R * 0.7, 0), new THREE.Vector2(R * 0.95, 0.5));
+  for (let i = 0; i <= 24; i++) { const k = i / 24, y = 0.5 + k * (H - 0.5); pts.push(new THREE.Vector2(R * Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, (y - 5.2) / (H - 5.2)), 2.2))) * (y < 1.2 ? 0.95 + (y - 0.5) * 0.07 : 1), y)); }
+  const g = new THREE.Group(), body = new THREE.Mesh(new THREE.LatheGeometry(pts, 32), new THREE.MeshStandardMaterial({ color: 0xeef0f2, roughness: 0.25, metalness: 0.35 }));
+  body.castShadow = true; g.add(body); return g; }
+function launchSat(team) { const hq = ents.find(e => e.alive && e.team === team && e.type === 'hq') || ents.find(e => e.alive && e.team === team && e.kind === 'bld'); if (!hq) return addSat(team);
+  const x = hq.x + 6, z = hq.z + 6, y0 = heightAt(x, z), r = rocketMesh(); r.scale.setScalar(1.4); r.position.set(x, y0, z); scene.add(r);
+  if (team === 0) { teamToast('🚀 Lansare: satelitul pleacă pe orbită!', 'done', x, z); shake = Math.max(shake, 0.25); }
+  SATS.push({ team, rocket: r, t: 0, x, z, y0 }); }
+function addSat(team) { const m = satMesh(); m.scale.setScalar(1.4); scene.add(m); SATS.push({ team, sat: m, a: team * Math.PI, t: 0 });
+  if (team === 0) { teamToast('🛰 Satelit de observare pe orbită: vezi toți inamicii', 'done'); const b = $('satB'); if (b) b.classList.remove('hidden'); } }
+function updSats(dt) { for (let i = SATS.length - 1; i >= 0; i--) { const o = SATS[i]; o.t += dt;
+    if (o.rocket) { const r = o.rocket, h = o.t < 1.2 ? 0 : 1.6 * Math.pow(o.t - 1.2, 2.2); r.position.y = o.y0 + h; r.rotation.z = Math.min(0.35, h * 0.004);
+      const by = r.position.y; if (Math.random() < 0.9) { fx('fire', o.x + rand(-0.3, 0.3), by - 0.3, o.z + rand(-0.3, 0.3), 1.3); fx(o.t < 1.2 ? 'dust' : 'smoke', o.x + rand(-1, 1), by - 1.5, o.z + rand(-1, 1), o.t < 1.2 ? 2.5 : 1.8); }
+      if (o.t < 1.2 && Math.random() < 0.5) fx('smoke', o.x + rand(-4, 4), o.y0 + 0.5, o.z + rand(-4, 4), 3);
+      if (h > 160 || o.t > 14) { scene.remove(r); SATS.splice(i, 1); addSat(o.team); } continue; }
+    const m = o.sat; o.a += dt * 0.05; const R = HALF * 0.55; m.position.set(Math.cos(o.a) * R, 30, Math.sin(o.a) * R); m.rotation.y = -o.a; m.rotation.x = 0.25;
+    m.userData.led.visible = (o.t % 1.2) < 0.2; } }
 // orbital lance: about once a minute a beam from orbit hits the strongest enemy the side can see
 function lanceTick(T) { T.lanceT = (T.lanceT === undefined ? 20 : T.lanceT) - 1; if (T.lanceT > 0) return;
   let best = null; for (const e of SPOT[T.i] || []) if (e.alive && !flying(e) && (!best || e.maxHp > best.maxHp)) best = e; if (!best) { T.lanceT = 5; return; } T.lanceT = 60;
@@ -2659,6 +2685,7 @@ function finishResearch(team, id) {
   if (id === 'apammo') T.dmg.cannon = (T.dmg.cannon || 1) + 0.25;
   if (id === 'thermal') { T.rngMul = (T.rngMul || 1) * 1.1; for (const e of ents) if (e.alive && e.team === team && e.kind === 'unit') e.st.range *= 1.1; }
   if (id === 'lance') T.lanceT = 20;
+  if (id === 'sat') launchSat(team);
   if (id === 'cyborg') T.tech.add('legs'); if (id === 'drone') T.tech.add('rotor');
   panelSig = '';
 }
@@ -3308,7 +3335,8 @@ function pageWp() { const box = $('designer').querySelector('.mbox'); if (!box) 
     nav.children[0].disabled = PG[o.id] === 0; nav.children[2].disabled = PG[o.id] === pages - 1; });
   apply(true); if (!box.offsetHeight) return apply();
   // take one row at a time from the tallest group (weapons first) until everything fits
-  for (let n = 0; n < 30 && box.scrollHeight - box.clientHeight > 1; n++) { const o = G.filter(o => o.rows > 1).sort((a, b) => b.rows - a.rows)[0]; if (!o) break; o.rows--; apply(true); } apply(); }   // measured on the first (fullest) page so the page count stays fixed
+  const over = () => Math.max(box.scrollHeight - box.clientHeight, box.offsetHeight + 22 - window.innerHeight);   // inside its own scroll or past the screen edge
+  for (let n = 0; n < 30 && over() > 1; n++) { const o = G.filter(o => o.rows > 1).sort((a, b) => b.rows - a.rows)[0]; if (!o) break; o.rows--; apply(true); } apply(); }   // measured on the first (fullest) page so the page count stays fixed
 window.addEventListener('resize', () => { if (!$('designer').classList.contains('hidden')) pageWp(); });
 $('designer').addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b || b.disabled) return; sfx('click');
@@ -4038,7 +4066,7 @@ function update(dt) {
   for (const e of ents) if (e.alive) (e.kind === 'unit' ? updUnit : updBld)(e, dt);
   separate();
   for (let i = ents.length - 1; i >= 0; i--) if (!ents[i].alive) ents.splice(i, 1);
-  updSpot(dt); updProjs(dt); updWrecks(dt); updWells(dt); updFireZones(dt); updBoomFx(dt);
+  updSpot(dt); updSats(dt); updProjs(dt); updWrecks(dt); updWells(dt); updFireZones(dt); updBoomFx(dt);
   for (let i = markers.length - 1; i >= 0; i--) { const m = markers[i]; m.t -= dt; m.m.scale.setScalar(0.4 + m.t); m.m.material.opacity = m.t; if (m.t <= 0) { scene.remove(m.m); markers.splice(i, 1); } }
   engineAudio(dt); heat = Math.max(0, heat - dt * 0.08); AU.heat = lerp(AU.heat, clamp(heat, 0, 1), dt * 0.5);
   winT += dt; if (winT > 1) { winT = 0; checkEnd(); }

@@ -1,0 +1,16 @@
+{
+  "name": "ironfall2200",
+  "productName": "Ironfall 2200",
+  "version": "1.0.0",
+  "description": "Ironfall 2200 - desktop",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "node copy-assets.js && electron .",
+    "build:win": "node copy-assets.js && electron-packager . Ironfall2200 --platform=win32 --arch=x64 --out=dist --overwrite --ignore=^/dist --ignore=^/node_modules/.bin"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "@electron/packager": "18.3.6"
+  }
+}

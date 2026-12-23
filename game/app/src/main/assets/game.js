@@ -33,6 +33,7 @@ const MAPS = [
   { name: 'Uriașă', size: 560, rings: [[228, 9, 0, 1.1], [185, 8, 0, 1.2], [140, 7, 1, 1.3], [98, 5, 2, 1.3], [56, 4, 2, 1.2]], gar: 0.7 },
   { name: 'Gigantică', size: 2000, rings: [[760, 12, 0, 1.0], [610, 11, 0, 1.1], [460, 10, 1, 1.2], [320, 8, 1, 1.3], [200, 6, 2, 1.2], [95, 4, 2, 1.2]], gar: 0.55 },
 ];
+for (const m of MAPS) if (m.size < 1000) { const k = 1.6; m.size = Math.round(m.size * k / 20) * 20; m.rings = m.rings.map(([r, n, t, g]) => [Math.round(r * k), n, t, g]); }   // larger battlefields: much more ground between the player and the enemy
 // player-made maps (saved on the phone, shareable as a short code)
 const BUILTIN_MAPS = MAPS.length;
 function genRings(size, nr, dens) { const out = []; const r0 = size * 0.38, r1 = size * 0.16;
@@ -84,7 +85,7 @@ const OUTPOSTS = [];
 RINGS.forEach((R, ri) => {
   for (let i = 0; i < R.n; i++) {
     // keep the southern approach free near the player: spread over the remaining arc
-    const gap = R.gap; const span = TAU - gap; const a0 = gap / 2;
+    const gap = R.gap + 0.7; const span = TAU - gap; const a0 = gap / 2;   // wider empty arc in front of the player: the first enemy bases stand farther away
     const a = a0 + span * (i + 0.5) / R.n;
     OUTPOSTS.push({ x: Math.sin(a) * R.r, z: Math.cos(a) * R.r, tier: R.tier, a, prodT: 0, nextWave: 0, citadel: false });
   }
@@ -127,6 +128,27 @@ function rawH(x, z) {
   if (w.sand > 0.05) { const d = Math.sin(x * 0.11 + fbm(x * 0.03, z * 0.03) * 6 + z * 0.05); h += Math.pow(d * 0.5 + 0.5, 2) * 4.5 * w.sand; }
   return h;
 }
+// a ring of wooded hills around the player's base hides it from the enemy; the roads cut passes through it
+const BERM = { x: PLAYER.x, z: PLAYER.z - 8, r0: 54, r1: 80, h: 9 };
+function bermW(x, z) { const d = Math.hypot(x - BERM.x, z - BERM.z); if (d < BERM.r0 || d > BERM.r1) return 0;
+  let w = Math.sin((d - BERM.r0) / (BERM.r1 - BERM.r0) * Math.PI); w *= w;
+  for (const o of OUTPOSTS) if (Math.hypot(x - o.x, z - o.z) < 36) return 0;
+  if (NETCFG) for (const b of GUEST_BASE.slice(1)) { const q = Math.hypot(x - b.x, z - b.z); if (q < 40) w *= smooth(clamp((q - 30) / 10, 0, 1)); }
+  return w; }
+// only three roads cut a pass through the hills (to the centre and to the two nearest enemy bases); the others climb over them
+const PASSES = [[PLAYER.x, PLAYER.z, 0, 0], ...[...OUTPOSTS].filter(o => !o.citadel).sort((a, b) => Math.hypot(a.x - PLAYER.x, a.z - PLAYER.z) - Math.hypot(b.x - PLAYER.x, b.z - PLAYER.z)).slice(0, 2).map(o => [PLAYER.x, PLAYER.z, o.x, o.z])];
+function passD(x, z) { let bd = 1e9; for (const s of PASSES) { const dx = s[2] - s[0], dz = s[3] - s[1], l2 = dx * dx + dz * dz || 1; const t = clamp(((x - s[0]) * dx + (z - s[1]) * dz) / l2, 0, 1); bd = Math.min(bd, Math.hypot(x - s[0] - dx * t, z - s[1] - dz * t)); } return bd; }
+const NEAR_E = Math.min(...OUTPOSTS.map(o => Math.hypot(o.x - PLAYER.x, o.z - PLAYER.z)));
+function hillsH(x, z) {   // rolling hills in the open land between the player's base and the first enemy bases; roads stay level
+  const d = Math.hypot(x - BERM.x, z - BERM.z); const a = smooth(clamp((d - BERM.r1 + 6) / 20, 0, 1)) * smooth(clamp((NEAR_E - 30 - d) / 25, 0, 1)); if (a <= 0) return 0;
+  for (const o of OUTPOSTS) if (Math.hypot(x - o.x, z - o.z) < 45) return 0;
+  const r = roadInfo(x, z).d; const cut = smooth(clamp((r - ROAD_W - 1) / 10, 0, 1)); if (cut <= 0) return 0;
+  const n = fbm(x * 0.022 + 31, z * 0.022 - 17), hh = smooth(clamp((n - 0.42) / 0.3, 0, 1));
+  return a * cut * hh * wellCut(x, z) * 17; }
+const wellCut = (x, z) => { let k = 1; for (const p of WELL_POS) { const q = Math.hypot(x - p[0], z - p[1]); if (q < 22) k *= smooth(clamp((q - 12) / 10, 0, 1)); } return k; };
+function bermH(x, z) { const w = bermW(x, z) * wellCut(x, z); if (!w) return 0; const r = passD(x, z); const cut = smooth(clamp((r - ROAD_W - 2) / 10, 0, 1));
+  return w * cut * BERM.h * (0.75 + 0.5 * fbm(x * 0.05 + 11, z * 0.05 - 7)); }
+const inBerm = (x, z) => Math.hypot(x - BERM.x, z - BERM.z) < BERM.r0 + 6;
 const baseH = (x, z) => Math.max(rawH(x, z), 0);
 const hubH = (x, z) => { const f = FLAT.find(f => Math.hypot(f.x - x, f.z - z) < f.r); if (!f) return baseH(x, z); if (f.h === undefined) f.h = flatLevel(f); return f.h; };
 // level of a flattened base: the average ground around it, so a base never sits in a pit below its surroundings
@@ -136,9 +158,11 @@ function heightFull(x, z) {
   if (h < 0) h *= 0.2;   // no pits: hollows are filled almost level
   { const r = roadInfo(x, z); if (r.d < ROAD_W + ROAD_B) { const s = r.s; if (s[4] === undefined) { s[4] = hubH(s[0], s[1]); s[5] = hubH(s[2], s[3]); } const rh = lerp(s[4], s[5], r.t); const t = smooth(clamp((r.d - ROAD_W) / ROAD_B, 0, 1)); h = rh * (1 - t) + h * t; } }
   for (const f of FLAT) { const dx = x - f.x, dz = z - f.z; const d = Math.sqrt(dx * dx + dz * dz); if (d < f.r + 26) { if (f.h === undefined) f.h = flatLevel(f); const t = smooth(clamp((d - f.r) / 26, 0, 1)); h = f.h * (1 - t) + h * t; } }
+  h += bermH(x, z) + hillsH(x, z);
   const e = Math.max(Math.abs(x), Math.abs(z)); if (e > HALF - 12) h += Math.pow(e - (HALF - 12), 1.5) * 0.8;
   return h;
 }
+for (const p of WELL_POS) for (let k = 0; k < 60 && (heightFull(p[0], p[1]) > 13 || [0, 1, 2, 3, 4, 5, 6, 7].some(i => heightFull(p[0] + Math.sin(i * 0.785) * 13, p[1] + Math.cos(i * 0.785) * 13) > 14)); k++) { const l = Math.hypot(p[0], p[1]) || 1; p[0] -= p[0] / l * 5; p[1] -= p[1] / l * 5; }   // wells that landed on a mountain slide toward the centre, so trucks can reach them
 const WELLS = WELL_POS.map(p => ({ x: p[0], z: p[1], h: heightFull(p[0], p[1]), pump: null, fxT: Math.random() }));
 // height grid cache (1 unit resolution) for fast lookups
 // big maps use a coarser grid that matches the terrain mesh vertices exactly
@@ -387,7 +411,7 @@ function buildDecor() { DRS = SEED ^ 0x5eed1;
   const B = new Builder();
   const ok = (x, z, m) => { if (Math.abs(x) > EDGE - 2 || Math.abs(z) > EDGE - 2) return false; if (onRoad(x, z, 4 + Math.max(0, m))) return false; for (const b of FLAT) if (Math.hypot(x - b.x, z - b.z) < b.r + 6 + m) return false; for (const w of WELLS) if (Math.hypot(x - w.x, z - w.z) < 8 + m) return false; return true; };
   // impassable mountain peaks
-  for (let z = -EDGE; z <= EDGE; z += 5) for (let x = -EDGE; x <= EDGE; x += 5) { if (heightAt(x, z) > 15 && ok(x, z, -6)) OBST.push({ x, z, r: 3.4, mtn: true }); }
+  for (let z = -EDGE; z <= EDGE; z += 5) for (let x = -EDGE; x <= EDGE; x += 5) { if (heightAt(x, z) - bermH(x, z) - hillsH(x, z) > 15 && ok(x, z, -6)) OBST.push({ x, z, r: 3.4, mtn: true }); }
   let tries = 0, clusters = 0;
   while (clusters < Math.round(34 * Math.min(SC * SC, 9)) && tries < 900 * Math.min(SC * SC, 9)) {
     tries++; const cx = drand(-EDGE, EDGE), cz = drand(-EDGE, EDGE); if (!ok(cx, cz, 6)) continue;
@@ -402,6 +426,15 @@ function buildDecor() { DRS = SEED ^ 0x5eed1;
       OBST.push({ x, z, r: Math.max(w, d) * 0.6 });
       for (let k = 0; k < 4; k++) { const rx = x + drand(-4, 4), rz = z + drand(-4, 4); B.add(G.ico, drand(0.3, 0.9), drand(0.2, 0.5), drand(0.3, 0.9), rx, heightAt(rx, rz) + 0.1, rz, col, drand(0, 3), drand(0, 3), 0); }
     }
+  }
+  // dense forest on the hills that hide the player's base
+  for (let i = 0; i < 1100; i++) { const a = DR() * TAU, d = drand(BERM.r0 + 3, BERM.r1 - 3); const x = BERM.x + Math.sin(a) * d, z = BERM.z + Math.cos(a) * d;
+    if (bermW(x, z) < 0.25 || Math.abs(x) > EDGE - 2 || Math.abs(z) > EDGE - 2 || passD(x, z) < ROAD_W + 4 || WELLS.some(w => Math.hypot(x - w.x, z - w.z) < 8)) continue;
+    const y = heightAt(x, z); const bw = biomeW(x, z);
+    if (bw.snow > 0.5) { const h = drand(5, 8.5); B.add(G.cone, 0.3, h * 0.5, 0.3, x, y + h * 0.25, z, 0x3b2a1e); for (let k = 0; k < 4; k++) { const sk = (1 - k * 0.22) * h * 0.27; B.add(G.cone, sk, h * 0.3, sk, x, y + h * (0.3 + k * 0.18), z, [0x1f3b2c, 0x24432f, 0x1a3427][k % 3], 0, k * 0.7, 0); } }
+    else { const h = drand(4, 7); const pal = dpick([[0x3f6b2a, 0x4d7a30, 0x5f8a36], [0x36602a, 0x447030, 0x527d34], [0x2f5a26, 0x3d6a2c, 0x4a7530]]);
+      B.add(G.cone, 0.28, h * 0.75, 0.28, x, y + h * 0.37, z, 0x4a3524); B.add(G.ico, h * 0.4, h * 0.34, h * 0.4, x, y + h * 0.72, z, pal[0], drand(0, 3), drand(0, 3), 0);
+      for (let k = 0; k < 3; k++) { const b = k / 3 * TAU + drand(0, 1); B.add(G.ico, h * 0.26, h * 0.22, h * 0.26, x + Math.sin(b) * h * 0.28, y + h * drand(0.7, 0.9), z + Math.cos(b) * h * 0.28, pal[1 + (k % 2)], drand(0, 3), drand(0, 3), 0); } }
   }
   // vegetation by biome
   for (let i = 0; i < 1400 * Math.min(SC * SC, 2.6); i++) {
@@ -2084,6 +2117,7 @@ const timers = []; function later(t, fn) { timers.push({ t: S.time + t, fn }); }
 
 // radar spotting: enemies near a friendly radar tower / radar vehicle can be shelled by artillery emplacements from afar
 const SPOT = [[], []], SPOTSET = [new Set(), new Set()]; let spotT = 0;
+const KNOWN = new Set();   // player buildings the enemy has found: attack waves go only there, otherwise they search
 // what each side can see: radar towers and radar units far, every other unit and building around itself
 function updSpot(dt) { spotT -= dt; if (spotT > 0) return; spotT = 0.5;
   const C = 40;
@@ -2097,8 +2131,9 @@ function updSpot(dt) { spotT -= dt; if (spotT > 0) return; spotT = 0.5;
     if (grid.size || TEAMS[t].tech.has('sat')) for (const e of ents) { if (!e.alive || e.team === t || (e.team !== 0 && e.team !== 1)) continue;
       const cx = Math.floor(e.x / C), cz = Math.floor(e.z / C); let seen = TEAMS[t].tech.has('sat') && !(e.kind === 'bld' && e.def.cam);
       for (let i = -reach; i <= reach && !seen; i++) for (let j = -reach; j <= reach && !seen; j++) { const a = grid.get((cx + i) + ',' + (cz + j)); if (!a) continue;
-        for (let q = 0; q < a.length; q += 3) { const dx = e.x - a[q], dz = e.z - a[q + 1], r = a[q + 2]; if (dx * dx + dz * dz < r * r) { seen = true; break; } } }
-      if (seen) { out.push(e); set.add(e); } }
+        const hid = t === 1 && e.kind === 'bld' && inBerm(e.x, e.z);
+        for (let q = 0; q < a.length; q += 3) { const dx = e.x - a[q], dz = e.z - a[q + 1], r = hid ? Math.min(a[q + 2], 30) : a[q + 2]; if (dx * dx + dz * dz < r * r && (t !== 1 || e.kind !== 'bld' || losClear(a[q], heightAt(a[q], a[q + 1]) + 3, a[q + 1], e))) { seen = true; break; } } }
+      if (seen) { out.push(e); set.add(e); if (t === 1 && e.kind === 'bld') KNOWN.add(e); } }
     SPOT[t] = out; SPOTSET[t] = set; } }
 const spotted = (team, e) => SPOTSET[team] && SPOTSET[team].has(e);
 const effRange = (u, t) => u.st.w.long && t && spotted(u.team, t) ? LONG_R : u.st.range * (u.rb || 1);
@@ -2790,11 +2825,15 @@ function aiTick() {
     // attack waves (outer outposts attack first; the citadel only defends until late)
     if (t >= o.nextWave && home.length > TIERS[o.tier].garrison) {
       const extra = home.slice(TIERS[o.tier].garrison);
-      const targets = playerUnits.filter(e => e.kind === 'bld');
+      for (const k of KNOWN) if (!k.alive) KNOWN.delete(k);
+      const targets = [...KNOWN];
       if (targets.length && extra.length >= 2) {
         const tg = targets.reduce((a, b) => Math.hypot(a.x - o.x, a.z - o.z) < Math.hypot(b.x - o.x, b.z - o.z) ? a : b);
         for (const u of extra) { u.state = 'amove'; u.amove = true; u.tx = tg.x + srand(-6, 6); u.tz = tg.z + srand(-6, 6); u.post = null; u.defending = false; }
         toast(`⚠ Val de atac din ${TIERS[o.tier].name}!`); pings.push({ x: o.x, z: o.z, t: 2 });
+      } else if (extra.length >= 2) {   // the base has not been found yet: a small patrol searches the land, then returns home
+        const sx = clamp(o.x + srand(-90, 90) * SC, -EDGE + 10, EDGE - 10), sz = clamp(o.z + srand(-20, 90) * SC, -EDGE + 10, EDGE - 10);
+        for (const u of extra.slice(0, 2)) { u.state = 'amove'; u.amove = true; u.tx = sx + srand(-5, 5); u.tz = sz + srand(-5, 5); u.defending = false; }
       }
       o.nextWave = t + srand(90, 140) * dm;
     }

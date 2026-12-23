@@ -106,7 +106,7 @@ function roadInfo(x, z) {   // distance to the nearest road and how far along it
   return { d: bd, s: bs, t: bt };
 }
 const onRoad = (x, z, m) => roadInfo(x, z).d < ROAD_W + (m || 0);
-const WELL_POS = [[-14, PLAYER.z + 12], [16, PLAYER.z + 10], [0, PLAYER.z - 16], ...GUEST_BASE.slice(1).map(b => [b.x + (b.x < 0 ? -12 : 12), b.z + 9]), ...[[-40, 118], [42, 116], [-70, 95], [72, 92], [0, 70], [-95, 40], [96, 30], [-20, -96], [30, -120], [-110, -40], [110, -70], [-60, -130], [70, 60], [-60, 60]].map(([x, z]) => [x * SC, z * SC])];
+const WELL_POS = [[-14, PLAYER.z + 12], [16, PLAYER.z + 10], [0, PLAYER.z - 16], [-45, PLAYER.z - 30], [46, PLAYER.z - 28], [-28, PLAYER.z - 50], [29, PLAYER.z - 51], ...GUEST_BASE.slice(1).map(b => [b.x + (b.x < 0 ? -12 : 12), b.z + 9]), ...[[-40, 118], [42, 116], [-70, 95], [72, 92], [0, 70], [-95, 40], [96, 30], [-20, -96], [30, -120], [-110, -40], [110, -70], [-60, -130], [70, 60], [-60, 60]].map(([x, z]) => [x * SC, z * SC])];
 { let k = 0; const extra = Math.min(170, Math.round(16 * (SC * SC - 1) + (MC.custom ? 14 * Math.min(SC * SC, 11) * (MC.oil - 1) : 0))); for (let t = 0; k < extra && t < 9000; t++) { const x = (hash2(t, 7) - 0.5) * (MAP - 40), z = (hash2(t, 13) - 0.5) * (MAP - 40);
   if (Math.hypot(x, z) < 40 || Math.hypot(x - PLAYER.x, z - PLAYER.z) < 35 || GUEST_BASE.some(b => Math.hypot(x - b.x, z - b.z) < 30) || OUTPOSTS.some(o => Math.hypot(o.x - x, o.z - z) < 24) || WELL_POS.some(w => Math.hypot(w[0] - x, w[1] - z) < 30)) continue; WELL_POS.push([x, z]); k++; } }
 for (const o of OUTPOSTS) if (!o.citadel) { const a = o.a + 0.18; const r = Math.hypot(o.x, o.z) + 9; WELL_POS.push([Math.sin(a) * r, Math.cos(a) * r]); }
@@ -129,26 +129,26 @@ function rawH(x, z) {
   return h;
 }
 // a ring of wooded hills around the player's base hides it from the enemy; the roads cut passes through it
-const BERM = { x: PLAYER.x, z: PLAYER.z - 8, r0: 54, r1: 80, h: 9 };
+const BERM = { x: PLAYER.x, z: PLAYER.z - 8, r0: 84, r1: 120, h: 15, pit: 28, pr: 58 };   // the base sits deep in a wide pit with one ramp out toward the centre, behind a wooded rim
 function bermW(x, z) { const d = Math.hypot(x - BERM.x, z - BERM.z); if (d < BERM.r0 || d > BERM.r1) return 0;
   let w = Math.sin((d - BERM.r0) / (BERM.r1 - BERM.r0) * Math.PI); w *= w;
   for (const o of OUTPOSTS) if (Math.hypot(x - o.x, z - o.z) < 36) return 0;
   if (NETCFG) for (const b of GUEST_BASE.slice(1)) { const q = Math.hypot(x - b.x, z - b.z); if (q < 40) w *= smooth(clamp((q - 30) / 10, 0, 1)); }
   return w; }
-// only three roads cut a pass through the hills (to the centre and to the two nearest enemy bases); the others climb over them
-const PASSES = [[PLAYER.x, PLAYER.z, 0, 0], ...[...OUTPOSTS].filter(o => !o.citadel).sort((a, b) => Math.hypot(a.x - PLAYER.x, a.z - PLAYER.z) - Math.hypot(b.x - PLAYER.x, b.z - PLAYER.z)).slice(0, 2).map(o => [PLAYER.x, PLAYER.z, o.x, o.z])];
-function passD(x, z) { let bd = 1e9; for (const s of PASSES) { const dx = s[2] - s[0], dz = s[3] - s[1], l2 = dx * dx + dz * dz || 1; const t = clamp(((x - s[0]) * dx + (z - s[1]) * dz) / l2, 0, 1); bd = Math.min(bd, Math.hypot(x - s[0] - dx * t, z - s[1] - dz * t)); } return bd; }
 const NEAR_E = Math.min(...OUTPOSTS.map(o => Math.hypot(o.x - PLAYER.x, o.z - PLAYER.z)));
 function hillsH(x, z) {   // rolling hills in the open land between the player's base and the first enemy bases; roads stay level
   const d = Math.hypot(x - BERM.x, z - BERM.z); const a = smooth(clamp((d - BERM.r1 + 6) / 20, 0, 1)) * smooth(clamp((NEAR_E - 30 - d) / 25, 0, 1)); if (a <= 0) return 0;
   for (const o of OUTPOSTS) if (Math.hypot(x - o.x, z - o.z) < 45) return 0;
   const r = roadInfo(x, z).d; const cut = smooth(clamp((r - ROAD_W - 1) / 10, 0, 1)); if (cut <= 0) return 0;
   const n = fbm(x * 0.022 + 31, z * 0.022 - 17), hh = smooth(clamp((n - 0.42) / 0.3, 0, 1));
-  return a * cut * hh * wellCut(x, z) * 17; }
+  return a * cut * hh * wellCut(x, z) * 22; }
 const wellCut = (x, z) => { let k = 1; for (const p of WELL_POS) { const q = Math.hypot(x - p[0], z - p[1]); if (q < 22) k *= smooth(clamp((q - 12) / 10, 0, 1)); } return k; };
-function bermH(x, z) { const w = bermW(x, z) * wellCut(x, z); if (!w) return 0; const r = passD(x, z); const cut = smooth(clamp((r - ROAD_W - 2) / 10, 0, 1));
-  return w * cut * BERM.h * (0.75 + 0.5 * fbm(x * 0.05 + 11, z * 0.05 - 7)); }
-const inBerm = (x, z) => Math.hypot(x - BERM.x, z - BERM.z) < BERM.r0 + 6;
+const exitW = (x, z) => { const dz = BERM.z - z; if (dz <= 0) return 0; const off = 46 * smooth(clamp((dz - BERM.pr + 6) / 70, 0, 1)); return smooth(clamp((17 - Math.abs(x - BERM.x - off)) / 8, 0, 1)); };   // the ramp out of the pit bends to one side, so nobody can look straight down it into the base
+function bermH(x, z) { const d = Math.hypot(x - BERM.x, z - BERM.z); if (d > BERM.r1 + 70) return 0; const ew = exitW(x, z);
+  const dn = BERM.pit * (1 - smooth(clamp((d - BERM.pr) / 28, 0, 1))), dr = BERM.pit * (1 - clamp((BERM.z - z - BERM.pr) / 100, 0, 1));
+  const depth = lerp(dn, Math.max(dn, dr), ew); const w = bermW(x, z) * wellCut(x, z) * (1 - ew);
+  return -depth + w * BERM.h * (0.85 + 0.3 * fbm(x * 0.04 + 11, z * 0.04 - 7)); }
+const inBerm = (x, z) => Math.hypot(x - BERM.x, z - BERM.z) < BERM.pr + 20;
 const baseH = (x, z) => Math.max(rawH(x, z), 0);
 const hubH = (x, z) => { const f = FLAT.find(f => Math.hypot(f.x - x, f.z - z) < f.r); if (!f) return baseH(x, z); if (f.h === undefined) f.h = flatLevel(f); return f.h; };
 // level of a flattened base: the average ground around it, so a base never sits in a pit below its surroundings
@@ -428,8 +428,8 @@ function buildDecor() { DRS = SEED ^ 0x5eed1;
     }
   }
   // dense forest on the hills that hide the player's base
-  for (let i = 0; i < 1100; i++) { const a = DR() * TAU, d = drand(BERM.r0 + 3, BERM.r1 - 3); const x = BERM.x + Math.sin(a) * d, z = BERM.z + Math.cos(a) * d;
-    if (bermW(x, z) < 0.25 || Math.abs(x) > EDGE - 2 || Math.abs(z) > EDGE - 2 || passD(x, z) < ROAD_W + 4 || WELLS.some(w => Math.hypot(x - w.x, z - w.z) < 8)) continue;
+  for (let i = 0; i < 4000; i++) { const a = DR() * TAU, d = drand(BERM.r0 + 3, BERM.r1 - 3); const x = BERM.x + Math.sin(a) * d, z = BERM.z + Math.cos(a) * d;
+    if (bermW(x, z) < 0.25 || Math.abs(x) > EDGE - 2 || Math.abs(z) > EDGE - 2 || exitW(x, z) > 0.05 || onRoad(x, z, 3) || WELLS.some(w => Math.hypot(x - w.x, z - w.z) < 8)) continue;
     const y = heightAt(x, z); const bw = biomeW(x, z);
     if (bw.snow > 0.5) { const h = drand(5, 8.5); B.add(G.cone, 0.3, h * 0.5, 0.3, x, y + h * 0.25, z, 0x3b2a1e); for (let k = 0; k < 4; k++) { const sk = (1 - k * 0.22) * h * 0.27; B.add(G.cone, sk, h * 0.3, sk, x, y + h * (0.3 + k * 0.18), z, [0x1f3b2c, 0x24432f, 0x1a3427][k % 3], 0, k * 0.7, 0); } }
     else { const h = drand(4, 7); const pal = dpick([[0x3f6b2a, 0x4d7a30, 0x5f8a36], [0x36602a, 0x447030, 0x527d34], [0x2f5a26, 0x3d6a2c, 0x4a7530]]);

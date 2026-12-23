@@ -266,7 +266,7 @@ function prismX(pts) { const sh = new THREE.Shape(pts.map(p => new THREE.Vector2
 function prismY(pts) { const sh = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1]))); const g = new THREE.ExtrudeGeometry(sh, { depth: 1, bevelEnabled: false }); g.rotateX(Math.PI / 2); g.translate(0, 1, 0); const n = g.index ? g.toNonIndexed() : g; n.computeVertexNormals(); return n; }
 class Builder {
   constructor() { this.parts = []; }
-  add(geo, sx, sy, sz, x, y, z, color, rx = 0, ry = 0, rz = 0) { this.parts.push({ geo, sx, sy, sz, x, y, z, color, rx, ry, rz }); return this; }
+  add(geo, sx, sy, sz, x, y, z, color, rx = 0, ry = 0, rz = 0) { if (this.mute) return this; this.parts.push({ geo, sx, sy, sz, x, y, z, color, rx, ry, rz }); return this; }
   box(w, h, d, x, y, z, c, rx, ry, rz) { return this.add(G.box, w, h, d, x, y, z, c, rx, ry, rz); }
   // yellow/black warning band on a face: ax 'z' = band faces ±z (runs along x), ax 'x' = faces ±x (runs along z)
   hazard(len, h, x, y, z, ax, sgn) { const n = Math.max(2, Math.round(len / (h * 1.1))), st = len / n, t = 0.025;
@@ -973,12 +973,13 @@ function smallUnitGeo(d, T, s, B, tb) {
   return { body: B.build(), tur: tb.build(), turY: by - 0.22 * s, msl: null, rotors: rot, bladeGeo: bl.build() };
 }
 function unitGeo(d, team) {
-  const key = d.ch + d.pr + d.wp + team + (d.bld ? 'b' : ''); if (geoCache[key]) return geoCache[key]; { const lw = WP[d.wp] && WP[d.wp].look, lp = PR[d.pr] && PR[d.pr].look; if (lw || lp) return geoCache[key] = unitGeo({ ...d, wp: lw || d.wp, pr: lp || d.pr }, team); }
+  const key = d.ch + d.pr + d.wp + team + (d.bld ? 'b' : '') + (d.only || ''); if (geoCache[key]) return geoCache[key]; { const lw = WP[d.wp] && WP[d.wp].look, lp = PR[d.pr] && PR[d.pr].look; if (lw || lp) return geoCache[key] = unitGeo({ ...d, wp: lw || d.wp, pr: lp || d.pr }, team); }
   const hu = CH[d.ch].hue; const tn = (c, k) => new THREE.Color(c).lerp(new THREE.Color(hu), 0.65).multiplyScalar(k).getHex(); const tk = hu ? 1 : 1;
   const T = CH[d.ch].gold ? { ...TEAMC[team], body: 0xd4a832, dark: 0x5e4c1c } : hu ? { ...TEAMC[team], body: tn(TEAMC[team].body, 1), dark: tn(TEAMC[team].dark, 0.55) } : TEAMC[team], s = CH[d.ch].size, B = new Builder(), tb = new Builder(); B.uvScale = tb.uvScale = 1.1;
   if (d.pr === 'rotor' || d.pr === 'legs') return geoCache[key] = smallUnitGeo(d, T, s, B, tb);
   const VT = d.pr === 'vtol'; const HULL_L = { omissile: 3.9, ballistic: 3.3, hhowitzer: 3.3, rbattery: 3.1, salvo: 3.0, smissile: 2.9, howitzer: 2.9, ihowitzer: 2.9, rhowitzer: 2.9, plasma: 2.8 }; const L = (VT ? 3.5 : d.pr === 'wheels' || d.pr === 'tracks' || d.pr === 'halftrack' || d.pr === 'hover' ? (HULL_L[d.wp] || 2.4) : 2.4) * s * (d.pr === 'hover' ? 1.2 : 1), W = (VT ? 1.0 : 1.65) * s, H = (d.pr === 'tracks' || d.pr === 'halftrack' ? 0.6 : 0.72) * s; const PI2 = Math.PI / 2;
   let by, msl = null;
+  B.mute = d.only === 'ch' || d.only === 'wp';   // designer icons: 'ch' = body alone, 'pr' = running gear alone, 'wp' = weapon alone
   const wheel = (r, wd, x, y, z, sx) => { // chunky off-road tyre: tread rings, deep rim, coloured hub
     B.add(G.cyl16, r, wd, r, x, y, z, 0x1b1a18, 0, 0, PI2);
     for (const o of [-0.36, 0, 0.36]) B.add(G.cyl16, r * 1.04, wd * 0.16, r * 1.04, x + o * wd, y, z, 0x262421, 0, 0, PI2);
@@ -1032,6 +1033,7 @@ function unitGeo(d, team) {
     B.box(sw * 1.04, 0.14, sl - sw * 0.5, 0, 0.12, 0, 0x2a2622); for (const sz of [-1, 1]) B.add(G.cyl16, sw * 0.52, 0.14, sw * 0.34, 0, 0.12, sz * (sl - sw * 0.5) / 2, 0x2a2622);
     for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) B.box(0.04 * s, 0.16, 0.22 * s, sx * sw * 0.5, 0.36, -L * 0.2 + k * L * 0.2, 0x1a1a18);
   }
+  B.mute = d.only === 'pr' || d.only === 'wp';
   // modern angular hull: sloped glacis, flat deck, angled rear
   B.add(G.hull, W * 0.98, H, L, 0, by, 0, T.body);
   B.add(G.hull, W * 0.7, H * 0.12, L * 0.5, 0, by + H * 0.5, -L * 0.18, T.dark); // engine deck
@@ -1318,6 +1320,7 @@ function unitGeo(d, team) {
     tb.add(G.cyl6, 0.05, 0.6 * s, 0.05, 0, 0.9 * s, -1.25 * s, 0x333333);
     tb.add(G.sph, 0.12 * s, 0.12 * s, 0.12 * s, 0.3 * s, 0.7 * s, 0.4 * s, 0xff9a20);
   }
+  B.mute = false; if (d.only && d.only !== 'wp') { tb.parts.length = 0; msl = null; }
   const res = { body: B.build(), tur: tb.build(), turY: top, msl };
   geoCache[key] = res; return res;
 }
@@ -3257,7 +3260,7 @@ function fixDesign(ft, f) { const T = TEAMS[0]; const D = defDesign(ft);
   if (ft === 'cybfactory' && !CH[dsg.ch].only) dsg.ch = 'cyborg';
   if (!validDesign(dsg)) dsg.wp = 'mg'; if (!validDesign(dsg)) Object.assign(dsg, D); }
 let dsgBase = null;
-function openDesigner(f) { dsgFactory = f; const mine = lastDesigns.filter(d => facFor(d) === FT(f.type)); if (mine[0]) dsg = { ...mine[0] }; fixDesign(FT(f.type)); dsgBase = { ...(mine[0] || dsg) }; $('designer').classList.remove('hidden'); renderDesigner(); }
+function openDesigner(f) { dsgFactory = f; PG.dPr = PG.dCh = PG.dWp = -1; const mine = lastDesigns.filter(d => facFor(d) === FT(f.type)); if (mine[0]) dsg = { ...mine[0] }; fixDesign(FT(f.type)); dsgBase = { ...(mine[0] || dsg) }; $('designer').classList.remove('hidden'); renderDesigner(); }
 // numbers used by the comparison bars and the spider chart
 function dsgVals(d) { const st = unitStats(d, 0), w = st.w; return { hp: st.hp, spd: st.speed, atk: w.dmg > 0 ? w.dmg / w.rof : 0, rng: st.range, sup: w.kind === 'radar' ? w.aura : w.kind === 'repair' ? w.heal : 0, cost: st.cost, time: st.time }; }
 const DSG_AX = [['hp', 'Viață', 900], ['spd', 'Viteză', 9], ['atk', 'Atac', 45], ['rng', 'Rază', 36], ['cost', 'Ieftin', 420]];
@@ -3280,7 +3283,7 @@ function renderDesigner() {
   const ft = dsgFactory ? FT(dsgFactory.type) : 'factory', LS = dsgLists(ft);
   $('dPr').innerHTML = LS.pr.map(k => card(PR, 'pr', k, o => `${o.cost}⚡ · viteză ×${o.spd}`)).join('');
   $('dCh').innerHTML = LS.ch.map(k => card(CH, 'ch', k, o => `${o.cost}⚡ · ${o.hp} viață`)).join('');
-  $('dWp').innerHTML = (LS.wp || ['mg', 'cannon', 'flame', 'rockets', 'viper', 'laser', 'mortar', ...ART_W.filter(k => k !== 'mortar' && T.tech.has(k)), 'rail', 'gatling', 'cryo', 'emp', 'sonic', 'atgm', 'frag', 'siege', 'apc', 'radar', 'command', 'repair', 'engineer', 'tanker', 'truck']).map(k => card(WP, 'wp', k, o => o.kind === 'radar' ? `${o.cost}⚡ · +25% rază aliați` : o.kind === 'repair' ? `${o.cost}⚡ · repară ${o.heal}/s` : o.kind === 'truck' ? `${o.cost}⚡ · construiește` : o.kind === 'tanker' ? `${o.cost}⚡ · +1⚡/s` : `${o.cost}⚡ · rază ${o.range}`)).join('');
+  $('dWp').innerHTML = (LS.wp || ['mg', 'cannon', 'flame', 'rockets', 'viper', 'laser', 'mortar', ...ART_W.filter(k => k !== 'mortar' && T.tech.has(k)), 'rail', 'gatling', 'cryo', 'emp', 'sonic', 'atgm', 'frag', 'siege', 'apc', 'radar', 'command', 'repair', 'engineer', 'tanker', 'truck']).map(k => card(WP, 'wp', k, o => o.kind === 'radar' ? `${o.cost}⚡ · +25% rază aliați` : o.kind === 'repair' ? `${o.cost}⚡ · repară ${o.heal}/s` : o.kind === 'truck' ? `${o.cost}⚡ · construiește` : o.kind === 'tanker' ? `${o.cost}⚡ · +1⚡/s` : `${o.cost}⚡ · rază ${o.range}`)).join(''); pageWp(); requestAnimationFrame(pageWp);
   const st = unitStats(dsg, 0); const cur = dsgVals(dsg), base = dsgBase && designName(dsgBase) !== designName(dsg) ? dsgVals(dsgBase) : null;
   // bar with a marker for the previous design and a coloured difference
   const bar = (n, k, mx, fmt, lowGood) => { const v = cur[k], b = base ? base[k] : null; const d = b === null ? 0 : v - b; const good = lowGood ? d < 0 : d > 0;
@@ -3293,9 +3296,24 @@ function renderDesigner() {
   drawRadar(cur, base);
   updatePreview();
 }
+// module cards are split into pages (◀ ▶) only when they do not all fit in the window
+const PG = { dPr: -1, dCh: -1, dWp: -1 };
+function pageWp() { const box = $('designer').querySelector('.mbox'); if (!box) return;
+  const G = ['dWp', 'dCh', 'dPr'].map(id => { const g = $(id), cs = [...g.children]; cs.forEach(c => c.classList.remove('pg-off'));
+    const cols = Math.max(1, getComputedStyle(g).gridTemplateColumns.split(' ').length); return { id, g, cs, cols, all: Math.ceil(cs.length / cols), rows: Math.ceil(cs.length / cols) }; });
+  const apply = (meas) => G.forEach(o => { const nav = $('designer').querySelector(`.pgnav[data-g="${o.id}"]`), per = o.cols * o.rows, pages = Math.ceil(o.cs.length / per);
+    if (pages <= 1) { nav.classList.add('hidden'); o.cs.forEach(c => c.classList.remove('pg-off')); return; }
+    if (PG[o.id] < 0) PG[o.id] = Math.max(0, Math.floor(o.cs.findIndex(c => c.classList.contains('on')) / per)); PG[o.id] = clamp(PG[o.id], 0, pages - 1);
+    o.cs.forEach((c, i) => c.classList.toggle('pg-off', Math.floor(i / per) !== (meas ? 0 : PG[o.id]))); nav.classList.remove('hidden'); nav.children[1].textContent = `${PG[o.id] + 1}/${pages}`;
+    nav.children[0].disabled = PG[o.id] === 0; nav.children[2].disabled = PG[o.id] === pages - 1; });
+  apply(true); if (!box.offsetHeight) return apply();
+  // take one row at a time from the tallest group (weapons first) until everything fits
+  for (let n = 0; n < 30 && box.scrollHeight - box.clientHeight > 1; n++) { const o = G.filter(o => o.rows > 1).sort((a, b) => b.rows - a.rows)[0]; if (!o) break; o.rows--; apply(true); } apply(); }   // measured on the first (fullest) page so the page count stays fixed
+window.addEventListener('resize', () => { if (!$('designer').classList.contains('hidden')) pageWp(); });
 $('designer').addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b || b.disabled) return; sfx('click');
   if (b.dataset.f) { dsg[b.dataset.f] = b.dataset.k; fixDesign(dsgFactory ? FT(dsgFactory.type) : 'factory', b.dataset.f); renderDesigner(); return; }
+  if (b.dataset.d === 'pgPrev' || b.dataset.d === 'pgNext') { const id = b.parentNode.dataset.g; PG[id] += b.dataset.d === 'pgNext' ? 1 : -1; pageWp(); return; }
   const a = b.dataset.d; if (a === 'close') $('designer').classList.add('hidden');
   if (/^q\d+$/.test(a) && dsgFactory && dsgFactory.alive) { queueUnit(dsgFactory, { ...dsg }, +a.slice(1)); $('designer').classList.add('hidden'); }
 });
@@ -3308,6 +3326,8 @@ const ICON3D = {
   vtol: { ch: 'medium', pr: 'vtol', wp: 'rockets' }, bomb: { ch: 'medium', pr: 'vtol', wp: 'bomb' }, fbomb: { ch: 'medium', pr: 'vtol', wp: 'fbomb' }, hbomb: { ch: 'heavy', pr: 'vtol', wp: 'hbomb' },
   mg: { ch: 'light', pr: 'wheels', wp: 'mg' }, truck: { ch: 'light', pr: 'wheels', wp: 'truck' }, engine: { ch: 'scout', pr: 'hover', wp: 'mg' }, _gen: 'generator', _lab: 'lab', wheels: { ch: 'medium', pr: 'wheels', wp: 'mg' }, light: { ch: 'light', pr: 'wheels', wp: 'cannon' }, tower2: 'tower', bunker: 'd_bunker_cannon', hardpoint: 'd_hard_cannon', fortress: 'd_fort_laser', traps: 'ptrap', icbm: 'silo', radar2: 'radartower', repair2: 'repairbay', prod: 'factory', armor: { ch: 'heavy', pr: 'tracks', wp: 'mg' }
 };
+Object.assign(ICON3D, { stealth: { ch: 'stealth', pr: 'tracks', wp: 'cannon' }, spider: { ch: 'medium', pr: 'spider', wp: 'mg' }, amph: { ch: 'medium', pr: 'amph', wp: 'mg' }, ltracks: { ch: 'light', pr: 'ltracks', wp: 'mg' } });
+for (const w of ['mg', 'rail', 'gatling', 'cryo', 'emp', 'sonic', 'atgm', 'frag', 'siege', 'apc', 'command', 'engineer', 'tanker', 'truck', ...ART_W]) if (WP[w] && !ICON3D[w]) ICON3D[w] = { ch: 'medium', pr: 'tracks', wp: w };
 for (const w of ['cannon', 'rockets', 'mortar', 'imortar', 'empmortar', 'salvo', 'howitzer', 'ihowitzer', 'rhowitzer', 'hhowitzer', 'plasma', 'ballistic', 'flame', 'laser', 'rbattery', 'smissile', 'omissile', 'viper', 'radar', 'repair']) if (!ICON3D[w]) ICON3D[w] = { ch: 'medium', pr: 'tracks', wp: w };
 function unitModel(d, pal) {
   const grp = new THREE.Group(); const g = unitGeo(d, pal); grp.add(new THREE.Mesh(g.body, matUnit)); const t = new THREE.Mesh(g.tur, matUnit); t.position.y = g.turY; grp.add(t); attachMissile(t, g);
@@ -3342,6 +3362,8 @@ function make3DIcons() {
         cam.position.copy(c).addScaledVector(dir, rad / Math.sin(cam.fov * Math.PI / 360) * 0.92); cam.lookAt(c);
         r.render(sc, cam); const url = cv.toDataURL('image/png'); D[id] = url; if (!id.endsWith('#r') && id[0] !== '_') RICON[id] = `<img class="ric r3d${adv ? ' adv' : ''}" alt="" src="${url}">`;
         // turntable strip for the designer cards: the same model from 16 angles, played as a CSS sprite
+        let solo = null; if (typeof spec !== 'string' && !id.endsWith('#r') && (CH[id] || PR[id] || (WP[id] && WP[id].kind !== 'bomb')) && spec.pr !== 'rotor' && spec.pr !== 'legs' && spec.pr !== 'vtol') { solo = unitModel({ ...spec, only: CH[id] ? 'ch' : PR[id] ? 'pr' : 'wp' }, pal); solo.updateMatrixWorld(true); if (new THREE.Box3().setFromObject(solo).isEmpty()) solo = grp; sc.remove(grp); grp = solo; sc.add(grp); grp.updateMatrixWorld(true);
+          box.setFromObject(grp); box.getCenter(c); box.getSize(sz); cam.position.copy(c).addScaledVector(dir, sz.length() * 0.5 / Math.sin(cam.fov * Math.PI / 360) * 0.92); cam.lookAt(c); }
         if (!id.endsWith('#r') && id[0] !== '_') { const F = 16, st = document.createElement('canvas'); st.width = S * F; st.height = S; const sg = st.getContext('2d');
           for (let f = 0; f < F; f++) { grp.rotation.y = -0.35 + f * TAU / F; grp.updateMatrixWorld(true); r.render(sc, cam); sg.drawImage(cv, f * S, 0); }
           const n = Object.keys(SPIN).length; SPIN[id] = n; spinCss += `.sp${n}{background-image:url(${st.toDataURL('image/png')})}`; grp.rotation.y = -0.35; }

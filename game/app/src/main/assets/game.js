@@ -3485,7 +3485,7 @@ function pageWp() { const box = $('designer').querySelector('.mbox'); if (!box) 
     const cols = Math.max(1, getComputedStyle(g).gridTemplateColumns.split(' ').length); return { id, g, cs, cols, all: Math.ceil(cs.length / cols), rows: Math.ceil(cs.length / cols) }; });
   const apply = (meas) => G.forEach(o => { const nav = $('designer').querySelector(`.pgnav[data-g="${o.id}"]`), per = o.cols * o.rows, pages = Math.ceil(o.cs.length / per);
     if (pages <= 1) { nav.classList.add('hidden'); o.cs.forEach(c => c.classList.remove('pg-off')); return; }
-    if (PG[o.id] < 0) PG[o.id] = Math.max(0, Math.floor(o.cs.findIndex(c => c.classList.contains('on')) / per)); PG[o.id] = clamp(PG[o.id], 0, pages - 1);
+    if (!meas) { if (PG[o.id] < 0) PG[o.id] = Math.max(0, Math.floor(o.cs.findIndex(c => c.classList.contains('on')) / per)); PG[o.id] = clamp(PG[o.id], 0, pages - 1); }   // never while measuring: the page count is still wrong then
     o.cs.forEach((c, i) => c.classList.toggle('pg-off', Math.floor(i / per) !== (meas ? 0 : PG[o.id]))); nav.classList.remove('hidden'); nav.children[1].textContent = `${PG[o.id] + 1}/${pages}`;
     nav.children[0].disabled = PG[o.id] === 0; nav.children[2].disabled = PG[o.id] === pages - 1; });
   apply(true); if (!box.offsetHeight) return apply();

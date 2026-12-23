@@ -475,7 +475,7 @@ img.ui { width: 18px; height: 18px; flex: none; vertical-align: -4px; object-fit
 /* weapon pages: shown only when the weapon cards do not fit in the window */
 .pgnav { float: right; display: inline-flex; align-items: center; gap: 6px; } .pgnav.hidden { display: none; }
 .pgnav button { min-width: 34px; padding: 1px 8px; font-size: 13px; line-height: 1.3; } .pgnav b { font-size: 11px; color: var(--amber); min-width: 30px; text-align: center; }
-.dcard { container-type: inline-size; } .dcard .rn { font-size: min(11.5px, 13.5cqi); hyphens: auto; }   /* long names shrink / hyphenate instead of being cut */
+.dcard { container-type: inline-size; } .dcard .rn { font-size: min(11.5px, 10.8cqi); hyphens: auto; }   /* long names shrink / hyphenate instead of being cut */
 .st { grid-template-columns: 72px 1fr 64px !important; }
 @media (max-height: 420px) { .st { grid-template-columns: 56px 1fr 56px !important; } }
 .dcard.pg-off { display: none; }

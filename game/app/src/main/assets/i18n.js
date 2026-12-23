@@ -9,7 +9,7 @@
   // [română, english, русский]
   const D = [
     ['Rampă de lansare orbitală', 'Orbital launch pad', 'Орбитальная стартовая площадка'], ['Rampă orbitală', 'Orbital pad', 'Стартовая площадка'],
-    ['🛰 Satelit gata: construiește Rampa de lansare orbitală', '🛰 Satellite ready: build the Orbital launch pad', '🛰 Спутник готов: постройте орбитальную стартовую площадку'],
+    ['☄ Rază orbitală!', '☄ Orbital lance!', '☄ Орбитальный удар!'], ['🛰 Satelit gata: construiește Rampa de lansare orbitală', '🛰 Satellite ready: build the Orbital launch pad', '🛰 Спутник готов: постройте орбитальную стартовую площадку'],
     ['Turn AA', 'AA tower', 'Башня ПВО'], ['Bruiaj', 'Jammer', 'Глушилка'], ['Mină', 'Mine', 'Мина'], ['Poartă', 'Gate', 'Ворота'], ['Cupolă art.', 'Art. dome', 'Арт. купол'],
     ['Bunker cyb.', 'Cyborg bunker', 'Бункер киборгов'], ['Turn dublu', 'Twin tower', 'Двойная башня'], ['Depozit', 'Depot', 'Склад'], ['Fabr. modulară', 'Modular factory', 'Модульный завод'],
     ['Fabr. subterană', 'Underground factory', 'Подземный завод'], ['Fabr. în stâncă', 'Rock factory', 'Завод в скале'], ['Hangar', 'Hangar', 'Ангар'], ['Spital', 'Hospital', 'Госпиталь'],

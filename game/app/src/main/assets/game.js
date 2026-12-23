@@ -2613,7 +2613,8 @@ function satMesh() { const g = new THREE.Group(), M = (c, e = 0) => new THREE.Me
   for (const sd of [-1, 1]) { const arm = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 0.12), M(0x999999)); arm.position.x = sd * 1.1; g.add(arm);
     const pan = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.06, 1.5), M(0x1b3a8a, 0x0a1a44)); pan.position.x = sd * 3.1; g.add(pan); }
   const dish = new THREE.Mesh(new THREE.ConeGeometry(0.7, 0.4, 16, 1, true), M(0xeeeeee)); dish.rotation.x = Math.PI; dish.position.y = -0.85; g.add(dish);
-  const led = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff3030 })); led.position.y = 0.7; g.add(led); g.userData.led = led; return g; }
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff3030 })); led.position.y = 0.7; g.add(led); g.userData.led = led;
+  const glow = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 8), new THREE.MeshBasicMaterial({ color: 0x55ff66, transparent: true, opacity: 0.85, toneMapped: false })); glow.position.y = -1.1; glow.visible = false; g.add(glow); g.userData.glow = glow; return g; }
 function rocketMesh() {   // carrier rocket: one smooth oval body, single colour, no fins
   const pts = [], R = 0.75, H = 11; pts.push(new THREE.Vector2(0, 0), new THREE.Vector2(R * 0.7, 0), new THREE.Vector2(R * 0.95, 0.5));
   for (let i = 0; i <= 24; i++) { const k = i / 24, y = 0.5 + k * (H - 0.5); pts.push(new THREE.Vector2(R * Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, (y - 5.2) / (H - 5.2)), 2.2))) * (y < 1.2 ? 0.95 + (y - 0.5) * 0.07 : 1), y)); }
@@ -2637,13 +2638,18 @@ function updSats(dt) { if ((satChk -= dt) < 0) { satChk = 1; for (let t = 0; t <
       if (o.t < 1.2 && Math.random() < 0.5) fx('smoke', o.x + rand(-4, 4), o.y0 + 0.5, o.z + rand(-4, 4), 3);
       if (h > 160 || o.t > 14) { scene.remove(r); SATS.splice(i, 1); addSat(o.team); } continue; }
     const m = o.sat; o.a += dt * 0.05; const R = HALF * 0.55; m.position.set(Math.cos(o.a) * R, 30, Math.sin(o.a) * R); m.rotation.y = -o.a; m.rotation.x = 0.25;
-    m.userData.led.visible = (o.t % 1.2) < 0.2; } }
+    m.userData.led.visible = (o.t % 1.2) < 0.2;
+    const gl = m.userData.glow; if (o.charge > 0) { o.charge -= dt; m.lookAt(o.tx, 0, o.tz); m.rotateX(-Math.PI / 2); const k = 1 - Math.max(0, o.charge) / 1.4; gl.visible = true; gl.scale.setScalar(0.4 + k * 1.6 + Math.random() * 0.3); }
+    else if (o.charge > -1.2) { o.charge -= dt; gl.visible = true; gl.scale.setScalar(2 + Math.random() * 0.6); m.lookAt(o.tx, 0, o.tz); m.rotateX(-Math.PI / 2); } else gl.visible = false; } }
 // orbital lance: about once a minute a beam from orbit hits the strongest enemy the side can see
 function lanceTick(T) { T.lanceT = (T.lanceT === undefined ? 20 : T.lanceT) - 1; if (T.lanceT > 0) return;
   let best = null; for (const e of SPOT[T.i] || []) if (e.alive && !flying(e) && (!best || e.maxHp > best.maxHp)) best = e; if (!best) { T.lanceT = 5; return; } T.lanceT = 60;
+  const o = SATS.find(o => o.sat && o.team === T.i); if (!o) { T.lanceT = 3; return; }   // the lance is fired by the team's satellite
   const t = best, x = t.x, z = t.z, y = heightAt(x, z); if (T.i === 0 || t.team === 0) teamToast('☄ Rază orbitală!', T.i === 0 ? 'done' : 'alert', x, z);
-  for (let k = 0; k < 8; k++) later(k * 0.12, () => { beam(x + rand(-0.3, 0.3), y + 140, z + rand(-0.3, 0.3), x, y + 0.5, z); fx('flash', x, y + 1, z, 2); });
-  later(0.6, () => { explosion(x, y + 1, z, 3.2); sfx('art_hhow', x, z); for (const e of ents) if (e.alive && e.team !== T.i && !flying(e)) { const d = Math.hypot(e.x - x, e.z - z); if (d < 5 + e.r * 0.5) damage(e, e === t ? 650 : 260, null); } }); }
+  o.charge = 1.4; o.tx = x; o.tz = z;   // satellite turns its dish to the target and charges up
+  for (let k = 0; k < 6; k++) later(k * 0.2, () => fx('flash', x + rand(-1.5, 1.5), y + 0.4, z + rand(-1.5, 1.5), 1.2));   // aiming marks on the ground
+  for (let k = 0; k < 10; k++) later(1.4 + k * 0.1, () => { const p = o.sat.position; beam(p.x, p.y - 1, p.z, x + rand(-0.3, 0.3), y + 0.5, z + rand(-0.3, 0.3)); fx('flash', x, y + 1, z, 2.4); });
+  later(2.0, () => { explosion(x, y + 1, z, 3.2); sfx('art_hhow', x, z); for (const e of ents) if (e.alive && e.team !== T.i && !flying(e)) { const d = Math.hypot(e.x - x, e.z - z); if (d < 5 + e.r * 0.5) damage(e, e === t ? 650 : 260, null); } }); }
 function siloTick(b, dt) { const P = b.parts, L = P.mslL, w = WP.icbm; if (b.sPh === undefined) { b.sPh = 'idle'; b.sT = 6; }
   b.sT -= dt; const lid = k => { P.lidL.position.x = -1.45 - 2.7 * k; P.lidR.position.x = 1.45 + 2.7 * k; };
   if (b.sPh === 'idle') { if (b.sT <= 0) { const t = siloTarget(b); if (t) { b.sTarget = t; b.sPh = 'open'; b.sT = 1.4; sfx('art_hhow', b.x, b.z); } else b.sT = 2; } }

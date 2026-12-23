@@ -560,6 +560,7 @@ const WP = {
   salvo: { name: 'Lansator salve', dmg: 16, rof: 5, range: 32, cost: 100, kind: 'salvo', splash: 2.6, n: 6, art: 'salvo' },
   howitzer: { name: 'Obuzier', dmg: 70, rof: 5.5, range: 40, cost: 140, kind: 'mortar', splash: 4.6, art: 'how' },
   ihowitzer: { name: 'Obuzier incendiar', dmg: 45, rof: 6, range: 38, cost: 160, kind: 'mortar', splash: 4.6, fire: 20, art: 'how' },
+  chowitzer: { name: 'Obuzier cu azot lichid', dmg: 40, rof: 6.5, range: 38, cost: 170, kind: 'mortar', splash: 5, freeze: 60, art: 'how' },
   rhowitzer: { name: 'Obuzier rapid', dmg: 55, rof: 2.6, range: 38, cost: 190, kind: 'mortar', splash: 4.2, art: 'how' },
   hhowitzer: { name: 'Obuzier greu', dmg: 140, rof: 8, range: 50, cost: 240, kind: 'mortar', splash: 6.5, art: 'how', big: 1 },
   plasma: { name: 'Lansator plasmă', dmg: 90, rof: 6, range: 36, cost: 260, kind: 'mortar', splash: 6, fire: 25, plasma: 1, art: 'plasma' },
@@ -578,6 +579,7 @@ const WP = {
   viper: { name: 'Rachete Viperă', dmg: 62, rof: 3.4, range: 22, cost: 115, kind: 'rocket', splash: 2.4, heavy: true, fam: 'rockets' },
   bomb: { name: 'Bombe aeriene', dmg: 150, rof: 0.45, range: 5, cost: 45, kind: 'bomb', splash: 4.5 },
   fbomb: { name: 'Bombe incendiare', dmg: 70, rof: 0.45, range: 5, cost: 60, kind: 'bomb', splash: 5.5, fire: 30 },
+  cbomb: { name: 'Bombe criogenice', dmg: 45, rof: 0.45, range: 5, cost: 70, kind: 'bomb', splash: 6, freeze: 60 },
   hbomb: { name: 'Bombă grea', dmg: 420, rof: 0.6, range: 5, cost: 90, kind: 'bomb', splash: 6.5, big: true },
   rail: { name: 'Tun electromagnetic', dmg: 95, rof: 3.0, range: 20, cost: 150, kind: 'shell', fam: 'cannon', look: 'cannon' },
   gatling: { name: 'Mitralieră rotativă', dmg: 6, rof: 0.07, range: 12, cost: 60, kind: 'mg', fam: 'mg', look: 'mg' },
@@ -652,12 +654,12 @@ const DCLASS = {
   fort: { name: 'Fortăreață', hp: 5200, cost: 560, size: 8, time: 70, h: 6, ty: 5.6, ts: 1.9, rb: 6, dm: 3.6, req: 'fortress', wps: ['cannon', 'rockets', 'laser'] },
   aa: { name: 'Antiaeriană (PVO)', hp: 900, cost: 100, size: 4.6, time: 20, h: 1.5, ty: 0.58, ts: 1.2, rb: 2, dm: 1.3, req: null, wps: ['aamg', 'aacannon', 'sam', 'aalaser'] },
   wgun: { name: 'Zid', hp: 1300, cost: 150, size: 5, time: 26, h: 4.2, ty: 4.3, ts: 1.05, rb: 3, dm: 1.5, req: '_enemy', wps: ['mg', 'cannon', 'flame', 'rockets', 'laser'] },
-  pit: { name: 'Amplasament', hp: 700, cost: 80, size: 4.6, time: 18, h: 1.5, ty: 0.58, ts: 1.1, rb: 0, dm: 1.4, req: null, wps: ['mortar', 'imortar', 'empmortar', 'salvo', 'howitzer', 'ihowitzer', 'rhowitzer', 'hhowitzer', 'plasma', 'ballistic', 'rbattery', 'smissile', 'omissile'] },
+  pit: { name: 'Amplasament', hp: 700, cost: 80, size: 4.6, time: 18, h: 1.5, ty: 0.58, ts: 1.1, rb: 0, dm: 1.4, req: null, wps: ['mortar', 'imortar', 'empmortar', 'salvo', 'howitzer', 'ihowitzer', 'chowitzer', 'rhowitzer', 'hhowitzer', 'plasma', 'ballistic', 'rbattery', 'smissile', 'omissile'] },
 };
-const IMP_SND = { mortar: 'imp_mortar', rmortar: 'imp_mortar', imortar: 'imp_inc', ihowitzer: 'imp_inc', empmortar: 'imp_salvo', salvo: 'imp_salvo', howitzer: 'imp_how', rhowitzer: 'imp_how', hhowitzer: 'imp_hhow', ballistic: 'imp_hhow', plasma: 'imp_plasma', rbattery: 'imp_salvo', smissile: 'imp_rocket', omissile: 'imp_hhow' };
-const ART_SND = { mortar: 'art_mortar', imortar: 'art_inc', empmortar: 'art_emp', rmortar: 'art_rmortar', salvo: 'art_salvo', howitzer: 'art_how', ihowitzer: 'art_inc', rhowitzer: 'art_rhow', hhowitzer: 'art_hhow', plasma: 'art_plasma', ballistic: 'art_ball', rbattery: 'art_salvo', smissile: 'art_salvo', omissile: 'art_ball' };
-const ART_W = ['mortar', 'imortar', 'empmortar', 'salvo', 'howitzer', 'ihowitzer', 'rhowitzer', 'hhowitzer', 'plasma', 'ballistic'];
-const WSHORT = { aamg: 'mitralieră AA', aacannon: 'tun AA', sam: 'rachete sol-aer', aalaser: 'laser AA', mg: 'mitralieră', cannon: 'tun', flame: 'flăcări', rockets: 'rachete', viper: 'rachete Viperă', rbattery: 'baterie Tunet', smissile: 'rachete Săgeată', omissile: 'rachetă Orizont', laser: 'laser', mortar: 'mortier', imortar: 'mortier incendiar', empmortar: 'mortier IEM', salvo: 'salve', howitzer: 'obuzier', ihowitzer: 'obuzier incendiar', rhowitzer: 'obuzier rapid', hhowitzer: 'obuzier greu', plasma: 'plasmă', ballistic: 'rachetă balistică' };
+const IMP_SND = { mortar: 'imp_mortar', rmortar: 'imp_mortar', imortar: 'imp_inc', ihowitzer: 'imp_inc', chowitzer: 'imp_how', empmortar: 'imp_salvo', salvo: 'imp_salvo', howitzer: 'imp_how', rhowitzer: 'imp_how', hhowitzer: 'imp_hhow', ballistic: 'imp_hhow', plasma: 'imp_plasma', rbattery: 'imp_salvo', smissile: 'imp_rocket', omissile: 'imp_hhow' };
+const ART_SND = { mortar: 'art_mortar', imortar: 'art_inc', empmortar: 'art_emp', rmortar: 'art_rmortar', salvo: 'art_salvo', howitzer: 'art_how', ihowitzer: 'art_inc', chowitzer: 'art_how', rhowitzer: 'art_rhow', hhowitzer: 'art_hhow', plasma: 'art_plasma', ballistic: 'art_ball', rbattery: 'art_salvo', smissile: 'art_salvo', omissile: 'art_ball' };
+const ART_W = ['mortar', 'imortar', 'empmortar', 'salvo', 'howitzer', 'ihowitzer', 'chowitzer', 'rhowitzer', 'hhowitzer', 'plasma', 'ballistic'];
+const WSHORT = { aamg: 'mitralieră AA', aacannon: 'tun AA', sam: 'rachete sol-aer', aalaser: 'laser AA', mg: 'mitralieră', cannon: 'tun', flame: 'flăcări', rockets: 'rachete', viper: 'rachete Viperă', rbattery: 'baterie Tunet', smissile: 'rachete Săgeată', omissile: 'rachetă Orizont', laser: 'laser', mortar: 'mortier', imortar: 'mortier incendiar', empmortar: 'mortier IEM', salvo: 'salve', howitzer: 'obuzier', ihowitzer: 'obuzier incendiar', chowitzer: 'obuzier cu azot', cbomb: 'bombe criogenice', rhowitzer: 'obuzier rapid', hhowitzer: 'obuzier greu', plasma: 'plasmă', ballistic: 'rachetă balistică' };
 for (const [ck, c] of Object.entries(DCLASS)) for (const w of c.wps) BD['d_' + ck + '_' + w] = { short: WSHORT[w][0].toUpperCase() + WSHORT[w].slice(1), name: `${c.name} ${WSHORT[w]}`, icon: '', hp: c.hp, cost: c.cost + (WP[w].site ? Math.round(WP[w].cost * 0.8) : 0), size: c.size, time: c.time, h: c.h, tw: w, cls: ck, req: c.req, ty: c.ty, ts: c.ts, rb: c.rb, dm: c.dm };
 // enemy technology tiers: 0 = outer ring (weak) … 3 = citadel (latest technology)
 const TIERS = [
@@ -690,6 +692,7 @@ const RS = [
   { id: 'vtol', name: 'Aeronave VTOL', cost: 260, time: 46, req: ['drone', 'hover'] },
   { id: 'bomb', name: 'Bombe aeriene', cost: 200, time: 38, req: ['vtol', 'mortar'] },
   { id: 'fbomb', name: 'Bombe incendiare', cost: 240, time: 42, req: ['bomb', 'flame'] },
+  { id: 'cbomb', name: 'Bombe criogenice', cost: 280, time: 46, req: ['bomb', 'cryo'] },
   { id: 'hbomb', name: 'Bombă grea', cost: 320, time: 55, req: ['bomb', 'heavy'] },
   { id: 'bunker', name: 'Buncăre', cost: 110, time: 24, req: [] },
   { id: 'hardpoint', name: 'Fortificații', cost: 200, time: 36, req: ['bunker', 'armor'] },
@@ -700,6 +703,7 @@ const RS = [
   { id: 'salvo', name: 'Lansator salve', cost: 190, time: 36, req: ['mortar', 'rockets'] },
   { id: 'howitzer', name: 'Obuzier', cost: 230, time: 42, req: ['mortar', 'heavy'] },
   { id: 'ihowitzer', name: 'Obuzier incendiar', cost: 250, time: 44, req: ['howitzer', 'imortar'] },
+  { id: 'chowitzer', name: 'Obuzier cu azot lichid', cost: 270, time: 46, req: ['howitzer', 'cryo'] },
   { id: 'rhowitzer', name: 'Obuzier rapid', cost: 280, time: 48, req: ['howitzer', 'prod'] },
   { id: 'hhowitzer', name: 'Obuzier greu', cost: 330, time: 55, req: ['rhowitzer', 'titan'] },
   { id: 'plasma', name: 'Lansator plasmă', cost: 380, time: 60, req: ['howitzer', 'laser'] },
@@ -722,10 +726,10 @@ const BRANCHES = [
   { name: 'Mobilitate', ids: ['halftrack', 'tracks', 'hover', 'engine'] },
   { name: 'Corp și blindaj', ids: ['scout', 'medium', 'assault', 'heavy', 'armor', 'titan', 'nova'] },
   { name: 'Armament', ids: ['cannon', 'flame', 'rockets', 'viper', 'laser'] },
-  { name: 'Artilerie', ids: ['rbattery', 'smissile', 'omissile', 'icbm', 'mortar', 'imortar', 'empmortar', 'salvo', 'howitzer', 'ihowitzer', 'rhowitzer', 'hhowitzer', 'plasma', 'ballistic'] },
+  { name: 'Artilerie', ids: ['rbattery', 'smissile', 'omissile', 'icbm', 'mortar', 'imortar', 'empmortar', 'salvo', 'howitzer', 'ihowitzer', 'chowitzer', 'rhowitzer', 'hhowitzer', 'plasma', 'ballistic'] },
   { name: 'Sprijin', ids: ['radar', 'radar2', 'repair', 'repair2'] },
   { name: 'Apărare', ids: ['traps', 'tower2', 'bunker', 'hardpoint', 'fortress'] },
-  { name: 'Aviație și cyborgi', ids: ['cyborg', 'hcyborg', 'drone', 'vtol', 'bomb', 'fbomb', 'hbomb'] },
+  { name: 'Aviație și cyborgi', ids: ['cyborg', 'hcyborg', 'drone', 'vtol', 'bomb', 'fbomb', 'cbomb', 'hbomb'] },
   { name: 'Industrie', ids: ['prod'] },
 ];
 // ---- upgrade lines Mk I-III (generated) ----
@@ -758,7 +762,7 @@ const TL_DEPTH = [0, 2, 4, 99], TL_ENERGY = [500, 1000, 1600, 2500], TL_NAME = [
 const RS_DEPTH = {}; { const dep = id => { if (RS_DEPTH[id]) return RS_DEPTH[id]; const r = RS.find(x => x.id === id); return RS_DEPTH[id] = 1 + Math.max(0, ...(r ? r.req : []).map(dep)); }; RS.forEach(r => dep(r.id)); }
 // ---- paid research packs (Google Play one-time purchases, about 2 $ each) ----
 const PACKS = {
-  pack_air: { name: 'Aviație avansată', ids: ['vtol', 'bomb', 'fbomb', 'hbomb'] },
+  pack_air: { name: 'Aviație avansată', ids: ['vtol', 'bomb', 'fbomb', 'cbomb', 'hbomb'] },
   pack_artillery: { name: 'Artilerie cu bătaie lungă', ids: ['hhowitzer', 'plasma', 'ballistic'] },
   pack_missiles: { name: 'Rachete cu bătaie lungă', ids: ['smissile', 'omissile', 'icbm'] },
 };
@@ -802,6 +806,7 @@ const RICON = {
   drone: SV(`<path d="M12 12l24 24M36 12L12 36" stroke="#c9b48a" stroke-width="3"/><ellipse cx="24" cy="24" rx="7" ry="5" fill="#71804e" stroke="#c9b48a" stroke-width="2"/><circle cx="24" cy="28" r="2" fill="#3f9fe0"/>${[[10, 10], [38, 10], [10, 38], [38, 38]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="2.5" fill="#3a3a36" opacity=".7"/><circle cx="${x}" cy="${y}" r="2" fill="#f0b44a"/>`).join('')}`),
   vtol: SV(`<path d="M24 4l4 12 16 10v4l-16-4-1 10 6 5v3l-9-3-9 3v-3l6-5-1-10-16 4v-4l16-10z" fill="#71804e" stroke="#c9b48a" stroke-width="2"/><rect x="21" y="10" width="6" height="6" rx="2" fill="#3f9fe0"/><path d="M16 46l2-6M32 46l-2-6" stroke="#f0b44a" stroke-width="3"/>`),
   fbomb: SV(`<path d="M24 46c-9 0-13-6-11-12 2 3 4 3 5 1-1-5 2-9 6-11-1 4 2 6 4 7 1-2 1-4 0-6 5 3 8 8 7 13 0 5-4 8-11 8z" fill="#e0602a" stroke="#f0b44a" stroke-width="1.5"/><ellipse cx="24" cy="14" rx="6" ry="10" fill="#a83a26" stroke="#c9b48a" stroke-width="2"/><rect x="18" y="10" width="12" height="3" fill="#f0b44a"/>`),
+  cbomb: SV(`<path d="M24 46c-9 0-13-6-11-12 2 3 4 3 5 1-1-5 2-9 6-11-1 4 2 6 4 7 1-2 1-4 0-6 5 3 8 8 7 13 0 5-4 8-11 8z" fill="#7fd6ff" stroke="#eaffff" stroke-width="1.5"/><ellipse cx="24" cy="14" rx="6" ry="10" fill="#3f8fd0" stroke="#c9b48a" stroke-width="2"/><rect x="18" y="10" width="12" height="3" fill="#eaffff"/>`),
   hbomb: SV(`<ellipse cx="24" cy="22" rx="11" ry="16" fill="#2e3236" stroke="#c9b48a" stroke-width="2"/><path d="M24 38v7M15 45l9-7 9 7" stroke="#c9b48a" stroke-width="3"/><rect x="13" y="14" width="22" height="4" fill="#e0402a"/><rect x="13" y="24" width="22" height="2" fill="#f0b44a"/>`),
   bomb: SV(`<ellipse cx="24" cy="22" rx="8" ry="14" fill="#3d432f" stroke="#c9b48a" stroke-width="2"/><path d="M24 36v8M17 42l7-6 7 6" stroke="#c9b48a" stroke-width="2.5"/><rect x="16" y="16" width="16" height="3" fill="#f0b44a"/><path d="M24 2v4" stroke="#e0402a" stroke-width="3"/>`),
   halftrack: SV(`<rect x="10" y="14" width="30" height="9" rx="4" fill="#71804e" stroke="#c9b48a" stroke-width="2"/><circle cx="12" cy="32" r="7" fill="#2a2823" stroke="#c9b48a" stroke-width="2"/><circle cx="12" cy="32" r="2.5" fill="#3f9fe0"/><rect x="22" y="24" width="22" height="14" rx="7" fill="#2a2823" stroke="#c9b48a" stroke-width="2"/><circle cx="29" cy="31" r="3.5" fill="#6b6658"/><circle cx="37" cy="31" r="3.5" fill="#6b6658"/>`),
@@ -830,6 +835,7 @@ const RICON = {
   salvo: SV(`<rect x="6" y="30" width="34" height="8" rx="2" fill="#3d432f"/><g transform="rotate(-30 22 26)"><rect x="8" y="16" width="30" height="12" rx="2" fill="#71804e" stroke="#c9b48a" stroke-width="1.5"/><circle cx="36" cy="19" r="2" fill="#1c1c1c"/><circle cx="36" cy="25" r="2" fill="#1c1c1c"/><circle cx="31" cy="19" r="2" fill="#1c1c1c"/><circle cx="31" cy="25" r="2" fill="#1c1c1c"/></g><path d="M38 6l4 4M42 4l3 5" stroke="#ff9a2a" stroke-width="2"/>`),
   howitzer: SV(`<path d="M6 40l8-10h20l8 10z" fill="#3d432f"/><path d="M16 30l24-18" stroke="#3a3a36" stroke-width="5"/><path d="M18 31l12-9" stroke="#71804e" stroke-width="7"/><circle cx="12" cy="38" r="4" fill="#2a2823" stroke="#c9b48a" stroke-width="1.5"/><circle cx="36" cy="38" r="4" fill="#2a2823" stroke="#c9b48a" stroke-width="1.5"/><path d="M40 12l5-3" stroke="#ffcf5a" stroke-width="2"/>`),
   ihowitzer: SV(`<path d="M6 40l8-10h20l8 10z" fill="#3d432f"/><path d="M16 30l24-18" stroke="#3a3a36" stroke-width="5"/><path d="M18 31l12-9" stroke="#b8432c" stroke-width="7"/><path d="M38 8c3-5 6-1 8-5 0 5-2 6 0 9-3-1-5 1-8-1z" fill="#ff8a2a"/>`),
+  chowitzer: SV(`<path d="M6 40l8-10h20l8 10z" fill="#3d432f"/><path d="M16 30l24-18" stroke="#3a3a36" stroke-width="5"/><path d="M18 31l12-9" stroke="#5fa8d8" stroke-width="7"/><path d="M38 8c3-5 6-1 8-5 0 5-2 6 0 9-3-1-5 1-8-1z" fill="#bfeaff"/>`),
   rhowitzer: SV(`<path d="M6 40l8-10h20l8 10z" fill="#3d432f"/><path d="M14 28l24-18M18 32l24-18" stroke="#3a3a36" stroke-width="4"/><path d="M18 31l10-7" stroke="#71804e" stroke-width="8"/><path d="M40 6l5-2M44 12l4-1" stroke="#ffcf5a" stroke-width="2"/>`),
   hhowitzer: SV(`<path d="M3 42l8-12h26l8 12z" fill="#3d432f"/><path d="M14 30l30-22" stroke="#2e2e2a" stroke-width="7"/><path d="M16 32l14-10" stroke="#50565e" stroke-width="10"/><text x="10" y="18" font-size="9" fill="#f0b44a" font-family="sans-serif" font-weight="bold">XL</text>`),
   plasma: SV(`<path d="M6 40l8-10h20l8 10z" fill="#3d432f"/><path d="M16 30l22-16" stroke="#3a3a40" stroke-width="7"/><path d="M20 27l4-3M26 23l4-3M32 19l4-3" stroke="#60ff90" stroke-width="3"/><circle cx="41" cy="11" r="5" fill="#9affb8" stroke="#2eaa4a" stroke-width="2"/>`),
@@ -896,9 +902,9 @@ for (const [k, r] of [['aatower', 'aa'], ['rwall', 'rwall'], ['jammer', 'jam'], 
 // air & cyborg rules
 const FACT_TYPES = new Set(['factory', 'airfactory', 'cybfactory', 'modfab', 'earthfab', 'rockfab']);
 const FT_ALIAS = { modfab: 'factory', earthfab: 'factory', rockfab: 'factory' }, FT = t => FT_ALIAS[t] || t;
-const CYB_WP = ['mg', 'cannon', 'flame', 'rockets', 'laser'], DRONE_WP = ['mg', 'rockets', 'laser'], VTOL_WP = ['mg', 'cannon', 'rockets', 'viper', 'laser', 'bomb', 'fbomb', 'hbomb'];
+const CYB_WP = ['mg', 'cannon', 'flame', 'rockets', 'laser'], DRONE_WP = ['mg', 'rockets', 'laser'], VTOL_WP = ['mg', 'cannon', 'rockets', 'viper', 'laser', 'bomb', 'fbomb', 'cbomb', 'hbomb'];
 CYB_WP.push('sniper'); DRONE_WP.push('kamikaze');
-const VAMMO = { mg: 10, cannon: 4, rockets: 4, viper: 2, laser: 6, bomb: 2, fbomb: 2, hbomb: 1 }; // VTOL attack runs before it must return to a rearming pad
+const VAMMO = { mg: 10, cannon: 4, rockets: 4, viper: 2, laser: 6, bomb: 2, fbomb: 2, cbomb: 2, hbomb: 1 }; // VTOL attack runs before it must return to a rearming pad
 const VTOL_ALT = 11, DRONE_ALT = 5.5;
 const facFor = d => d.pr === 'legs' ? 'cybfactory' : PR[d.pr] && PR[d.pr].air ? 'airfactory' : 'factory';
 function validDesign(d) { const c = CH[d.ch], p = PR[d.pr]; if (!c || !p || !WP[d.wp]) return false;
@@ -977,7 +983,7 @@ function unitGeo(d, team) {
   const hu = CH[d.ch].hue; const tn = (c, k) => new THREE.Color(c).lerp(new THREE.Color(hu), 0.65).multiplyScalar(k).getHex(); const tk = hu ? 1 : 1;
   const T = CH[d.ch].gold ? { ...TEAMC[team], body: 0xd4a832, dark: 0x5e4c1c } : hu ? { ...TEAMC[team], body: tn(TEAMC[team].body, 1), dark: tn(TEAMC[team].dark, 0.55) } : TEAMC[team], s = CH[d.ch].size, B = new Builder(), tb = new Builder(); B.uvScale = tb.uvScale = 1.1;
   if (d.pr === 'rotor' || d.pr === 'legs') return geoCache[key] = smallUnitGeo(d, T, s, B, tb);
-  const VT = d.pr === 'vtol'; const HULL_L = { omissile: 3.9, ballistic: 3.3, hhowitzer: 3.3, rbattery: 3.1, salvo: 3.0, smissile: 2.9, howitzer: 2.9, ihowitzer: 2.9, rhowitzer: 2.9, plasma: 2.8 }; const L = (VT ? 3.5 : d.pr === 'wheels' || d.pr === 'tracks' || d.pr === 'halftrack' || d.pr === 'hover' ? (HULL_L[d.wp] || 2.4) : 2.4) * s * (d.pr === 'hover' ? 1.2 : 1), W = (VT ? 1.0 : 1.65) * s, H = (d.pr === 'tracks' || d.pr === 'halftrack' ? 0.6 : 0.72) * s; const PI2 = Math.PI / 2;
+  const VT = d.pr === 'vtol'; const HULL_L = { omissile: 3.9, ballistic: 3.3, hhowitzer: 3.3, rbattery: 3.1, salvo: 3.0, smissile: 2.9, howitzer: 2.9, ihowitzer: 2.9, chowitzer: 2.9, rhowitzer: 2.9, plasma: 2.8 }; const L = (VT ? 3.5 : d.pr === 'wheels' || d.pr === 'tracks' || d.pr === 'halftrack' || d.pr === 'hover' ? (HULL_L[d.wp] || 2.4) : 2.4) * s * (d.pr === 'hover' ? 1.2 : 1), W = (VT ? 1.0 : 1.65) * s, H = (d.pr === 'tracks' || d.pr === 'halftrack' ? 0.6 : 0.72) * s; const PI2 = Math.PI / 2;
   let by, msl = null;
   B.mute = d.only === 'ch' || d.only === 'wp';   // designer icons: 'ch' = body alone, 'pr' = running gear alone, 'wp' = weapon alone
   const wheel = (r, wd, x, y, z, sx) => { // chunky off-road tyre: tread rings, deep rim, coloured hub
@@ -1074,12 +1080,12 @@ function unitGeo(d, team) {
   for (const sx of [-1, 1]) B.box(0.1 * s, 0.06 * s, 0.03 * s, sx * W * 0.38, by + H * 0.1, -L * 0.5, 0xff3020); // tail lights
   const top = by + H / 2 + 0.05;
   if (WP[d.wp].kind === 'bomb') { // bombs hung under the belly on a pylon
-    const w = WP[d.wp], by2 = -H - 0.3 * s, n = w.big ? 1 : 3, r = (w.big ? 0.32 : 0.17) * s, len = (w.big ? 1.9 : 0.95) * s, col = w.fire ? 0xa83a26 : w.big ? 0x2e3236 : 0x3d432f;
+    const w = WP[d.wp], by2 = -H - 0.3 * s, n = w.big ? 1 : 3, r = (w.big ? 0.32 : 0.17) * s, len = (w.big ? 1.9 : 0.95) * s, col = w.fire ? 0xa83a26 : w.freeze ? 0x5fa8d8 : w.big ? 0x2e3236 : 0x3d432f;
     tb.box(W * 0.5, 0.12 * s, L * 0.5, 0, by2 + r + 0.08 * s, 0, T.dark);
     for (let i = 0; i < n; i++) { const x = n === 1 ? 0 : (i - 1) * 0.42 * s;
       tb.add(G.cyl16, r, len, r, x, by2, 0, col, Math.PI / 2, 0, 0); tb.add(G.sph, r, r, r * 1.6, x, by2, len / 2, col); tb.add(G.cone, r * 0.8, r * 1.6, r * 0.8, x, by2, -len / 2 - r * 0.7, col, -Math.PI / 2, 0, 0);
       for (const a of [0, Math.PI / 2]) tb.box(a ? 0.02 * s : r * 2.6, a ? r * 2.6 : 0.02 * s, 0.3 * s, x, by2, -len / 2 - r * 0.9, 0x3a3a36);
-      tb.add(G.cyl16, r * 1.04, 0.08 * s, r * 1.04, x, by2, len * 0.2, w.fire ? 0xf0b44a : 0xc8321e, Math.PI / 2, 0, 0); }
+      tb.add(G.cyl16, r * 1.04, 0.08 * s, r * 1.04, x, by2, len * 0.2, w.fire ? 0xf0b44a : w.freeze ? 0xeaf6ff : 0xc8321e, Math.PI / 2, 0, 0); }
   } else if (d.wp === 'mg') {
     tb.add(G.dome, 0.5 * s, 0.45 * s, 0.55 * s, 0, 0.02, 0, T.body); tb.add(G.cyl16, 0.52 * s, 0.08, 0.57 * s, 0, 0.05, 0, T.acc);
     tb.add(G.sph, 0.18 * s, 0.18 * s, 0.18 * s, 0, 0.3 * s, 0.45 * s, T.dark);
@@ -1138,7 +1144,7 @@ function unitGeo(d, team) {
       for (const ox of [-0.13, 0.13]) for (const oy of [-0.13, 0.13]) tb.add(G.cyl16, 0.1 * s, 0.04 * s, 0.1 * s, x + ox * s, fy + oy * s * Math.cos(a), fz + 0.03 * s - oy * s * Math.sin(a), 0x111111, PI2 - a, 0, 0);
     }
   } else if (WP[d.wp].art && d.wp !== 'mortar') {
-    const w = WP[d.wp], A = w.art; const tint = w.fire ? 0xb8432c : w.emp ? 0x3f9fe0 : w.plasma ? 0x2eaa4a : T.body;
+    const w = WP[d.wp], A = w.art; const tint = w.fire ? 0xb8432c : w.freeze ? 0xd8e6ee : w.emp ? 0x3f9fe0 : w.plasma ? 0x2eaa4a : T.body;
     if (A === 'mortar') {
       tb.add(G.cyl16, 0.55 * s, 0.12 * s, 0.55 * s, 0, 0.06 * s, 0, 0x5a564f); tb.add(G.cyl16, 0.57 * s, 0.05 * s, 0.57 * s, 0, 0.14 * s, 0, T.acc); tb.box(1.0 * s, 0.32 * s, 0.34 * s, 0, 0.3 * s, -0.5 * s, 0x6f7a52); tb.camo(1.0 * s, 0.34 * s, 0.34 * s, 0, 0.3 * s, -0.5 * s, 0, 4); for (const sx of [-1, 1]) { tb.box(0.3 * s, 0.3 * s, 0.7 * s, sx * 0.55 * s, 0.25 * s, -0.1 * s, 0x6f7a52); tb.camo(0.3 * s, 0.32 * s, 0.7 * s, sx * 0.55 * s, 0.25 * s, -0.1 * s, 0, 3); }
       tb.add(G.cyl16, 0.17 * s, 1.1 * s, 0.17 * s, 0, 0.6 * s, 0.2 * s, 0x34342e, 0.75, 0, 0); for (let k = 0; k < 2; k++) tb.add(G.cyl16, 0.2 * s, 0.08 * s, 0.2 * s, 0, (0.45 + k * 0.3) * s, (0.08 + k * 0.28) * s, tint, 0.75, 0, 0);
@@ -1947,10 +1953,11 @@ function impactFx(x, y, z, sz, big, st) { st = st || XST.def;
 }
 // an air bomb: a carpet of fireballs that go up one after another over the whole blast area, with dark rubble thrown high
 function bombFx(x, y, z, w) { if (Math.abs(x - cam.x) > 130 || Math.abs(z - cam.z) > 130) return;
-  const n = w.big ? 8 : 5, R = w.splash * 0.85, fire = !!w.fire, tint = fire ? [1, 0.4, 0.16] : [1, 0.68, 0.32];
+  const n = w.big ? 8 : 5, R = w.splash * 0.85, fire = !!w.fire, tint = fire ? [1, 0.4, 0.16] : w.freeze ? [0.55, 0.85, 1] : [1, 0.68, 0.32];
   throwDebris(x, y + 0.5, z, w.big ? 16 : 10, w.big ? 1.5 : 1.15);
   for (let i = 0; i < n; i++) { const a = rand(0, TAU), d = R * Math.sqrt(rand(0.05, 1)), bx = x + Math.cos(a) * d, bz = z + Math.sin(a) * d;
     later(i * rand(0.04, 0.08), () => { const gy = heightAt(bx, bz), r = (w.big ? 3.6 : 2.4) * rand(0.8, 1.15);
+      if (w.freeze) { fireball3D(bx, gy + 0.2, bz, r, tint, 0.4, 0.9); fx('icemist', bx, gy + 0.4, bz, r * 0.9); for (let k = 0; k < 5; k++) fx('frost', bx + rand(-1.2, 1.2), gy + rand(0.2, 1.8), bz + rand(-1.2, 1.2), 1.3); fx('steam', bx, gy + 0.3, bz, r * 0.6); return; }
       fireball3D(bx, gy + 0.2, bz, r, tint, 0.4, 0.9); fx('fire', bx, gy + 0.4, bz, r * 0.5); fx('dust', bx, gy + 0.2, bz, r * 0.7);
       for (let k = 0; k < 3; k++) fx('ember', bx, gy + 0.5, bz, 1.2); if (fire) for (let k = 0; k < 3; k++) fx('flame', bx + rand(-1, 1), gy + 0.3, bz + rand(-1, 1), r * 0.45);
       if (i % 2 === 0) fx('blacksmoke', bx, gy + r * 0.6, bz, r * 0.6); scorch(bx, bz, r * 0.5); }); } }
@@ -1990,8 +1997,8 @@ const tracerGeo = new THREE.BoxGeometry(0.07, 0.07, 1); const tracerMat = new TH
 const tracerHaloGeo = new THREE.BoxGeometry(0.26, 0.26, 1.15); const tracerHaloMat = new THREE.MeshBasicMaterial({ color: 0xc8ff60, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false });
 const tracers = []; for (let i = 0; i < 90; i++) { const m = new THREE.Mesh(tracerGeo, tracerMat); m.add(new THREE.Mesh(tracerHaloGeo, tracerHaloMat)); m.visible = false; m.renderOrder = 3; scene.add(m); tracers.push({ m, x: 0, y: 0, z: 0, dx: 0, dy: 0, dz: 0, d: 0, p: 0, L: 1 }); }
 let trIdx = 0;
-const beamGeo = new THREE.BoxGeometry(0.6, 0.6, 1), beamMat = new THREE.MeshBasicMaterial({ color: 0x36ff4a, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
-const beamCore = new THREE.MeshBasicMaterial({ color: 0x8dff7a }); const beamCoreGeo = new THREE.BoxGeometry(0.16, 0.16, 1);
+const beamGeo = new THREE.BoxGeometry(0.6, 0.6, 1), beamMat = new THREE.MeshBasicMaterial({ color: 0x00ff1a, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false });   // intense green
+const beamCore = new THREE.MeshBasicMaterial({ color: 0x2bff3c, fog: false, toneMapped: false }); const beamCoreGeo = new THREE.BoxGeometry(0.16, 0.16, 1);
 const beams = []; for (let i = 0; i < 24; i++) { const m = new THREE.Mesh(beamGeo, beamMat.clone()); m.add(new THREE.Mesh(beamCoreGeo, beamCore.clone())); m.visible = false; scene.add(m); beams.push({ m, life: 0 }); }
 let bmIdx = 0;
 const waveGeo = new THREE.TorusGeometry(1, 0.09, 6, 28), waves = []; for (let i = 0; i < 18; i++) { const m = new THREE.Mesh(waveGeo, new THREE.MeshBasicMaterial({ color: 0xd8f0ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); m.visible = false; scene.add(m); waves.push({ m, life: 0 }); }
@@ -2001,7 +2008,7 @@ function updWaves(dt) { for (const w of waves) { if (w.life <= 0) continue; w.li
   w.m.position.set(lerp(w.x1, w.x2, f), lerp(w.y1, w.y2, f), lerp(w.z1, w.z2, f)); w.m.scale.setScalar(0.35 + f * 1.5); w.m.material.opacity = 0.85 * (1 - f * 0.7); } }
 // zig-zag lightning made of short beams
 function bolt(x1, y1, z1, x2, y2, z2, c1, c2) { let px = x1, py = y1, pz = z1; const n = 5; for (let i = 1; i <= n; i++) { const f = i / n, j = i === n ? 0 : 0.9; const nx = lerp(x1, x2, f) + rand(-j, j), ny = lerp(y1, y2, f) + rand(-j * 0.6, j * 0.6), nz = lerp(z1, z2, f) + rand(-j, j); beam(px, py, pz, nx, ny, nz, c1, c2); const b = beams[bmIdx]; b.thin = 0.3; px = nx; py = ny; pz = nz; } }
-function beam(x1, y1, z1, x2, y2, z2, c1, c2) { const t = beams[bmIdx = (bmIdx + 1) % beams.length]; t.m.material.color.setHex(c1 || 0x36ff4a); t.m.children[0].material.color.setHex(c2 || 0x8dff7a); const d = Math.hypot(x2 - x1, y2 - y1, z2 - z1); t.m.position.set((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2); t.m.lookAt(x2, y2, z2); t.m.scale.set(1, 1, d); t.m.visible = true; t.life = 0.2; t.thin = 1; }
+function beam(x1, y1, z1, x2, y2, z2, c1, c2) { const t = beams[bmIdx = (bmIdx + 1) % beams.length]; t.m.material.color.setHex(c1 || 0x00ff1a); t.m.children[0].material.color.setHex(c2 || 0x2bff3c); const d = Math.hypot(x2 - x1, y2 - y1, z2 - z1); t.m.position.set((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2); t.m.lookAt(x2, y2, z2); t.m.scale.set(1, 1, d); t.m.visible = true; t.life = 0.2; t.thin = 1; }
 function tracer(x1, y1, z1, x2, y2, z2) { const t = tracers[trIdx = (trIdx + 1) % tracers.length]; const d = Math.hypot(x2 - x1, y2 - y1, z2 - z1) || 0.01;
   Object.assign(t, { x: x1, y: y1, z: z1, dx: (x2 - x1) / d, dy: (y2 - y1) / d, dz: (z2 - z1) / d, d, p: 0, L: Math.min(3, 0.6 + d * 0.3) }); t.m.lookAt(x2, y2, z2); t.m.position.set(x1, y1, z1); t.m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(t.dx, t.dy, t.dz)); t.m.scale.set(1, 1, 0.01); t.m.visible = true; }
 function updTracers(dt) { for (const t of tracers) { if (!t.m.visible) continue; t.p += 150 * dt; const head = Math.min(t.p, t.d), tail = Math.max(0, t.p - t.L); if (tail >= t.d) { t.m.visible = false; continue; }
@@ -2048,9 +2055,11 @@ function updProjs(dt) {
     if (k >= 1) {
       scene.remove(p.m); projs.splice(i, 1);
       { const big = p.w && p.w.big; const base = p.kind === 'shell' ? 1 : p.kind === 'rocket' ? (p.w && p.w.heavy ? 1.3 : 1) : p.w && p.w.kind === 'salvo' ? (big ? 2.6 : 1.2) : big ? 2.6 : 1.5;
-        impactFx(x, y, z, p.w && p.w.id === 'icbm' ? 11 : Math.min(6.5, base * EXPL), big, xstyle(p)); if (p.w && p.w.kind === 'bomb') bombFx(x, y, z, p.w); if (p.w && p.w.id === 'icbm') { for (let k = 0; k < 8; k++) fx('blacksmoke', x + rand(-4, 4), y + 4 + k * 2.2, z + rand(-4, 4), 4 + k * 0.4); fireball3D(x, y + 8, z, 7); } }
+        if (!(p.w && p.w.freeze)) impactFx(x, y, z, p.w && p.w.id === 'icbm' ? 11 : Math.min(6.5, base * EXPL), big, xstyle(p)); if (p.w && p.w.kind === 'bomb') bombFx(x, y, z, p.w); if (p.w && p.w.id === 'icbm') { for (let k = 0; k < 8; k++) fx('blacksmoke', x + rand(-4, 4), y + 4 + k * 2.2, z + rand(-4, 4), 4 + k * 0.4); fireball3D(x, y + 8, z, 7); } }
       sfx(p.kind === 'shell' ? 'imp_shell' : p.kind === 'rocket' ? 'imp_rocket' : (p.w && IMP_SND[p.w.id]) || 'imp_mortar', x, z); if (p.kind !== 'mortar' && p.tgt.alive) sfx('hit', x, z);
       if (p.w && p.w.fire) fireZones.push({ x, z, r: p.splash, t: 5, dps: p.w.fire, team: p.team, src: p.src, fxT: 0 });
+      if (p.w && p.w.freeze) { for (const e of ents) if (e.alive && e.kind === 'unit' && e.team !== p.team && !flying(e) && Math.hypot(e.x - x, e.z - z) < p.splash) { e.frost = 1; e.iced = p.w.freeze; e.stun = p.w.freeze; e.slowT = p.w.freeze + 2.5; fx('icemist', e.x, e.y + 0.6, e.z, 2.2); }
+        for (let k = 0; k < 26; k++) { const a = rand(0, TAU), d = p.splash * Math.sqrt(rand(0, 1)); fx(k % 3 ? 'frost' : 'icemist', x + Math.cos(a) * d, y + rand(0.1, 2.4), z + Math.sin(a) * d, k % 3 ? 1.4 : 3); } sfx('cryo', x, z); }
       if (p.w && p.w.emp) { sfx('art_emp', x, z); for (const e of ents) if (e.alive && e.kind === 'unit' && e.team !== p.team && Math.hypot(e.x - x, e.z - z) < p.splash) e.stun = p.w.emp; for (let s = 0; s < 6; s++) fx('spark', x + rand(-2, 2), y + rand(0, 2), z + rand(-2, 2), 1.2); }
       if (p.realT && p.realT.alive && Math.hypot(p.realT.x - x, p.realT.z - z) < p.splash + p.realT.r) damage(p.realT, p.dmg, p.src);
       if (p.tgt.alive) damage(p.tgt, p.dmg, p.src);
@@ -2098,6 +2107,7 @@ function battleMark(x, z) { for (const b of BATTLES) if (Math.abs(b.x - x) < 30 
 function damage(e, amt, src) {
   if (!e.alive || S.over) return;
   if (e.kind === 'unit' && TEAMS[e.team] && TEAMS[e.team].tech.has('smoke')) amt *= 0.85;
+  if (e.iced > 0) amt *= 1.5;   // frozen: armour is brittle, takes 50% more damage
   e.hp -= amt; e.lastHit = S.time; battleMark(e.x, e.z);
   heat = Math.min(1.5, heat + amt * (e.team === 0 ? 0.01 : 0.005));
   if (e.team === 0 && S.time - lastAlert > 25) { lastAlert = S.time; teamToast('⚠ Ești atacat!', 'alert', e.x, e.z); }
@@ -3351,12 +3361,12 @@ const ICON3D = {
   assault: { ch: 'assault', pr: 'tracks', wp: 'cannon' }, titan: { ch: 'titan', pr: 'tracks', wp: 'cannon' }, nova: { ch: 'nova', pr: 'tracks', wp: 'laser' },
   halftrack: { ch: 'medium', pr: 'halftrack', wp: 'mg' }, tracks: { ch: 'medium', pr: 'tracks', wp: 'mg' }, hover: { ch: 'medium', pr: 'hover', wp: 'mg' },
   cyborg: { ch: 'cyborg', pr: 'legs', wp: 'mg' }, hcyborg: { ch: 'hcyborg', pr: 'legs', wp: 'cannon' }, drone: { ch: 'drone', pr: 'rotor', wp: 'mg' },
-  vtol: { ch: 'medium', pr: 'vtol', wp: 'rockets' }, bomb: { ch: 'medium', pr: 'vtol', wp: 'bomb' }, fbomb: { ch: 'medium', pr: 'vtol', wp: 'fbomb' }, hbomb: { ch: 'heavy', pr: 'vtol', wp: 'hbomb' },
+  vtol: { ch: 'medium', pr: 'vtol', wp: 'rockets' }, bomb: { ch: 'medium', pr: 'vtol', wp: 'bomb' }, fbomb: { ch: 'medium', pr: 'vtol', wp: 'fbomb' }, cbomb: { ch: 'medium', pr: 'vtol', wp: 'cbomb' }, hbomb: { ch: 'heavy', pr: 'vtol', wp: 'hbomb' },
   mg: { ch: 'light', pr: 'wheels', wp: 'mg' }, truck: { ch: 'light', pr: 'wheels', wp: 'truck' }, engine: { ch: 'scout', pr: 'hover', wp: 'mg' }, _gen: 'generator', _lab: 'lab', wheels: { ch: 'medium', pr: 'wheels', wp: 'mg' }, light: { ch: 'light', pr: 'wheels', wp: 'cannon' }, tower2: 'tower', bunker: 'd_bunker_cannon', hardpoint: 'd_hard_cannon', fortress: 'd_fort_laser', traps: 'ptrap', icbm: 'silo', radar2: 'radartower', repair2: 'repairbay', prod: 'factory', armor: { ch: 'heavy', pr: 'tracks', wp: 'mg' }
 };
 Object.assign(ICON3D, { stealth: { ch: 'stealth', pr: 'tracks', wp: 'cannon' }, spider: { ch: 'medium', pr: 'spider', wp: 'mg' }, amph: { ch: 'medium', pr: 'amph', wp: 'mg' }, ltracks: { ch: 'light', pr: 'ltracks', wp: 'mg' } });
 for (const w of ['mg', 'rail', 'gatling', 'cryo', 'emp', 'sonic', 'atgm', 'frag', 'siege', 'apc', 'command', 'engineer', 'tanker', 'truck', ...ART_W]) if (WP[w] && !ICON3D[w]) ICON3D[w] = { ch: 'medium', pr: 'tracks', wp: w };
-for (const w of ['cannon', 'rockets', 'mortar', 'imortar', 'empmortar', 'salvo', 'howitzer', 'ihowitzer', 'rhowitzer', 'hhowitzer', 'plasma', 'ballistic', 'flame', 'laser', 'rbattery', 'smissile', 'omissile', 'viper', 'radar', 'repair']) if (!ICON3D[w]) ICON3D[w] = { ch: 'medium', pr: 'tracks', wp: w };
+for (const w of ['cannon', 'rockets', 'mortar', 'imortar', 'empmortar', 'salvo', 'howitzer', 'ihowitzer', 'chowitzer', 'rhowitzer', 'hhowitzer', 'plasma', 'ballistic', 'flame', 'laser', 'rbattery', 'smissile', 'omissile', 'viper', 'radar', 'repair']) if (!ICON3D[w]) ICON3D[w] = { ch: 'medium', pr: 'tracks', wp: w };
 function unitModel(d, pal) {
   const grp = new THREE.Group(); const g = unitGeo(d, pal); grp.add(new THREE.Mesh(g.body, matUnit)); const t = new THREE.Mesh(g.tur, matUnit); t.position.y = g.turY; grp.add(t); attachMissile(t, g);
   if (g.legGeo) for (const h of g.hips) { const l = new THREE.Mesh(g.legGeo, matUnit); l.position.set(h[0], h[1], h[2]); grp.add(l); }

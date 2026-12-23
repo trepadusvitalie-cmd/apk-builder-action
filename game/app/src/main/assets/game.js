@@ -1869,6 +1869,7 @@ const FXT = {
   gunflash: { life: 0.22, s0: 3.4, s1: 1.6, a: 1, color: 0xffffff, v: 0, vy: 0.4, tex: 'ball' },
   muzzle: { life: 0.06, s0: 0.7, s1: 1.1, a: 1, color: 0xfff3c0, v: 0, vy: 0 },
   snow: { life: 5, s0: 0.35, s1: 0.3, a: 0.9, color: 0xffffff, v: 0.6, vy: -5, wind: 0.8 },
+  antiout: { life: 1.1, s0: 0.75, s1: 0.1, a: 1, color: 0xc88cff, v: 13, vy: 9, g: 13 },
   anti: { life: 0.5, s0: 0.9, s1: 0.15, a: 1, color: 0xb060ff, v: 0.3, vy: 0.2 },
   frost: { life: 0.9, s0: 0.55, s1: 0.12, a: 1, color: 0xbdf0ff, v: 1.1, vy: 1.4, g: 2.5 },
   iceshard: { life: 1.3, s0: 0.32, s1: 0.1, a: 1, color: 0xe4faff, v: 4.5, vy: 5.5, g: 11 },
@@ -2658,24 +2659,64 @@ const vortTex = (() => { const c = document.createElement('canvas'); c.width = c
   const gr = g.createRadialGradient(0, 0, 0, 0, 0, 126); gr.addColorStop(0, 'rgba(8,2,18,1)'); gr.addColorStop(0.18, 'rgba(30,8,60,.92)'); gr.addColorStop(0.55, 'rgba(70,25,130,.5)'); gr.addColorStop(1, 'rgba(90,40,160,0)'); g.fillStyle = gr; g.fillRect(-128, -128, 256, 256);
   for (let a = 0; a < 7; a++) { let px = 0, py = 0; for (let i = 0; i <= 60; i++) { const f = i / 60, r = 8 + f * 114, an = a / 7 * TAU + f * 4.4, x = Math.cos(an) * r, y = Math.sin(an) * r; if (i) { g.strokeStyle = `rgba(${210 - f * 60 | 0},${150 - f * 70 | 0},255,${0.95 * (1 - f)})`; g.lineWidth = 2 + f * 7; g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke(); } px = x; py = y; } }
   return new THREE.CanvasTexture(c); })();
+const tornGeo = (() => { const p = []; for (let i = 0; i <= 24; i++) { const f = i / 24; p.push(new THREE.Vector2(1.1 + 8.4 * Math.pow(f, 1.7), f * 17)); } return new THREE.LatheGeometry(p, 40); })();
+const tornMat = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, premultipliedAlpha: true, side: THREE.DoubleSide, uniforms: { t: { value: 0 }, a: { value: 1 } }, vertexShader: 'varying float y; varying vec3 p; void main(){ y=position.y/17.; p=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: 'uniform float t,a; varying float y; varying vec3 p; void main(){ float an=atan(p.z,p.x); float s=sin(an*3.+y*17.+t*13.)*.5+.5, s2=sin(an*7.+y*31.+t*21.)*.5+.5, s3=sin(an*2.-y*9.+t*8.)*.5+.5; float w=pow(s,3.)*.65+pow(s2,5.)*.4+s3*.2+.16; w*=smoothstep(1.,.6,y)*smoothstep(0.,.05,y)*a; w=clamp(w,0.,.85); vec3 k=mix(vec3(.28,.08,.62),vec3(.86,.68,1.),pow(s,6.)*.8+pow(s2,8.)*.5); gl_FragColor=vec4(k*w,w); }' });
 function openVortex(x, z, p) { const r = p.w.vortex, y = heightAt(x, z), g = new THREE.Group(); g.position.set(x, y, z);
   // the disc follows the ground so that slopes do not hide it
   const geo = new THREE.PlaneGeometry(2 * r, 2 * r, 28, 28).rotateX(-Math.PI / 2), base = geo.attributes.position.array.slice();
   const disc = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: vortTex, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4 })); g.add(disc);
   const core = new THREE.Mesh(new THREE.SphereGeometry(1.5, 24, 16), new THREE.MeshBasicMaterial({ color: 0x07020f })); core.position.y = 2.2; g.add(core);
   const halo = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.16, 10, 40), new THREE.MeshBasicMaterial({ color: 0xc070ff, toneMapped: false })); halo.position.y = 2.2; halo.rotation.x = 1.2; g.add(halo);
-  scene.add(g); VORT.push({ x, z, y, r, g, disc, core, halo, base, t: 0, dur: 3.2, team: p.team, src: p.src, dmg: p.dmg, tick: 0 }); sfx('art_plasma', x, z); fx('flash', x, y + 2, z, 4); }
-function updVort(dt) { for (let i = VORT.length - 1; i >= 0; i--) { const v = VORT[i]; v.t += dt; const k = clamp(v.t / 0.4, 0, 1) * clamp((v.dur - v.t) / 0.25, 0.05, 1);
+  const torn = new THREE.Mesh(tornGeo, tornMat()), torn2 = new THREE.Mesh(tornGeo, tornMat()); torn2.scale.set(0.6, 1.05, 0.6); g.add(torn, torn2);
+  scene.add(g); VORT.push({ x, z, y, r, g, disc, core, halo, base, torn, torn2, t: 0, dur: 4.4, team: p.team, src: p.src, dmg: p.dmg, tick: 0 }); sfx('art_plasma', x, z); fx('flash', x, y + 2, z, 4); }
+// annihilation blast: white core, violet energy shells, a shock ring that runs over the terrain, a light column, lightning and glowing cracks
+const ABL = [];
+const abNoise = 'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}';
+const abShell = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, premultipliedAlpha: true, side: THREE.DoubleSide, uniforms: { a: { value: 1 }, t: { value: 0 }, c: { value: new THREE.Color(0.55, 0.2, 1) } },
+  vertexShader: 'varying vec3 N,V,P; void main(){ vec4 m=modelViewMatrix*vec4(position,1.); N=normalize(normalMatrix*normal); V=normalize(-m.xyz); P=normalize(position); gl_Position=projectionMatrix*m; }',
+  fragmentShader: abNoise + 'uniform float a,t; uniform vec3 c; varying vec3 N,V,P; void main(){ float r=pow(1.-abs(dot(N,V)),2.6); float w=n(vec2(atan(P.x,P.z)*5.,P.y*7.-t*5.)); float v=smoothstep(.09,0.,abs(w-.5))*.7; float q=clamp(r*1.1+v*.8+.10,0.,1.)*a; vec3 k=mix(c,vec3(.95,.85,1.),clamp(r*1.1-.55,0.,1.)+v*.5); gl_FragColor=vec4(k*q,q*.85); }' });
+const abGround = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, premultipliedAlpha: true, polygonOffset: true, polygonOffsetFactor: -6, uniforms: { t: { value: 0 } },
+  vertexShader: 'varying vec2 q; void main(){ q=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: abNoise + `uniform float t; varying vec2 q; void main(){ float d=length(q), an=atan(q.y,q.x), R=1.-pow(1.-clamp(t/1.1,0.,1.),2.6), f=1.-clamp(t/1.1,0.,1.);
+    float j=(n(vec2(an*6.,t*6.))-.5)*.05*R; float ring=exp(-pow((d-R*.95+j)/.028,2.))*f*1.7, wake=smoothstep(R*.35,R,d)*step(d,R)*(.35+.65*n(vec2(an*22.,3.)))*f*.55;
+    float cr=smoothstep(.055,0.,abs(n(q*9.)-.5))+.6*smoothstep(.04,0.,abs(n(q*19.+4.)-.5)); float cool=1.-clamp(t/3.2,0.,1.); float crack=cr*smoothstep(.42,.05,d)*cool*cool*1.3*step(.08,t), pool=exp(-d*d*26.)*cool*.7;
+    vec3 col=mix(vec3(.45,.12,1.),vec3(.75,.85,1.),ring*.5)*ring+vec3(.5,.18,1.)*wake+mix(vec3(.75,.15,1.),vec3(1.,.85,1.),cool*.6)*crack+vec3(.45,.1,.9)*pool; col*=smoothstep(1.,.93,d); float al=clamp(max(ring,max(wake*1.2,max(crack,pool*1.3))),0.,.92)*smoothstep(1.,.93,d); gl_FragColor=vec4(col,al); }` });
+const abColGeo = new THREE.CylinderGeometry(0.35, 1, 1, 20, 1, true).translate(0, 0.5, 0), abSph = new THREE.SphereGeometry(1, 40, 28);
+const abCol = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, premultipliedAlpha: true, side: THREE.DoubleSide, uniforms: { a: { value: 1 }, t: { value: 0 } },
+  vertexShader: 'varying vec2 q; varying vec3 N,V; void main(){ q=uv; vec4 m=modelViewMatrix*vec4(position,1.); N=normalize(normalMatrix*normal); V=normalize(-m.xyz); gl_Position=projectionMatrix*m; }',
+  fragmentShader: abNoise + 'uniform float a,t; varying vec2 q; varying vec3 N,V; void main(){ float c=pow(abs(dot(N,V)),1.6); float s=.55+.6*n(vec2(q.x*14.,q.y*5.-t*9.)); vec3 k=mix(vec3(.5,.15,1.),vec3(1.),c*c*.75); float w=clamp(c*s*pow(1.-q.y,1.3)*a,0.,1.); gl_FragColor=vec4(k*w,w*.9); }' });
+function antiBlast(x, y, z) { const r = 24, g = new THREE.Group(); g.position.set(x, y, z);
+  const geo = new THREE.PlaneGeometry(2 * r, 2 * r, 36, 36).rotateX(-Math.PI / 2), P = geo.attributes.position; for (let j = 0; j < P.count; j++) P.setY(j, heightAt(x + P.getX(j), z + P.getZ(j)) - y + 0.35);
+  const gr = new THREE.Mesh(geo, abGround()), s1 = new THREE.Mesh(abSph, abShell()), s2 = new THREE.Mesh(abSph, abShell()), col = new THREE.Mesh(abColGeo, abCol()); s2.material.uniforms.c.value.setRGB(0.95, 0.25, 0.9); s1.position.y = s2.position.y = 2;
+  const core = new THREE.Mesh(abSph, new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, transparent: true })); core.position.y = 2;
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0x9a50ff, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending })); glow.position.y = 3;
+  g.add(gr, s1, s2, col, core, glow); scene.add(g); ABL.push({ g, gr, s1, s2, col, core, glow, x, y, z, t: 0, bt: 0 }); xlight(x, y + 3, z, 4.5, [0.55, 0.2, 1], 1.4); scorch(x, z, 6);
+  for (let k = 0; k < 46; k++) { const a = rand(0, TAU), d = rand(0.5, 4); fx(k % 4 ? 'antiout' : 'anti', x + Math.cos(a) * d, y + rand(0.5, 4), z + Math.sin(a) * d, rand(0.8, 1.8)); } throwDebris(x, y + 0.5, z, 8, 1.1); }
+function updABL(dt) { for (let i = ABL.length - 1; i >= 0; i--) { const b = ABL[i]; b.t += dt; const t = b.t, eo = (T, p) => 1 - Math.pow(1 - clamp(t / T, 0, 1), p), fade = T => Math.max(0, 1 - t / T);
+    b.gr.material.uniforms.t.value = t; for (const m of [b.s1, b.s2, b.col]) m.material.uniforms.t.value = t;
+    b.s1.scale.setScalar(1 + 15 * eo(0.95, 3)); b.s1.material.uniforms.a.value = Math.pow(fade(0.95), 0.8); b.s2.scale.setScalar(0.6 + 8.5 * eo(0.7, 2.4)); b.s2.material.uniforms.a.value = fade(0.7) * 1.1; b.s2.rotation.y = t * 4; b.s1.visible = t < 0.95; b.s2.visible = t < 0.7;
+    b.core.visible = t < 0.55; b.core.scale.setScalar(Math.max(0.01, 3 * eo(0.1, 2) * Math.pow(fade(0.55), 0.8))); const w = eo(0.12, 2) * fade(1.15); b.col.visible = w > 0; b.col.scale.set(2.6 * w + 0.01, 46 * eo(0.3, 3), 2.6 * w + 0.01); b.col.material.uniforms.a.value = w * 1.5;
+    b.glow.visible = t < 1.4; b.glow.scale.setScalar(16 + 22 * eo(0.5, 2)); b.glow.material.opacity = 0.42 * Math.pow(fade(1.4), 2);
+    b.bt -= dt; if (t < 1.0 && b.bt <= 0) { b.bt = 0.07; const a = rand(0, TAU), d = rand(5, 6 + 13 * eo(1, 2)), x = b.x + Math.cos(a) * d, z = b.z + Math.sin(a) * d; bolt(b.x, b.y + 2.5, b.z, x, heightAt(x, z) + 0.3, z, 0xa040ff, 0xf0dcff); fx('anti', x, heightAt(x, z) + 0.4, z, 2); }
+    if (t > 0.35 && t < 1.8 && Math.random() < dt * 14) fx('smoke', b.x + rand(-4, 4), b.y + 1, b.z + rand(-4, 4), 1.4);
+    if (t < 2.8 && Math.random() < dt * 16) { const a = rand(0, TAU), d = rand(0, 7); fx('anti', b.x + Math.cos(a) * d, b.y + 0.6 + rand(0, 1.5), b.z + Math.sin(a) * d, 0.7); }
+    if (t > 3.2) { scene.remove(b.g); b.gr.geometry.dispose(); for (const m of [b.gr, b.s1, b.s2, b.col, b.core, b.glow]) m.material.dispose(); ABL.splice(i, 1); } } }
+function updVort(dt) { updABL(dt); for (let i = VORT.length - 1; i >= 0; i--) { const v = VORT[i]; v.t += dt; const k = clamp(v.t / 0.4, 0, 1) * clamp((v.dur - v.t) / 0.25, 0.05, 1);
     // spin the disc by moving its texture coordinates' vertices: rotate the grid and lay it on the terrain
     const an = v.t * 5.5, ca = Math.cos(an), sa = Math.sin(an), P = v.disc.geometry.attributes.position; for (let j = 0; j < P.count; j++) { const bx = v.base[j * 3] * k, bz = v.base[j * 3 + 2] * k, wx = bx * ca - bz * sa, wz = bx * sa + bz * ca; P.setXYZ(j, wx, heightAt(v.x + wx, v.z + wz) - v.y + 0.35, wz); } P.needsUpdate = true;
     v.core.scale.setScalar(k * (1 + 0.12 * Math.sin(v.t * 30))); v.halo.scale.setScalar(k); v.halo.rotation.z = v.t * 9; v.halo.rotation.y = v.t * 3;
+    for (const [m, q] of [[v.torn, 1], [v.torn2, 0.6]]) { m.material.uniforms.t.value = v.t * (q === 1 ? 1 : 1.5); m.material.uniforms.a.value = k; m.scale.set(q * (0.35 + 0.65 * k), Math.max(0.01, k), q * (0.35 + 0.65 * k)); m.position.set(Math.sin(v.t * 3) * 0.35, 0, Math.cos(v.t * 2.3) * 0.35); }
+    // units are caught by the tornado: they circle faster and faster, rise, tumble, and blow up when they reach the middle
     for (const e of ents) { if (!e.alive || e.kind !== 'unit' || e.team === v.team || flying(e)) continue; const dx = v.x - e.x, dz = v.z - e.z, d = Math.hypot(dx, dz); if (d > v.r) continue;
-      e.stun = Math.max(e.stun || 0, 0.25); if (d < 1.2) continue; const pull = Math.min(d, (4 + 9 * (1 - d / v.r)) * dt), sw = Math.min(5 + 4 * (1 - d / v.r), d * 2.2) * dt;   // inwards + around
-      e.x = clamp(e.x + dx / d * pull - dz / d * sw, -EDGE, EDGE); e.z = clamp(e.z + dz / d * pull + dx / d * sw, -EDGE, EDGE); e.heading += 3.2 * dt * (1 - d / v.r); unitVisual(e, dt); }   // stunned units do not refresh their own model
+      e.stun = Math.max(e.stun || 0, 0.25); const c = 1 - d / v.r, L = 9.5 * Math.pow(c, 1.4) * Math.min(1, v.t / 0.8);
+      if (d < 1.6 && v.t > 2 || v.dur - v.t < 0.12 && d < 6) { const y = heightAt(e.x, e.z) + L; fx('flash', e.x, y, e.z, 4); fireball3D(e.x, y, e.z, 3.4, [0.8, 0.45, 1], 1); throwDebris(e.x, y, e.z, 6, 1.2); for (let q = 0; q < 10; q++) fx('antiout', e.x, y, e.z, 1.1); sfx('boom', e.x, e.z); damage(e, 9999 + e.hp * 40, v.src); continue; }
+      const nd = v.t < 2 && d < 3 ? Math.min(3, d + 4 * dt) : Math.max(0.5, d - (3 + 5.5 * c) * dt), a = Math.atan2(-dz, -dx) + (1.6 + 5.4 * c * c) * dt; e.x = clamp(v.x + Math.cos(a) * nd, -EDGE, EDGE); e.z = clamp(v.z + Math.sin(a) * nd, -EDGE, EDGE); e.heading -= (1.5 + 7 * c) * dt;
+      unitVisual(e, dt); e.mesh.position.y += L; e.mesh.rotation.x += Math.sin(v.t * 5 + e.id) * 0.7 * c; e.mesh.rotation.z += Math.cos(v.t * 6 + e.id * 2) * 0.8 * c; }   // stunned units do not refresh their own model
     v.tick -= dt; if (v.tick <= 0) { v.tick = 0.25; for (const e of ents) if (e.alive && e.team !== v.team && !flying(e)) { const d = Math.hypot(e.x - v.x, e.z - v.z); if (d < v.r) damage(e, 4 + 16 * (1 - d / v.r), v.src); } }
     if (Math.abs(v.x - cam.x) < 130 && Math.abs(v.z - cam.z) < 130) for (let j = 0; j < 3; j++) { const f = (v.t * 0.9 + j / 3 + Math.random() * 0.1) % 1, r = v.r * (1 - f), a = f * 9 + j * 2.1 + Math.random() * 0.5, x = v.x + Math.cos(a) * r, z = v.z + Math.sin(a) * r; fx(j ? 'anti' : 'dust', x, heightAt(x, z) + 0.5 + f * 1.8, z, j ? 1.3 : 1.5); }
-    if (v.t >= v.dur) { scene.remove(v.g); v.disc.geometry.dispose(); v.disc.material.dispose(); VORT.splice(i, 1);
-      fx('flash', v.x, v.y + 2, v.z, 7); fireball3D(v.x, v.y + 2, v.z, 8, [0.72, 0.35, 1], 1.4); explosion(v.x, v.y + 1, v.z, 3.4); for (let j = 0; j < 30; j++) fx('anti', v.x + rand(-4, 4), v.y + rand(0.5, 5), v.z + rand(-4, 4), 2.4); shake = Math.max(shake, 0.4 * Math.max(0, 1 - Math.hypot(v.x - cam.x, v.z - cam.z) / 90)); sfx('bigboom', v.x, v.z);
+    if (v.t >= v.dur) { scene.remove(v.g); v.disc.geometry.dispose(); for (const m of [v.disc, v.torn, v.torn2]) m.material.dispose(); VORT.splice(i, 1);
+      antiBlast(v.x, v.y, v.z); shake = Math.max(shake, 0.55 * Math.max(0, 1 - Math.hypot(v.x - cam.x, v.z - cam.z) / 100)); sfx('bigboom', v.x, v.z);
       for (const e of ents) if (e.alive && e.team !== v.team && !flying(e)) { const d = Math.hypot(e.x - v.x, e.z - v.z); if (d < 7 + e.r * 0.5) damage(e, v.dmg * 2 * (1 - 0.5 * Math.min(1, d / 7)), v.src); } } } }
 // "Zenit" orbital station: stores energy, then sends one thick beam straight up; the team's satellite turns a mirror and throws it on the chosen spot.
 // While it burns the commander steers it: the spot runs after the mouse (or the last tap) at ZEN.spd
@@ -4190,7 +4231,7 @@ function saveData() {
     outposts: OUTPOSTS.map(o => [o.alive ? 1 : 0, +o.nextWave.toFixed(1), +o.prodT.toFixed(1), o.factories.map(f => f.id), o.towers.map(t => t.id)]), blds, units, at: Date.now() };
 }
 function saveGame(quiet) {
-  if (!MDEF || NET.on || S.over || !S.running) return false;
+  if (!MDEF || NET.on || S.over || S.done || !S.running) return false;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData())); if (!quiet) toast('💾 Joc salvat'); return true; } catch (e) { if (!quiet) toast('Salvarea a eșuat'); return false; }
 }
 function savedGame() { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); return d && d.v === 1 && MISSIONS[d.mission - 1] ? d : null; } catch (e) { return null; } }
@@ -4226,14 +4267,16 @@ function update(dt) {
   engineAudio(dt); heat = Math.max(0, heat - dt * 0.08); AU.heat = lerp(AU.heat, clamp(heat, 0, 1), dt * 0.5);
   winT += dt; if (winT > 1) { winT = 0; checkEnd(); }
 }
+// after the end the player can close the dialog, look round the map and play on; the small button brings the dialog back
+function showEnd(on) { $('end').classList.toggle('hidden', !on); $('bEnd').classList.toggle('hidden', on); if (!NET.on) { S.over = on; if (!on) S.paused = false; } panelSig = ''; }
 function checkEnd() {
-  if (S.over) return;
+  if (S.over || S.done) return;
   const has = (t, types) => ents.some(e => e.alive && e.team === t && types.includes(e.type));
   if (MDEF && MDEF.obj === 'outposts' ? OUTPOSTS.every(o => !o.alive) : !has(1, ['citadel'])) endGame(true);
   else if (!has(0, ['hq', 'factory']) && !ents.some(e => e.alive && e.team === 0 && e.isTruck)) endGame(false);
 }
 function endGame(win) { if (MDEF) try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-  S.over = true; $('end').classList.remove('hidden'); $('endT').textContent = win ? 'VICTORIE' : 'ÎNFRÂNGERE';
+  S.done = true; S.over = true; if (placing) cancelPlacing(); setAim(null); $('end').classList.remove('hidden'); $('endT').textContent = win ? 'VICTORIE' : 'ÎNFRÂNGERE';
   $('endS').innerHTML = `Timp: ${fmtTime(S.time)} · Unități produse: ${S.stats.built} · Inamici distruși: ${S.stats.killed} · Pierderi: ${S.stats.lost}`;
   sfx(win ? 'done' : 'alert');
   if (MDEF) { if (win) { CAMP = Math.max(CAMP, MISSION); try { localStorage.setItem('ironfall.camp', CAMP); } catch (e) {} }
@@ -4304,12 +4347,13 @@ $('pHelp').addEventListener('click', () => $('help').classList.remove('hidden'))
 $('hClose').addEventListener('click', () => $('help').classList.add('hidden'));
 $('bPause').addEventListener('click', () => { S.paused = !NET.on; $('pause').classList.remove('hidden'); sfx('click'); });
 { const pr = $('pRestart'), sb = document.createElement('button'); sb.id = 'pSave'; sb.textContent = '💾 Salvează'; pr.parentNode.insertBefore(sb, pr);
-  sb.addEventListener('click', () => { if (!MDEF) { toast('Salvarea merge doar în campanie'); return; } saveGame(false); }); }
+  sb.addEventListener('click', () => { if (!MDEF) { toast('Salvarea merge doar în campanie'); return; } if (S.done) { toast('Misiunea s-a încheiat deja'); return; } saveGame(false); }); }
 $('pResume').addEventListener('click', () => { S.paused = false; $('pause').classList.add('hidden'); });
 $('pMusic').addEventListener('click', e => { AU.music = !AU.music; e.target.textContent = '🎵 Muzică: ' + (AU.music ? 'DA' : 'NU'); });
 $('pSfx').addEventListener('click', e => { AU.sfx = !AU.sfx; e.target.textContent = '🔊 Sunete: ' + (AU.sfx ? 'DA' : 'NU'); });
 $('pRestart').addEventListener('click', () => location.reload());
 $('bAgain').addEventListener('click', () => location.reload());
+$('bMap').addEventListener('click', () => { showEnd(false); sfx('click'); }); $('bEnd').addEventListener('click', () => { showEnd(true); sfx('click'); });
 // ---- tech level selector ----
 function tlRefresh() { document.querySelectorAll('#tlSel button').forEach(x => x.classList.toggle('on', +x.dataset.v === S.tl)); const n = RS.filter(r => RS_DEPTH[r.id] <= TL_DEPTH[S.tl]).length;
   const el = $('tlInfo'); if (el) el.textContent = S.tl ? `${TL_NAME[S.tl]}: ${n} tehnologii deja cercetate · ${TL_ENERGY[S.tl]}⚡ la start (și pentru inamic)` : 'T1: pornești de la zero, cu 500⚡'; }
@@ -4370,6 +4414,7 @@ window.onBack = () => {
   if (!$('designer').classList.contains('hidden')) { $('designer').classList.add('hidden'); return true; }
   if (placing) { cancelPlacing(); return true; }
   if (aiming) { setAim(null); return true; }
+  if (S.done && !$('end').classList.contains('hidden')) { showEnd(false); return true; }
   if (!S.running || S.over) return false;
   if (S.paused || !$('pause').classList.contains('hidden')) return false;
   S.paused = !NET.on; $('pause').classList.remove('hidden'); return true;

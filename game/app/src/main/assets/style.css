@@ -487,3 +487,6 @@ img.ui { width: 18px; height: 18px; flex: none; vertical-align: -4px; object-fit
 
 #bSat.ready { border-color: #45d0ff; animation: satrdy 1.4s ease-in-out infinite; }
 @keyframes satrdy { 50% { box-shadow: 0 0 12px #45d0ffb0; } }
+
+#bEnd { position: absolute; z-index: 6; top: max(6px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); font-size: 12px; padding: 5px 10px; min-height: 0; pointer-events: auto; }
+#end .row { flex-wrap: wrap; justify-content: center; }

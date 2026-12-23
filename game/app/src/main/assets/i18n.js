@@ -110,6 +110,7 @@
     ['Se intră în camera', 'Joining room', 'Входим в комнату'], ['Nu există camera', 'No such room', 'Нет такой комнаты'], ['nu există camera', 'no such room', 'нет такой комнаты'], ['Se primește harta…', 'Receiving the map…', 'Получаем карту…'],
     ['✔ Ești gata. Se așteaptă ca gazda să înceapă lupta…', '✔ You are ready. Waiting for the host to start…', '✔ Вы готовы. Ждём, пока хост начнёт бой…'],
     // ---- end screen, misc ----
+    ['🗺 Vezi harta și joacă mai departe', '🗺 View the map and play on', '🗺 Смотреть карту и играть дальше'], ['🏆 Rezultat', '🏆 Result', '🏆 Результат'], ['Misiunea s-a încheiat deja', 'The mission is already over', 'Миссия уже завершена'],
     ['VICTORIE', 'VICTORY', 'ПОБЕДА'], ['ÎNFRÂNGERE', 'DEFEAT', 'ПОРАЖЕНИЕ'], ['Timp:', 'Time:', 'Время:'], ['· Unități produse:', '· Units built:', '· Создано войск:'], ['· Inamici distruși:', '· Enemies destroyed:', '· Уничтожено врагов:'], ['· Pierderi:', '· Losses:', '· Потери:'],
     ['Construiește generatoare pe sondele de petrol! ⚡', 'Build generators on the oil wells! ⚡', 'Стройте генераторы на нефтяных скважинах! ⚡'],
     ['🎵 Muzică: DA', '🎵 Music: ON', '🎵 Музыка: ВКЛ'], ['🔊 Sunete: DA', '🔊 Sounds: ON', '🔊 Звуки: ВКЛ'], ['🎵 Muzică:', '🎵 Music:', '🎵 Музыка:'], ['🔊 Sunete:', '🔊 Sounds:', '🔊 Звуки:'], ['DA', 'ON', 'ВКЛ'], ['NU', 'OFF', 'ВЫКЛ'],
